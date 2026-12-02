@@ -269,3 +269,71 @@ at the merged `ref` is the caller's job.
 Errors: `400` no `repo`. `422` repo not in `MNEMOSYNE_REPO_SCOPES`; the
 body names it: `{"error": "repo 'x/y' is not mapped to a scope (MNEMOSYNE_REPO_SCOPES)", "repo": "x/y"}`.
 `403` the mapped directory is outside the roots.
+
+## Release and deploy memory (`POST /events/pantheon`, PANT-1633)
+
+Mnemosyne remembers every release and deploy on the test bed, so an agent can
+recall what changed in a product ("minerva v1.4.0 released", "flayr deployed
+at"). It is a tb-08 consumer of Pantheon's event bus
+(`docs/cross-god-event-flow.md` in pantheon-v2, "Products listen and know").
+
+**Subscription.** With `PANTHEON_API_URL` set, Mnemosyne posts at every
+startup (idempotent: a re-post replaces the subscription; retried with backoff
+until core-api answers):
+
+```json
+POST /api/events/subscriptions
+{"consumerId": "mnemosyne-releases", "god": "mnemosyne",
+ "eventTypes": ["release:published", "deploy:succeeded"],
+ "callbackUrl": "http://mnemosyne:8477/events/pantheon"}
+```
+
+The write carries Mnemosyne's caller token (`x-pantheon-operator-token`), the
+Portunus secret tagged `provider=pantheon,kind=caller-token,caller=mnemosyne`.
+It is fetched through `POST /api/secrets/inject` into
+`PANTHEON_SECRETS_SHARED_DIR` (default `/pantheon-secrets/mnemosyne`), read,
+deleted, and kept in memory only; a `401` refreshes it once. See
+`src/pantheon-client.mjs`.
+
+**Deliveries.** The bus POSTs each envelope unsigned, so the route takes no
+token and answers only loopback and private-network peers (the compose
+network); anyone else gets `403`. Nothing in the envelope is trusted on its
+own word. Before a note is stored:
+
+1. the `correlationId` must be in core-api's event log (`GET /api/events`)
+   with the same `type` and `timestamp`;
+2. the fact must be in core-api's state: for `deploy:succeeded`, a `deployed`
+   outcome in `GET /api/deploy/history?repo=` with that branch and `toSha` on
+   one of the payload's `services`; for `release:published`, that repo and
+   tag in `GET /api/deploy/releases` or in `GET /api/deploy/registry`
+   `products[].latestRelease`.
+
+The note is built from core-api's fields, in the product's scope (the
+product or repo name when the scope map has it, else
+`MNEMOSYNE_RELEASES_SCOPE`, else the default scope), with `status: confirmed`:
+
+```
+minerva v1.4.0 released at 2026-12-01T10:00:00Z: mdostal/minerva published release v1.4.0 (https://github.com/mdostal/minerva/releases/tag/v1.4.0)
+flayr bbbbbbb deployed at 2026-12-02T08:00:01Z: firefly-events/flayr development aaaaaaa..<toSha> deployed on service flayr
+```
+
+| Status | Meaning |
+|--------|---------|
+| `201`  | confirmed and stored; body has `scope` and `text` |
+| `200`  | `duplicate` (a repeated `correlationId`, e.g. the bus retry, or a fact already remembered) or `ignored` (another event type) |
+| `202`  | the event is logged but core-api does not list the release yet (a webhook release reaches the bus before the hourly releases check); re-checked every 10 minutes for 2 hours, stored once listed |
+| `400`  | malformed envelope or payload |
+| `403`  | the peer is not on a private network |
+| `422`  | core-api does not confirm it; nothing stored (a forged POST) |
+| `503`  | core-api unreachable, or `PANTHEON_API_URL` unset; nothing stored, and the bus retries once |
+
+Dedup and the parked releases are in memory: a restart forgets them, which
+costs at most one duplicate note.
+
+| Env | Default | |
+|-----|---------|---|
+| `PANTHEON_API_URL` | unset | core-api base URL (compose: `http://core-api:3012`). Unset: no subscription, deliveries `503` |
+| `MNEMOSYNE_EVENTS_CALLBACK_URL` | `http://mnemosyne:8477/events/pantheon` | the callback URL subscribed |
+| `MNEMOSYNE_CALLER_TOKEN_TAGS` | `provider=pantheon,kind=caller-token,caller=mnemosyne` | Portunus selector; an operator-token selector is refused |
+| `PANTHEON_SECRETS_SHARED_DIR` | `/pantheon-secrets/mnemosyne` | the dir core-api injects the caller token into |
+| `MNEMOSYNE_RELEASES_SCOPE` | unset | scope for products the scope map does not name |

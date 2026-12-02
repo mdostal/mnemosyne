@@ -77,6 +77,16 @@
 //                     via MNEMOSYNE_REPO_SCOPES and starts a reindex job (the
 //                     event-driven entry point Pantheon calls on merge; 422
 //                     for an unmapped repo). See src/reindex-jobs.mjs.
+//   POST /events/pantheon {type, payload, timestamp, source, correlationId}
+//                     -> Pantheon bus callback (PANT-1633). Mnemosyne subscribes
+//                     at startup to release:published + deploy:succeeded when
+//                     PANTHEON_API_URL is set. No token (the bus signs nothing):
+//                     loopback/private-network peers only (else 403). Each event
+//                     is confirmed against core-api's event log and deploy
+//                     history/releases before one note is stored in the
+//                     product's scope (201); unconfirmed -> 422, nothing stored;
+//                     a release core-api has not listed yet -> 202, re-checked.
+//                     See src/release-memory.mjs.
 //   GET  /metrics  ?format=json -> in-process request metrics for /recall,
 //                     /remember, /grep, /reindex by scope + outcome, in the
 //                     Prometheus text format (JSON with ?format=json). See
@@ -150,6 +160,14 @@ import {
   readApiToken,
   resolveHost,
 } from "./api-auth.mjs";
+import { createCallerTokenSource, createPantheonClient, resolvePantheonApiUrl } from "./pantheon-client.mjs";
+import {
+  DEFAULT_CALLBACK_URL,
+  DEFAULT_EVENTS_PATH,
+  createReleaseMemory,
+  isPrivateNetworkPeer,
+  startReleaseSubscription,
+} from "./release-memory.mjs";
 
 const PORT = Number(process.env.PORT || 8477);
 
@@ -331,6 +349,15 @@ export function createMnemosyneServer(overrides = {}) {
     remember: rememberFn,
     grep: grepFn,
   });
+  // PANT-1633: release/deploy events from Pantheon's bus. Deliveries are
+  // unsigned, so the route takes no token; it serves private-network peers only
+  // and stores nothing core-api does not confirm (src/release-memory.mjs).
+  const pantheonClient =
+    overrides.pantheonClient !== undefined ? overrides.pantheonClient : createDefaultPantheonClient();
+  const releaseMemory =
+    overrides.releaseMemory ||
+    createReleaseMemory({ client: pantheonClient, remember: rememberFn, scopeMap: resolveScopes });
+  const isEventsPeer = overrides.isEventsPeer || ((req) => isPrivateNetworkPeer(req.socket.remoteAddress));
 
   // Every state-changing route goes through this (first-cut-trust t1k).
   // Returns null when the caller may write, else [status, body]. With
@@ -413,6 +440,18 @@ export function createMnemosyneServer(overrides = {}) {
     });
     trackInFlight(res);
     try {
+      if (route === `POST ${DEFAULT_EVENTS_PATH}`) {
+        // Pantheon's bus sends no token or signature: answered before the API
+        // gate, for compose-network peers only. Every event is confirmed
+        // against core-api before anything is stored.
+        if (!isEventsPeer(req)) {
+          return send(res, 403, { error: "event deliveries are accepted from the compose network only", route });
+        }
+        const envelope = await readJson(req);
+        const outcome = await releaseMemory.handle(envelope);
+        return send(res, outcome.status, outcome.body);
+      }
+
       const denied = apiGate(req, url.pathname);
       if (denied) return send(res, denied[0], denied[1]);
 
@@ -452,6 +491,8 @@ export function createMnemosyneServer(overrides = {}) {
             "POST /reindex": "{scope, directory?} -> BULK (re)index a directory under MNEMOSYNE_REINDEX_ROOTS; 202 {job_id, scope, status}, deduped per scope; needs MNEMOSYNE_ADMIN_TOKEN",
             "GET /reindex": "recent reindex jobs, newest first (in memory)",
             "GET /reindex/:job_id": "job status: running|succeeded|failed, files_scanned, files_indexed, errors, started_at, finished_at",
+            [`POST ${DEFAULT_EVENTS_PATH}`]:
+              "Pantheon bus callback for release:published / deploy:succeeded; compose-network peers only, no token; stores a note only after core-api confirms the event",
             "POST /events/repo-merged": "{repo, ref} -> maps repo -> scope (MNEMOSYNE_REPO_SCOPES) and starts a reindex job; needs MNEMOSYNE_ADMIN_TOKEN",
             "GET /metrics": "?format=json -> request counters/histograms by scope + outcome (Prometheus text by default)",
           },
@@ -956,6 +997,14 @@ function shutdown(server, signal) {
   timer = setTimeout(() => shuttingDown.finish(true), SHUTDOWN_GRACE_MS);
 }
 
+// core-api client when PANTHEON_API_URL is set, else null (the release memory
+// is then off: deliveries answer 503 and nothing subscribes).
+function createDefaultPantheonClient() {
+  const baseUrl = resolvePantheonApiUrl();
+  if (!baseUrl) return null;
+  return createPantheonClient({ baseUrl, tokenSource: createCallerTokenSource({ baseUrl }) });
+}
+
 // Listen only when run as the entry point (node src/server.mjs, bin/mnemosyne,
 // the Tauri sidecar) — importing this module (tests) just gets the factory.
 function isDirectRun() {
@@ -966,7 +1015,8 @@ function isDirectRun() {
   }
 }
 if (isDirectRun()) {
-  const server = createMnemosyneServer();
+  const pantheonClient = createDefaultPantheonClient();
+  const server = createMnemosyneServer({ pantheonClient });
   process.on("SIGTERM", () => shutdown(server, "SIGTERM"));
   process.on("SIGINT", () => shutdown(server, "SIGINT"));
   const HOST = resolveHost();
@@ -985,6 +1035,14 @@ if (isDirectRun()) {
     }
     if (isTruthyEnv(process.env.MNEMOSYNE_OPEN_REMEMBER)) {
       console.warn("[mnemosyne] WARNING: MNEMOSYNE_OPEN_REMEMBER is on; POST /remember needs no token");
+    }
+    // PANT-1633: subscribe at every startup (idempotent per consumerId).
+    if (pantheonClient) {
+      startReleaseSubscription(pantheonClient, {
+        callbackUrl: process.env.MNEMOSYNE_EVENTS_CALLBACK_URL || DEFAULT_CALLBACK_URL,
+      });
+    } else {
+      console.warn("[mnemosyne] PANTHEON_API_URL is not set; not subscribing to release/deploy events");
     }
   });
 }
