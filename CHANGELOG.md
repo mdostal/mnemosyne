@@ -4,6 +4,19 @@ All notable changes to Mnemosyne are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Mnemosyne remembers releases and deploys** (PANT-1633, tb-08 consumer) —
+  with `PANTHEON_API_URL` set, Mnemosyne subscribes at startup to
+  `release:published` and `deploy:succeeded` on Pantheon's bus and stores one
+  note per event in the product's scope
+  (`"<product> <tag|sha> released|deployed at <time>: ..."`), so `POST /recall`
+  answers "what changed in minerva". Deliveries arrive unsigned at
+  `POST /events/pantheon`, which serves private-network peers only and stores
+  nothing core-api does not confirm (event log + deploy history / releases).
+  Repeated `correlationId`s are skipped. Mnemosyne's first core-api write uses
+  its own caller token (`caller=mnemosyne`). See `docs/http-api.md`.
+
 ### Security
 
 - **Bind to `127.0.0.1` and require an API token** (PANT-1398) —
