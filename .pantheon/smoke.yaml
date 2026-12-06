@@ -1,0 +1,21 @@
+# Deploy smoke checks for the Mnemosyne god (pantheon-v2 tb-04, PANT-1586 / PANT-1624).
+#
+# pantheon-v2's bin/pantheon-redeploy runs these after liveness (/healthz) passes, on a NEW deploy
+# only (never on rollback verification). Any failure rolls the deploy back and names the check on
+# the deploy issue and ticket. Format: pantheon-v2 schemas/smoke.schema.json, docs/smoke-checks.md.
+#
+# Both are command checks run inside the container (`docker compose exec -T mnemosyne ...`), so they
+# reach the service over its own loopback with the in-repo client token (src/api-auth.mjs
+# clientAuthHeader) and print only sanitized status lines: never the /health detail (it names the
+# Qdrant URL) or a token. Read-only: two GETs, no writes. See bin/mnemosyne-smoke.mjs.
+checks:
+  # GET /health: the swarm-memory engine self-test passes (Qdrant reachable) and the embedder
+  # answers its ping. /health's own `ok` stays true with the embedder down (PANT-1852).
+  - name: engine-health
+    command: ["node", "bin/mnemosyne-smoke.mjs", "health"]
+    timeout_s: 60
+  # GET /search?mode=recall: one real semantic recall through the store. Fails on a non-200, a
+  # per-scope engine error (e.g. "embedder unreachable"), or keyword-only (degraded) hits.
+  - name: recall
+    command: ["node", "bin/mnemosyne-smoke.mjs", "recall"]
+    timeout_s: 90

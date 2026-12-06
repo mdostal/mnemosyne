@@ -6,6 +6,15 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Deploy smoke checks for Pantheon** (PANT-1624, tb-04) —
+  `.pantheon/smoke.yaml` declares two checks that pantheon-v2's
+  `bin/pantheon-redeploy` runs inside the container after liveness, on every
+  new deploy: `engine-health` (`GET /health` passes and the embedder answers;
+  `/health`'s `ok` alone stays true with the embedder down, PANT-1852) and
+  `recall` (one real `GET /search?mode=recall` with no scope error and no
+  degraded hits). Either failing rolls the deploy back. Both are read-only and
+  print only sanitized status lines (no Qdrant URL, no token). See
+  `bin/mnemosyne-smoke.mjs`, `test/smoke-checks.mjs`.
 - **Mnemosyne remembers releases and deploys** (PANT-1633, tb-08 consumer) —
   with `PANTHEON_API_URL` set, Mnemosyne subscribes at startup to
   `release:published` and `deploy:succeeded` on Pantheon's bus and stores one
