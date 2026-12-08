@@ -619,9 +619,8 @@ verb is reachable.
 ## Minerva / library integration
 
 `lib/mnemosyne/` is a separate, typed client surface (`MnemosyneClient`,
-layer adapters, interfaces/schema) consumed in-process by other Pantheon
-gods — Minerva's decision/memory integration (`lib/minerva/`) is the real,
-working example. This is a different consumption path than the HTTP API
+layer adapters, interfaces/schema) for Pantheon gods that run in-process.
+This is a different consumption path than the HTTP API
 above: gods that can share a Node/TS process import `MnemosyneClient`
 directly; gods that can't (or that are calling from outside this process,
 like the standalone `/ui` and the Claude Code skill harness) use the HTTP

@@ -26,6 +26,17 @@ All notable changes to Mnemosyne are documented here.
   Repeated `correlationId`s are skipped. Mnemosyne's first core-api write uses
   its own caller token (`caller=mnemosyne`). See `docs/http-api.md`.
 
+### Removed
+
+- **Test-only Minerva runner code** (PANT-2071) — `lib/minerva/`,
+  `src/planning/RunnerChain.ts`, `src/runners/` (`GeminiRunner`,
+  `RunnerStrategy`), `src/config/RunnerConfig.ts`, `config/minerva.config.yaml`,
+  the `PlanResponse` / `RunnerUnavailableError` types and the runner-metrics
+  helpers in `src/observability/metrics.ts`. Nothing in the service used them,
+  only their own tests. Minerva routes runtimes through Heimdall now. The
+  vitest globs in `scripts/run-tests.mjs` and `test:contracts` shrink to
+  `lib/mnemosyne benchmarks`.
+
 ### Security
 
 - **Bind to `127.0.0.1` and require an API token** (PANT-1398) —
