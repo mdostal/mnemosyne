@@ -2,7 +2,7 @@
 // out of `top`, run against an in-memory fake Qdrant (no network).
 //
 // Usage: node test/move-client-points.mjs
-import { findCandidates, noteTag, parseArgs, run } from "../bin/mnemosyne-move-client-points.mjs";
+import { findCandidates, noteTag, parseArgs, qdrantUrlFromToml, run } from "../bin/mnemosyne-move-client-points.mjs";
 
 let fails = 0;
 const ok = (c, m) => {
@@ -142,6 +142,23 @@ ok(parseArgs(["--apply"]).apply === true, "--apply turns the move on");
   const r = await run(parseArgs(["--apply"]), { q, scopes, fallbackCollection: "top", log: quiet });
   ok(r.from.points_scanned === 6 && w.top.points.has("99"), "shared source: only points tagged with the source scope are touched");
   ok(w.client_firefly_events.points.get("1")?.payload.project_scope === "firefly-events", "copy's project_scope names firefly-events");
+}
+
+{
+  // dragon's config.toml mentions "[qdrant]" in a comment above the real table.
+  const toml = [
+    "# [qdrant]/[embedder] here are documentation/defaults only",
+    "",
+    "[qdrant]",
+    'url = "https://q.example:6333"',
+    'api_key = "k"',
+    "",
+    "[embedder]",
+    'url = "http://127.0.0.1:11434"',
+  ].join("\n");
+  ok(qdrantUrlFromToml(toml) === "https://q.example:6333", "config: [qdrant] url read from the real table, not a comment");
+  ok(qdrantUrlFromToml("[qdrant]\nurl = 'https://last.example'") === "https://last.example", "config: [qdrant] as the last table");
+  ok(qdrantUrlFromToml("# [qdrant]\n[embedder]\nurl = 'x'") === "", "config: no [qdrant] table gives no url");
 }
 
 if (fails) {

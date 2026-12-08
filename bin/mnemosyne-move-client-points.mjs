@@ -57,14 +57,19 @@ export function parseArgs(argv) {
   return opts;
 }
 
+// The [qdrant] table's url. The header must start a line: dragon's config
+// mentions "[qdrant]" in a comment above the real table.
+export function qdrantUrlFromToml(toml) {
+  const section = /^\[qdrant\][^\n]*\n([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(toml)?.[1] || "";
+  return /^\s*url\s*=\s*["']?([^"'\n]+)["']?/m.exec(section)?.[1]?.trim() || "";
+}
+
 async function qdrantConfig() {
   let url = process.env.SWARM_MEMORY_QDRANT_URL || "";
   let key = process.env.SWARM_MEMORY_QDRANT_API_KEY || "";
   const dir = path.join(homedir(), ".config", "swarm-memory");
   if (!url) {
-    const toml = await readFile(path.join(dir, "config.toml"), "utf8").catch(() => "");
-    const section = /\[qdrant\]([\s\S]*?)(?:\n\[|$)/.exec(toml)?.[1] || "";
-    url = /^\s*url\s*=\s*["']?([^"'\n]+)["']?/m.exec(section)?.[1]?.trim() || "";
+    url = qdrantUrlFromToml(await readFile(path.join(dir, "config.toml"), "utf8").catch(() => ""));
   }
   if (!key) key = (await readFile(path.join(dir, "qdrant.key"), "utf8").catch(() => "")).trim();
   if (!url) throw new Error("Qdrant URL not configured: set SWARM_MEMORY_QDRANT_URL or ~/.config/swarm-memory/config.toml [qdrant] url");
