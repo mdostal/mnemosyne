@@ -80,6 +80,12 @@ function textMarker(client, text) {
   return null;
 }
 
+/** True for a client's scope or one of its repo scopes (`<client>--<repo>`). */
+export function isClientScope(scope) {
+  const s = String(scope || "");
+  return Object.values(CLIENTS).some((c) => s === c.scope || s.startsWith(`${c.scope}--`));
+}
+
 /**
  * detectClientMarker({text, tag, cwd, repo, sourceRef, client}) ->
  *   {client, scope, marker} | null
