@@ -31,6 +31,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const INSTALL = path.join(ROOT, "bin", "mnemosyne-install-hooks");
 const LIVE = process.env.MNEMOSYNE_LIVE_TESTS === "1";
+// A runtime shell exports core-api's URL; with it post-remember writes through
+// core-api instead of the stub (PANT-2097, test/remember-via-core-api.mjs).
+if (!LIVE) delete process.env.PANTHEON_API_URL;
 const LIVE_BASE = process.env.MNEMOSYNE_URL || "http://127.0.0.1:8477";
 
 let fails = 0;

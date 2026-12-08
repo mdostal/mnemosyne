@@ -136,7 +136,7 @@ jobs are never evicted). A restart forgets them.
 | `MNEMOSYNE_HOST` | Interface to bind (default `127.0.0.1`). Set `0.0.0.0` only together with `MNEMOSYNE_API_TOKEN`. |
 | `MNEMOSYNE_API_TOKEN` | Bearer token every route except `GET /health`, `GET /healthz` and `/ui` needs (`401`, `code: "api_token_required"` otherwise). The admin token is accepted too. Unset: loopback callers only (`403`, `code: "api_token_not_configured"`, for anyone else). See `SERVICE.md`, "Network and read auth". |
 | `MNEMOSYNE_API_TOKEN_FILE` | File holding the API token (from the local vault), read when `MNEMOSYNE_API_TOKEN` is unset. Unreadable or empty: the service refuses to start. |
-| `MNEMOSYNE_OPEN_REMEMBER` | `1` keeps plain `POST /remember` open without the token, for agent hooks that write back directly. Off by default. |
+| `MNEMOSYNE_OPEN_REMEMBER` | `1` keeps plain `POST /remember` open without the token, for agent hooks that write back directly. Off by default; Pantheon runs it off, its runtimes' hooks write through core-api (PANT-2097). |
 | `MNEMOSYNE_PYTHON_BIN` | Python used for the read-only collection-existence check and `/health`'s collections listing (default `python3`). |
 | `MNEMOSYNE_SCOPE_CHECK_MAX_AGE_MS` | How long `/health` reuses its cached per-scope collection check before refreshing it in the background (default `300000`). |
 

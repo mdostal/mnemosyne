@@ -159,6 +159,9 @@ only stdin and env and never call Multica or GitHub.
 | `MNEMOSYNE_API_TOKEN` | — | sent as `Authorization: Bearer` when set and no admin token is; the service needs it on every route but `/health(z)` once it has one (PANT-1398). Safe to give agent runtimes: it only reads |
 | `MNEMOSYNE_API_TOKEN_FILE` | — | file holding the API token (written by the local vault), read when `MNEMOSYNE_API_TOKEN` is unset |
 | `MNEMOSYNE_ADMIN_TOKEN` | — | sent as `Authorization: Bearer` when set; the service's `POST /remember` needs it unless it runs with `MNEMOSYNE_OPEN_REMEMBER=1`. Never set it in an agent runtime |
+| `PANTHEON_API_URL` | — | Pantheon core-api (compose: `http://core-api:3012`). When set, `post-remember` writes **only** through core-api (PANT-2097): a client scope goes to `POST /api/memory/remember`, any other scope to `POST /api/memory/agent-notes`, which forwards to `/remember` with the admin token. A core-api refusal or outage is reported (`via: "none"`), never retried straight at Mnemosyne, so the service can run with `MNEMOSYNE_OPEN_REMEMBER=0`. Recall still uses `MNEMOSYNE_URL` |
+| `PANTHEON_SECRETS_SHARED_DIR` | `/pantheon-secrets` | the runtime's own secrets dir; the `runtime-agent` caller token is injected there by `POST /api/secrets/inject`, read once and deleted |
+| `MNEMOSYNE_HOOK_CALLER_TOKEN_TAGS` | `provider=pantheon,kind=caller-token,caller=runtime-agent` | caller-token selector for the core-api write |
 | `MNEMOSYNE_SCOPE` | — | force a scope (overrides target repo and cwd; not stdin `scope`) |
 | `MNEMOSYNE_TARGET_REPO` | — | the ticket's `target_repo` (`owner/name`); resolves scope ahead of the cwd basename |
 | `MNEMOSYNE_ROLE` | — | role when not in stdin (`orchestrator`/`architect`/`developer`) |

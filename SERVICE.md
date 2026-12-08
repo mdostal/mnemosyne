@@ -117,8 +117,11 @@ Every route that changes state checks the caller first (first-cut-trust t1k):
 - **`MNEMOSYNE_OPEN_REMEMBER=1`** keeps plain `POST /remember` open without the
   token, for agent hooks (`hooks/post-remember.mjs`) that write back directly
   and must not hold the admin token. The `code-graph` layer of `/remember` and
-  every other write still need it. The service logs a WARNING at start. Turn
-  it off once those hooks write through a scoped proxy instead.
+  every other write still need it. The service logs a WARNING at start. Since
+  PANT-2097 the hooks in a Pantheon runtime (with `PANTHEON_API_URL` set) write
+  through core-api's `POST /api/memory/agent-notes` instead, which holds the
+  admin token, so Pantheon's compose runs with it off (`0`) and a runtime's
+  direct `POST /remember` gets `401`.
 - **No admin token needed:** `POST /recall`, `POST /grep`, every `GET`, and
   `POST /cache/refresh` (clears an in-memory cache only). Since PANT-1398
   they need the API token instead (see above).

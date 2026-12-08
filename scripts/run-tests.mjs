@@ -20,7 +20,8 @@
 // MNEMOSYNE_LIVE_TESTS=1. Without it MNEMOSYNE_URL is also stripped from the
 // children's environment, so an agent/dev shell that exports MNEMOSYNE_URL for
 // its hooks can't leak test writes into the real service. MNEMOSYNE_API_TOKEN
-// and MNEMOSYNE_API_TOKEN_FILE are stripped the same way.
+// and MNEMOSYNE_API_TOKEN_FILE are stripped the same way, and so are
+// PANTHEON_API_URL and PANTHEON_SECRETS_SHARED_DIR (the hook's core-api path).
 
 import { spawn, spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -130,6 +131,10 @@ function childEnv() {
     // make every in-process test server demand it (PANT-1398).
     delete env.MNEMOSYNE_API_TOKEN;
     delete env.MNEMOSYNE_API_TOKEN_FILE;
+    // A runtime shell exports core-api's URL for its hooks; with it the hook
+    // tests would write through the real core-api (PANT-2097).
+    delete env.PANTHEON_API_URL;
+    delete env.PANTHEON_SECRETS_SHARED_DIR;
   }
   return env;
 }
