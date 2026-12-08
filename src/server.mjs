@@ -338,6 +338,7 @@ export function createMnemosyneServer(overrides = {}) {
   const bindHost = overrides.host !== undefined ? overrides.host : resolveHost();
   const isLocalPeer = overrides.isLocalPeer || localPeerCheck(bindHost);
   const apiGate = createApiGate({ apiToken, adminToken, isLocalPeer });
+  const scopesFn = overrides.scopes || scopes;
   const recallFn = overrides.recall || recall;
   const grepFn = overrides.grep || grep;
   const rememberFn = overrides.remember || remember;
@@ -549,7 +550,7 @@ export function createMnemosyneServer(overrides = {}) {
       }
 
       if (route === "GET /scopes") {
-        return send(res, 200, { ...SERVICE, ...(await scopes()) });
+        return send(res, 200, { ...SERVICE, ...(await scopesFn()) });
       }
 
       if (route === "GET /config") {

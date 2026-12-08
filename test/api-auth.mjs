@@ -126,6 +126,7 @@ try {
       repoScopes: new Map(),
       health: async () => ({ ok: true }),
       scopeMap: async () => ({ scopes: SCOPES }),
+      scopes: async () => ({ scopes: SCOPES }),
       listCollections: async () => ({ names: Object.values(SCOPES), points: {} }),
       collectionExists: null,
       resetScopeMapCache: () => {},
