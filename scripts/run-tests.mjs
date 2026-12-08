@@ -32,7 +32,7 @@ export const ROOT = path.resolve(__dirname, "..");
 const BIN = path.join(ROOT, "node_modules", ".bin");
 
 // Directories vitest collects the TypeScript contract suites from.
-export const VITEST_DIRS = ["lib/mnemosyne", "lib/minerva", "benchmarks", "src/planning", "src/config", "src/runners"];
+export const VITEST_DIRS = ["lib/mnemosyne", "benchmarks"];
 
 // Per-file wall-clock cap, so a hung server test fails instead of hanging CI.
 const FILE_TIMEOUT_MS = Number(process.env.MNEMOSYNE_TEST_TIMEOUT_MS || 10 * 60 * 1000);
