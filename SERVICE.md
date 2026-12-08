@@ -75,9 +75,15 @@ local network.
   `code: "api_token_not_configured"` on every route but the public ones. The
   service logs a WARNING at start, louder when `MNEMOSYNE_HOST` is not
   loopback.
-- **Reverse proxies on the same host** (`tailscale serve`, nginx) forward
-  requests from `127.0.0.1`, so they pass the loopback rule. Set the API token
-  whenever the service is served beyond this machine.
+- **Reverse proxies on the same host** (`tailscale serve`, nginx, Caddy)
+  forward requests from `127.0.0.1`. Before PANT-2074 that passed the loopback
+  rule, so every caller on the tailnet was served with no token. Now a request
+  that carries a forwarding header (`Forwarded`, `X-Forwarded-For`,
+  `X-Forwarded-Host`, `X-Real-IP`, `Via`, `Tailscale-User-Login`) is treated
+  as remote: `403` with no token set, and the write gate refuses it the same
+  way. A plain TCP forwarder (socat, an SSH tunnel, a container port
+  publisher) adds no header and still looks like loopback, so set the API
+  token whenever the service is reachable from beyond this machine.
 
 Clients resolve the token the same way: `MNEMOSYNE_ADMIN_TOKEN` when the
 process holds it (it passes both gates, and a request carries one
