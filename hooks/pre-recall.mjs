@@ -26,6 +26,7 @@
 
 import { recall, grep, MNEMOSYNE_URL } from "./lib/mnemo-client.mjs";
 import { resolveScope } from "./lib/scope.mjs";
+import { isClientScope } from "../src/client-guard.mjs";
 import { buildMemoryBundle, mergeResults } from "./lib/format.mjs";
 import { analyzePrompt, MAX_IDENTIFIERS } from "./lib/prompt.mjs";
 
@@ -103,7 +104,9 @@ async function main() {
   const sharedScope = String(
     input.shared_scope || process.env.MNEMOSYNE_SHARED_SCOPE || "top"
   );
-  const includeShared = input.include_shared !== false && sharedScope && sharedScope !== scope;
+  // PANT-2069: client work never reads Pantheon's shared scope (and vice versa).
+  const includeShared =
+    input.include_shared !== false && sharedScope && sharedScope !== scope && !isClientScope(scope);
   const sharedHits = Number(input.shared_hits || process.env.MNEMOSYNE_SHARED_HITS || 2);
   const runner = String(input.runner || process.env.MNEMOSYNE_RUNNER || "generic").toLowerCase();
 

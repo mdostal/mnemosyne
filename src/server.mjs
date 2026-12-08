@@ -25,6 +25,12 @@
 //                   flight status is auto-detected from; defaults to this
 //                   process's own cwd. status + source_ref (PANT-977) skip
 //                   auto-detection for callers with no git checkout.
+//                   PANT-2069: a write to `top` carrying a client marker
+//                   (FFE ref, firefly-events repo/cwd/branch, `client`) is
+//                   rerouted to the client's scope and the response says so
+//                   in `rerouted`; 422 when that scope isn't registered. A
+//                   client-marked doc in an /ingest to `top` is a 422.
+//                   See src/client-guard.mjs.
 //   POST /ingest  {scope, docs:[{path, text, metadata?}], status?, source_ref?}
 //                   -> PANT-1046: chunked .md/.txt ingest into any scope-map
 //                   scope (client or repo), deduped by content hash, each
@@ -153,6 +159,7 @@ import {
 } from "./reindex-jobs.mjs";
 import { createHttpMetrics } from "./observability/http-metrics.mjs";
 import { createIngest } from "./ingest.mjs";
+import { guardSharedScopeWrite } from "./client-guard.mjs";
 import { resolveIndexTargets } from "./index-guard.mjs";
 import {
   bearerMatches,
@@ -659,16 +666,33 @@ export function createMnemosyneServer(overrides = {}) {
           const result = await graph.remember(b.src, b.predicate, b.dst);
           return send(res, 200, { ...result, took_ms: Date.now() - t0 });
         }
-        meter.scopeMissing = await isScopeMissing(b.scope);
+        // PANT-2069: a client-marked write to the shared `top` scope goes to
+        // the client's scope instead (422 when that scope isn't registered).
+        const sourceRef = b.source_ref ?? b.sourceRef;
+        const guarded = await guardSharedScopeWrite(
+          { scope: b.scope, text: b.text, tag: b.tag, cwd: b.cwd, repo: b.repo, client: b.client, sourceRef },
+          resolveScopes
+        );
+        if (guarded.rerouted) {
+          console.warn(
+            `[mnemosyne] remember rerouted ${guarded.rerouted.from} -> ${guarded.rerouted.to} (${guarded.rerouted.marker})`
+          );
+        }
+        meter.scope = guarded.scope;
+        meter.scopeMissing = await isScopeMissing(guarded.scope);
         // PANT-977: explicit provenance for callers with no git cwd. Both or
         // neither; remember() validates them and answers 400 on a bad value.
-        const result = await rememberFn(b.text, b.scope, {
+        const result = await rememberFn(b.text, guarded.scope, {
           tag: b.tag,
           cwd: b.cwd,
           status: b.status,
-          sourceRef: b.source_ref ?? b.sourceRef,
+          sourceRef,
         });
-        return send(res, 200, { ...result, took_ms: Date.now() - t0 });
+        return send(res, 200, {
+          ...result,
+          ...(guarded.rerouted ? { rerouted: guarded.rerouted } : {}),
+          took_ms: Date.now() - t0,
+        });
       }
 
       if (route === "POST /ingest") {

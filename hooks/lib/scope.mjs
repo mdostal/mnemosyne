@@ -11,6 +11,7 @@
 // it is intentionally simple now, not a guess at the full model.
 
 import path from "node:path";
+import { SHARED_SCOPE, detectClientMarker } from "../../src/client-guard.mjs";
 
 // cwd basename / repo name -> swarm-memory scope. Extend as repos get their
 // own collections. Unknown repos fall through to the role default.
@@ -21,6 +22,10 @@ const REPO_SCOPE = {
   arizona: "arizona",
   "arizona-compound": "arizona",
   clients: "clients",
+  // PANT-2069: client repos write to their client's scope, never `top`.
+  flayr: "firefly-events",
+  venues: "firefly-events",
+  "game-library": "firefly-events",
   mnemosyne: "top",
   pantheon: "top",
   "dostal-pantheon": "top",
@@ -61,7 +66,10 @@ function explicitRepoScope(value) {
 //   4) explicit target repo: stdin target_repo/repo/repository, then env
 //      MNEMOSYNE_TARGET_REPO (mapped via REPO_SCOPE, else the repo basename)
 //   5) cwd basename, only when it's a known repo in REPO_SCOPE
-//   6) default -> top
+//   6) client marker (PANT-2069): a Multica task dir for a client ticket
+//      (`.../ffe-1040-<hash>/workdir`), a client repo or workspace dir
+//      anywhere in the cwd, or a client ticket (`FFE-123`) -> client scope
+//   7) default -> top
 // Role only decides `escalate` (architect escalates, developer doesn't) for 3-5.
 export function resolveScope(input = {}) {
   const role = String(
@@ -112,6 +120,12 @@ export function resolveScope(input = {}) {
     return { scope: cwdScope, escalate, role: roleLabel("repo"), reason: `repo-from-cwd${roleNote}` };
   }
 
-  // 6) default
-  return { scope: "top", escalate: !isDeveloper, role: roleLabel("default"), reason: "default -> top" };
+  // 6) client work never defaults to Pantheon's shared scope
+  const client = detectClientMarker({ cwd, tag: input.ticket || input.story, client: input.client });
+  if (client) {
+    return { scope: client.scope, escalate: false, role: roleLabel("client"), reason: `client ${client.client} (${client.marker})` };
+  }
+
+  // 7) default
+  return { scope: SHARED_SCOPE, escalate: !isDeveloper, role: roleLabel("default"), reason: "default -> top" };
 }

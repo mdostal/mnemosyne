@@ -19,6 +19,7 @@
 import { readFile } from "node:fs/promises";
 import { remember } from "./lib/mnemo-client.mjs";
 import { resolveScope } from "./lib/scope.mjs";
+import { SHARED_SCOPE, detectClientMarker } from "../src/client-guard.mjs";
 
 const STATUSES = ["in-progress", "reviewed", "full-send"];
 
@@ -88,8 +89,16 @@ async function main() {
   }
 
   const status = normStatus(input.status);
-  const { scope, role } = resolveScope(input);
+  const resolved = resolveScope(input);
+  const { role } = resolved;
+  let { scope } = resolved;
   const ticket = input.ticket || input.story || input.session_id || "-";
+  // PANT-2069: what the agent wrote can mark it as client work even when the
+  // cwd/env didn't (the server enforces the same rule on POST /remember).
+  if (scope === SHARED_SCOPE) {
+    const client = detectClientMarker({ text, tag: ticket, cwd: input.cwd, client: input.client });
+    if (client) scope = client.scope;
+  }
 
   // STATUS-aware framing: the stored note carries its lifecycle marker so a
   // later recall can tell in-progress notes from full-send truth.

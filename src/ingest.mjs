@@ -34,6 +34,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { STATUSES, normalizeSourceRef } from "./flight-status.mjs";
+import { SHARED_SCOPE, detectClientMarker } from "./client-guard.mjs";
 
 // Same values as lib/mnemosyne/ingest/ingestDocument.ts.
 export const MAX_INGEST_BYTES = 200_000;
@@ -142,6 +143,29 @@ export function createIngest({ scopeMap, remember, grep }) {
     if (!Array.isArray(body.docs) || body.docs.length === 0) throw badRequest("docs must be a non-empty array of {path, text, metadata?}");
     if (body.docs.length > MAX_DOCS_PER_REQUEST) {
       throw badRequest(`at most ${MAX_DOCS_PER_REQUEST} docs per request (got ${body.docs.length})`);
+    }
+    // PANT-2069: a bulk ingest picks one scope for every doc, so a
+    // client-marked doc in a batch aimed at the shared scope fails the whole
+    // request: the caller chooses the client scope, nothing is guessed.
+    if (scope === SHARED_SCOPE) {
+      for (const doc of body.docs) {
+        const found = detectClientMarker({
+          client: body.client,
+          sourceRef: body.source_ref ?? body.sourceRef,
+          cwd: doc?.path,
+          repo: doc?.metadata?.repo,
+          text: doc?.text,
+        });
+        if (found) {
+          throw Object.assign(
+            new Error(
+              `refusing a client ingest into the shared '${SHARED_SCOPE}' scope: ${doc?.path ?? "a doc"} carries ${found.marker} ` +
+                `(${found.client}); ingest it into '${found.scope}' instead`
+            ),
+            { status: 422 }
+          );
+        }
+      }
     }
     const m = await scopeMap();
     const collection = m.scopes[scope];
