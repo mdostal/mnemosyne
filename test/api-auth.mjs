@@ -15,7 +15,9 @@
 //
 // 4. PANT-2074: a loopback socket carrying a reverse-proxy header (Tailscale
 //    serve, nginx) is not a local caller; every route GET / advertises is
-//    gated; encoded and dot-segment paths do not slip past the gate.
+//    gated; encoded and dot-segment paths do not slip past the gate. Bound
+//    to a non-loopback interface with no token, the source address is not
+//    trusted: every caller, loopback included, gets 403.
 //
 // No Qdrant, swarm-memory or config.toml: engine calls are stubs, and the
 // real-process checks only touch /healthz and GET /reindex (in memory).
@@ -33,6 +35,7 @@ import {
   DEFAULT_HOST,
   isDirectLoopbackPeer,
   isProxiedRequest,
+  localPeerCheck,
   isPublicRoute,
   noTokenWarning,
   readApiToken,
@@ -98,7 +101,15 @@ try {
       ok(isProxiedRequest(fake("127.0.0.1", { [h]: "x" })), `${h} marks a request as proxied`);
       ok(!isDirectLoopbackPeer(fake("127.0.0.1", { [h]: "x" })), `loopback + ${h} is not local`);
     }
+    for (const h of ["127.0.0.1", "localhost", "::1"]) {
+      ok(localPeerCheck(h)(fake("127.0.0.1")), `bound to ${h}: a bare loopback socket is local`);
+    }
+    for (const h of ["0.0.0.0", "::", "10.89.9.10", "192.168.1.5"]) {
+      ok(!localPeerCheck(h)(fake("127.0.0.1")), `bound to ${h}: even a bare loopback socket is not local`);
+      ok(!localPeerCheck(h)(fake("10.89.9.11")), `bound to ${h}: a bridge address is not local`);
+    }
     ok(/only loopback callers are served/.test(noTokenWarning("127.0.0.1")), "loopback bind: the warning says loopback only");
+    ok(/every caller gets 403/.test(noTokenWarning("0.0.0.0")), "0.0.0.0 bind: the warning says every caller is refused");
     ok(/bound to 0\.0\.0\.0 but MNEMOSYNE_API_TOKEN is not set/.test(noTokenWarning("0.0.0.0")), "0.0.0.0 bind: the warning names the host");
   }
 
@@ -110,6 +121,7 @@ try {
       adminToken: opts.adminToken || "",
       openRemember: false,
       isLocalPeer: opts.isLocalPeer,
+      host: opts.host || "127.0.0.1",
       reindexRoots: [tmp],
       repoScopes: new Map(),
       health: async () => ({ ok: true }),
@@ -277,6 +289,42 @@ try {
     ok(live === 200, `GET /healthz stays public through a proxy (got ${live})`);
   });
 
+  // Non-loopback bind (the compose case, MNEMOSYNE_HOST=0.0.0.0) with no
+  // token: the source address is not trusted, so even a caller arriving on
+  // 127.0.0.1 (what container NAT or rootlessport can deliver) gets 403 on
+  // every non-public route, reads and writes alike.
+  for (const host of ["0.0.0.0", "::"]) {
+    await withServer({ apiToken: "", host }, async (url, calls) => {
+      for (const [method, route, body] of GATED) {
+        const res = await req(url, method, route, { body });
+        const resBody = await res.json();
+        ok(
+          res.status === 403 && resBody.code === "api_token_not_configured",
+          `bound to ${host}, no token, loopback-looking caller: ${method} ${route} -> 403 (got ${res.status})`
+        );
+      }
+      for (const route of ["/lanes", "/remember", "/cache/refresh"]) {
+        const w = await raw(url, "POST", route);
+        ok(w === 403, `bound to ${host}, no tokens: POST ${route} from loopback -> 403 (got ${w})`);
+      }
+      ok(calls.length === 0, `bound to ${host}: no handler ran without a token (calls: ${JSON.stringify(calls)})`);
+      const health = await req(url, "GET", "/healthz");
+      ok(health.status === 200, `bound to ${host}: GET /healthz stays public (got ${health.status})`);
+    });
+  }
+  // Same bind with the token set: callers without it get 401, callers with it
+  // (core-api, hooks, MCP via clientAuthHeader) are served.
+  await withServer({ apiToken: API_TOKEN, host: "0.0.0.0" }, async (url) => {
+    for (const route of ["/scopes", "/search?q=x", "/note?source=x"]) {
+      const none = await req(url, "GET", route);
+      ok(none.status === 401, `bound to 0.0.0.0 with a token: GET ${route} without it -> 401 (got ${none.status})`);
+    }
+    const scopes = await req(url, "GET", "/scopes", { token: API_TOKEN });
+    ok(scopes.status === 200, `bound to 0.0.0.0 with a token: GET /scopes with it -> 200 (got ${scopes.status})`);
+    const recall = await req(url, "POST", "/recall", { body: { query: "q", scope: "top" }, token: API_TOKEN });
+    ok(recall.status === 200, `bound to 0.0.0.0 with a token: POST /recall with it -> 200 (got ${recall.status})`);
+  });
+
   await withServer({ apiToken: API_TOKEN }, async (url, calls) => {
     // Every route the server advertises, so a new route cannot skip the gate.
     const info = await (await req(url, "GET", "/", { token: API_TOKEN })).json();
@@ -337,6 +385,17 @@ try {
     }
   }
 
+  // The banner goes to stderr and "listening on" to stdout; they can arrive
+  // in either order, so poll for the line instead of reading the log once.
+  async function logShows(log, re, ms = 3000) {
+    const deadline = Date.now() + ms;
+    while (!re.test(log())) {
+      if (Date.now() > deadline) return false;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    return true;
+  }
+
   const connects = (host, port) =>
     new Promise((resolve) => {
       const sock = net.connect({ host, port });
@@ -351,7 +410,7 @@ try {
 
   await withDaemon({}, async (port, log) => {
     ok(log().includes(`listening on http://127.0.0.1:${port}`), "default daemon logs 127.0.0.1");
-    ok(/MNEMOSYNE_API_TOKEN is not set; only loopback callers are served/.test(log()), "it warns that no API token is set");
+    ok(await logShows(log, /MNEMOSYNE_API_TOKEN is not set; only loopback callers are served/), "it warns that no API token is set");
     const live = await fetch(`http://127.0.0.1:${port}/healthz`);
     ok(live.status === 200, `default daemon answers on 127.0.0.1 (got ${live.status})`);
     if (external) {
@@ -363,7 +422,9 @@ try {
 
   if (external) {
     await withDaemon({ MNEMOSYNE_HOST: "0.0.0.0" }, async (port, log) => {
-      ok(/bound to 0\.0\.0\.0 but MNEMOSYNE_API_TOKEN is not set/.test(log()), "binding 0.0.0.0 without a token warns");
+      ok(await logShows(log, /bound to 0\.0\.0\.0 but MNEMOSYNE_API_TOKEN is not set/), "binding 0.0.0.0 without a token warns");
+      const viaLoopback = await fetch(`http://127.0.0.1:${port}/scopes`);
+      ok(viaLoopback.status === 403, `MNEMOSYNE_HOST=0.0.0.0, no token: even a loopback caller gets 403 on /scopes (got ${viaLoopback.status})`);
       const base = `http://${external.address}:${port}`;
       const jobs = await fetch(`${base}/reindex`);
       ok(jobs.status === 403, `MNEMOSYNE_HOST=0.0.0.0, no token: a non-loopback caller gets 403 (got ${jobs.status})`);
