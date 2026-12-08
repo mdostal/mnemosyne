@@ -15,6 +15,14 @@
 // - With no API token configured, only loopback callers get past the gate
 //   (403 otherwise), so a standalone install still works and a deployment
 //   that binds 0.0.0.0 but forgot the token fails closed.
+// - PANT-2074: a loopback socket is not a local caller when the request came
+//   through a reverse proxy on the same host (Tailscale serve, nginx, Caddy:
+//   SERVICE.md's tailnet route is hive:8448 -> 127.0.0.1:8477). The proxy
+//   connects from 127.0.0.1, so every tailnet caller looked like loopback and
+//   was served with no token. A request carrying a forwarding header is now
+//   treated as remote. A plain TCP forwarder adds no header, so a deployment
+//   that sits behind one must still set the token; the server warns at start
+//   whenever no token is set.
 //
 // Clients resolve the token the same way (readApiToken) and send it on every
 // request; see hooks/lib/mnemo-client.mjs and bin/mnemosyne-skill-helper.mjs.
@@ -58,6 +66,55 @@ export function isLoopbackHost(host) {
 export function isLoopbackAddress(address) {
   const a = String(address || "");
   return a === "::1" || /^(::ffff:)?127\./.test(a);
+}
+
+/**
+ * Headers a reverse proxy adds on the way in. Their presence means the socket
+ * peer is the proxy, not the caller, so its loopback address proves nothing.
+ * Tailscale serve sends X-Forwarded-For plus Tailscale-User-* identity headers.
+ */
+export const PROXY_HEADERS = [
+  "forwarded",
+  "x-forwarded-for",
+  "x-forwarded-host",
+  "x-real-ip",
+  "via",
+  "tailscale-user-login",
+];
+
+export function isProxiedRequest(req) {
+  return PROXY_HEADERS.some((h) => req.headers[h] !== undefined);
+}
+
+/**
+ * The default local-peer check for the no-token case: a loopback socket that
+ * did not come through a proxy.
+ */
+export function isDirectLoopbackPeer(req) {
+  return isLoopbackAddress(req.socket.remoteAddress) && !isProxiedRequest(req);
+}
+
+/**
+ * The startup warning for the effective auth setup, or "" when the API token
+ * is set. Loud on purpose: with no token, the only thing between the network
+ * and every memory read is the source address.
+ */
+export function noTokenWarning(host) {
+  const rule = "=".repeat(78);
+  const lines = isLoopbackHost(host)
+    ? [
+        "[mnemosyne] WARNING: MNEMOSYNE_API_TOKEN is not set; only loopback callers are served.",
+        "[mnemosyne] A reverse proxy or port forwarder on this host makes remote callers look",
+        "[mnemosyne] like loopback. Set MNEMOSYNE_API_TOKEN (or MNEMOSYNE_API_TOKEN_FILE) before",
+        "[mnemosyne] exposing this port through anything.",
+      ]
+    : [
+        `[mnemosyne] WARNING: bound to ${host} but MNEMOSYNE_API_TOKEN is not set; every non-loopback caller gets 403.`,
+        "[mnemosyne] Clients on other hosts or containers cannot read memory until the token is set,",
+        "[mnemosyne] and anything that forwards to this port from loopback is served without one.",
+        "[mnemosyne] Set MNEMOSYNE_API_TOKEN (or MNEMOSYNE_API_TOKEN_FILE) here and in every client.",
+      ];
+  return [rule, ...lines, rule].join("\n");
 }
 
 /** Constant-time check of `Authorization: Bearer <token>` against `token`. */

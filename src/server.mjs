@@ -155,8 +155,9 @@ import { resolveIndexTargets } from "./index-guard.mjs";
 import {
   bearerMatches,
   createApiGate,
-  isLoopbackAddress,
-  isLoopbackHost,
+  isDirectLoopbackPeer,
+  isProxiedRequest,
+  noTokenWarning,
   readApiToken,
   resolveHost,
 } from "./api-auth.mjs";
@@ -318,7 +319,8 @@ export function createMnemosyneServer(overrides = {}) {
   const adminToken = overrides.adminToken !== undefined ? overrides.adminToken : process.env.MNEMOSYNE_ADMIN_TOKEN || "";
   const openRemember =
     overrides.openRemember !== undefined ? overrides.openRemember : isTruthyEnv(process.env.MNEMOSYNE_OPEN_REMEMBER);
-  const isLocalPeer = overrides.isLocalPeer || ((req) => isLoopbackAddress(req.socket.remoteAddress));
+  // PANT-2074: a loopback socket behind a reverse proxy is not a local caller.
+  const isLocalPeer = overrides.isLocalPeer || isDirectLoopbackPeer;
   // PANT-1398: every route but /health, /healthz and the /ui shell needs the
   // API token (or the admin token). See src/api-auth.mjs.
   const apiToken = overrides.apiToken !== undefined ? overrides.apiToken : readApiToken();
@@ -357,7 +359,8 @@ export function createMnemosyneServer(overrides = {}) {
   const releaseMemory =
     overrides.releaseMemory ||
     createReleaseMemory({ client: pantheonClient, remember: rememberFn, scopeMap: resolveScopes });
-  const isEventsPeer = overrides.isEventsPeer || ((req) => isPrivateNetworkPeer(req.socket.remoteAddress));
+  const isEventsPeer =
+    overrides.isEventsPeer || ((req) => isPrivateNetworkPeer(req.socket.remoteAddress) && !isProxiedRequest(req));
 
   // Every state-changing route goes through this (first-cut-trust t1k).
   // Returns null when the caller may write, else [status, body]. With
@@ -1024,11 +1027,7 @@ if (isDirectRun()) {
     // eslint-disable-next-line no-console
     console.log(`[mnemosyne] memory god listening on http://${HOST.includes(":") ? `[${HOST}]` : HOST}:${PORT}`);
     if (!readApiToken()) {
-      console.warn(
-        isLoopbackHost(HOST)
-          ? "[mnemosyne] WARNING: MNEMOSYNE_API_TOKEN is not set; only loopback callers are served"
-          : `[mnemosyne] WARNING: bound to ${HOST} but MNEMOSYNE_API_TOKEN is not set; every non-loopback caller gets 403`
-      );
+      console.warn(noTokenWarning(HOST));
     }
     if (!process.env.MNEMOSYNE_ADMIN_TOKEN) {
       console.warn("[mnemosyne] WARNING: MNEMOSYNE_ADMIN_TOKEN is not set; write routes accept loopback callers only");
