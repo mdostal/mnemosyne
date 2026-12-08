@@ -23,6 +23,11 @@
 //   treated as remote. A plain TCP forwarder adds no header, so a deployment
 //   that sits behind one must still set the token; the server warns at start
 //   whenever no token is set.
+// - PANT-2074: bound to a non-loopback interface (MNEMOSYNE_HOST=0.0.0.0 in
+//   a container), the source address is not trusted at all. Container NAT,
+//   rootlessport/pasta and TCP forwarders can make remote callers arrive from
+//   127.0.0.1, so with no token every non-public route answers 403, loopback
+//   included, and the write gate (no admin token) refuses every caller too.
 //
 // Clients resolve the token the same way (readApiToken) and send it on every
 // request; see hooks/lib/mnemo-client.mjs and bin/mnemosyne-skill-helper.mjs.
@@ -94,6 +99,23 @@ export function isDirectLoopbackPeer(req) {
   return isLoopbackAddress(req.socket.remoteAddress) && !isProxiedRequest(req);
 }
 
+/** Never a local caller: the check used when the source address is not trusted. */
+export function noLocalPeer() {
+  return false;
+}
+
+/**
+ * The local-peer check for the no-token case, given the bind host. Bound to
+ * loopback, a bare loopback socket is local (a standalone install). Bound to
+ * anything else (0.0.0.0, ::, a LAN or bridge address), the source address is
+ * not trusted at all: container NAT, rootlessport/pasta and port forwarders
+ * can deliver remote callers from a loopback address, so every non-public
+ * route needs the token and, with none set, answers 403 (PANT-2074).
+ */
+export function localPeerCheck(host) {
+  return isLoopbackHost(host) ? isDirectLoopbackPeer : noLocalPeer;
+}
+
 /**
  * The startup warning for the effective auth setup, or "" when the API token
  * is set. Loud on purpose: with no token, the only thing between the network
@@ -109,9 +131,10 @@ export function noTokenWarning(host) {
         "[mnemosyne] exposing this port through anything.",
       ]
     : [
-        `[mnemosyne] WARNING: bound to ${host} but MNEMOSYNE_API_TOKEN is not set; every non-loopback caller gets 403.`,
-        "[mnemosyne] Clients on other hosts or containers cannot read memory until the token is set,",
-        "[mnemosyne] and anything that forwards to this port from loopback is served without one.",
+        `[mnemosyne] WARNING: bound to ${host} but MNEMOSYNE_API_TOKEN is not set; every caller gets 403.`,
+        "[mnemosyne] On a non-loopback bind the source address is not trusted (NAT and port",
+        "[mnemosyne] forwarders look like loopback), so every route but /health, /healthz and /ui",
+        "[mnemosyne] is refused, loopback included, until the token is set.",
         "[mnemosyne] Set MNEMOSYNE_API_TOKEN (or MNEMOSYNE_API_TOKEN_FILE) here and in every client.",
       ];
   return [rule, ...lines, rule].join("\n");

@@ -109,7 +109,9 @@
 // interface to bind. Every route except GET /health, GET /healthz and the
 // static /ui shell needs MNEMOSYNE_API_TOKEN (or MNEMOSYNE_ADMIN_TOKEN) as
 // `Authorization: Bearer <token>`; with no API token set, only loopback
-// callers are served. See src/api-auth.mjs (PANT-1398).
+// callers are served, and only when bound to loopback: on a non-loopback bind
+// with no token every non-public route answers 403 (PANT-2074). See
+// src/api-auth.mjs (PANT-1398).
 
 import http from "node:http";
 import { readFile } from "node:fs/promises";
@@ -155,7 +157,7 @@ import { resolveIndexTargets } from "./index-guard.mjs";
 import {
   bearerMatches,
   createApiGate,
-  isDirectLoopbackPeer,
+  localPeerCheck,
   isProxiedRequest,
   noTokenWarning,
   readApiToken,
@@ -319,11 +321,15 @@ export function createMnemosyneServer(overrides = {}) {
   const adminToken = overrides.adminToken !== undefined ? overrides.adminToken : process.env.MNEMOSYNE_ADMIN_TOKEN || "";
   const openRemember =
     overrides.openRemember !== undefined ? overrides.openRemember : isTruthyEnv(process.env.MNEMOSYNE_OPEN_REMEMBER);
-  // PANT-2074: a loopback socket behind a reverse proxy is not a local caller.
-  const isLocalPeer = overrides.isLocalPeer || isDirectLoopbackPeer;
   // PANT-1398: every route but /health, /healthz and the /ui shell needs the
   // API token (or the admin token). See src/api-auth.mjs.
   const apiToken = overrides.apiToken !== undefined ? overrides.apiToken : readApiToken();
+  // PANT-2074: a loopback socket behind a reverse proxy is not a local caller,
+  // and when the server is bound to a non-loopback interface the source
+  // address is not trusted at all (container NAT, rootlessport and port
+  // forwarders can make every caller look like 127.0.0.1).
+  const bindHost = overrides.host !== undefined ? overrides.host : resolveHost();
+  const isLocalPeer = overrides.isLocalPeer || localPeerCheck(bindHost);
   const apiGate = createApiGate({ apiToken, adminToken, isLocalPeer });
   const recallFn = overrides.recall || recall;
   const grepFn = overrides.grep || grep;
@@ -367,7 +373,8 @@ export function createMnemosyneServer(overrides = {}) {
   // MNEMOSYNE_ADMIN_TOKEN set, every caller (loopback too) must send it as a
   // Bearer token. Without it, only loopback callers may write: a standalone
   // install keeps working, and a container deployment that forgot the token
-  // fails closed for every other container.
+  // fails closed for every other container. On a non-loopback bind no caller
+  // counts as loopback (PANT-2074, localPeerCheck in src/api-auth.mjs).
   function writeGate(req, route) {
     if (adminToken) {
       if (adminTokenMatches(req, adminToken)) return null;
