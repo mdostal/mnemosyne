@@ -6,6 +6,15 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **The post-remember hook writes through Pantheon's core-api** (PANT-2097) —
+  with `PANTHEON_API_URL` set, `hooks/lib/mnemo-client.mjs` `remember()` fetches
+  the `runtime-agent` caller token (`POST /api/secrets/inject` into
+  `PANTHEON_SECRETS_SHARED_DIR`) and posts the note to core-api:
+  `/api/memory/remember` for a client scope, `/api/memory/agent-notes` for any
+  other. core-api forwards with the admin token, so the service can run with
+  `MNEMOSYNE_OPEN_REMEMBER=0`. There is no direct or CLI fallback on that path.
+  Without `PANTHEON_API_URL` nothing changes. See
+  `test/remember-via-core-api.mjs`.
 - **Deploy smoke checks for Pantheon** (PANT-1624, tb-04) —
   `.pantheon/smoke.yaml` declares two checks that pantheon-v2's
   `bin/pantheon-redeploy` runs inside the container after liveness, on every
