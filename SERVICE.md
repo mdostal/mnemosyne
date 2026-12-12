@@ -366,6 +366,7 @@ reads or writes `~/.mnemosyne`, `~/.local/share/mnemosyne` or
 |---|---|---|
 | `<home>/config.toml` | swarm-memory scope map, seeded on first start | `SWARM_MEMORY_CONFIG` |
 | `<home>/graph.sqlite` | code graph | `SWARM_MEMORY_GRAPH_DB` |
+| `<home>/vectors/` | embedded vector store, when that backend is in use (see "Vector backend") | |
 | `<home>/notes/` | remembered notes | `MNEMOSYNE_NOTES_DIR` |
 | `<home>/vault/`, `<home>/enterprise/` | meta and enterprise layers | |
 | `<home>/hive/` | hive memory layer | |
@@ -374,9 +375,10 @@ reads or writes `~/.mnemosyne`, `~/.local/share/mnemosyne` or
 | `<home>/instance.json` | the running instance's record | |
 
 The seeded `config.toml` maps `personal` to `<prefix>personal` (the prefix
-defaults to the home's basename plus `_` when none is given). Add
-`qdrant_url` and embedder settings there; an existing file is never
-overwritten. An explicitly set `SWARM_MEMORY_CONFIG`, `SWARM_MEMORY_GRAPH_DB`
+defaults to the home's basename plus `_` when none is given). Without a
+`qdrant_url` the home uses the embedded vector backend; add `qdrant_url`
+there to use Qdrant through swarm-memory instead, and an `[embedding]` table
+to configure the embedder. An existing file is never overwritten. An explicitly set `SWARM_MEMORY_CONFIG`, `SWARM_MEMORY_GRAPH_DB`
 or `MNEMOSYNE_NOTES_DIR` still wins over the home.
 
 **`instance.json`.** Written atomically (temp file, then rename, mode
@@ -384,7 +386,7 @@ or `MNEMOSYNE_NOTES_DIR` still wins over the home.
 
 ```json
 {"pid": 4242, "host": "127.0.0.1", "port": 52310, "home": "/Users/me/mnemo/tenant-a",
- "collection_prefix": "tenant_a_", "auth_required": false,
+ "collection_prefix": "tenant_a_", "vector_backend": "embedded", "auth_required": false,
  "started_at": "2026-12-11T10:00:00.000Z", "url": "http://127.0.0.1:52310"}
 ```
 
@@ -417,6 +419,77 @@ Smoke test (health + scopes + recall + remember round-trip):
 ```bash
 MNEMOSYNE_URL=http://127.0.0.1:8477 npm run smoke
 ```
+
+### Vector backend (`MNEMOSYNE_VECTOR_BACKEND`)
+
+PANT-2175 (mnemosyne#45). A standalone instance no longer needs Qdrant or
+swarm-memory for semantic recall. The embedded backend is an in-process
+SQLite store under `<home>/vectors/index.sqlite` (`src/embedded/`): chunk
+text, an FTS5 index (BM25) and one embedding per chunk. It reuses the
+`better-sqlite3` dependency the service already has, so there is no daemon
+and no new native module.
+
+| `MNEMOSYNE_VECTOR_BACKEND` | Backend |
+|---|---|
+| `embedded` | the SQLite store under `<home>/vectors/` (or `MNEMOSYNE_VECTORS_DIR`) |
+| `qdrant`, `swarm` | the `swarm-memory` CLI and its Qdrant, as before |
+| unset | resolved, see below |
+
+When unset, the first rule that matches wins, so existing installs keep
+their behaviour:
+
+1. no `MNEMOSYNE_HOME`: swarm (the shared Pantheon install)
+2. `qdrant_url` in the instance's `config.toml`: swarm
+3. `<home>/vectors/` already exists: embedded
+4. `QDRANT_URL` in the environment: swarm
+5. otherwise (a fresh standalone home): embedded
+
+An unknown value makes the server exit with status 2. The chosen backend
+and the reason are printed in the startup line; the backend is reported by
+`GET /config` (`vector_backend`) and written to `instance.json`.
+
+**Embeddings.** Only the embedded backend uses these; env beats the
+`[embedding]` table of `config.toml` (`provider`, `model`, `base_url`,
+`api_key_env`):
+
+| Env | Values / default |
+|---|---|
+| `MNEMOSYNE_EMBEDDING_PROVIDER` | `openai` (any OpenAI-compatible `/embeddings` endpoint), `ollama`, `none` (default) |
+| `MNEMOSYNE_EMBEDDING_MODEL` | `text-embedding-3-small` (openai), `nomic-embed-text` (ollama) |
+| `MNEMOSYNE_EMBEDDING_BASE_URL` | `https://api.openai.com/v1` (openai), `http://127.0.0.1:11434` (ollama) |
+| `MNEMOSYNE_EMBEDDING_API_KEY` | bearer key; falls back to `OPENAI_API_KEY` for `openai` |
+
+```toml
+[embedding]
+provider = "ollama"
+model = "nomic-embed-text"
+```
+
+**Recall.** `/recall`, `/search` and the MCP `recall` tool run a semantic
+ranking (cosine over the stored embeddings) and a BM25 ranking, both scoped
+to the scope's collection, and fuse them with reciprocal rank fusion (k=60).
+Each hit says how it matched (`match_type`: `hybrid`, `semantic` or
+`keyword`) and its `provenance` carries `backend: "embedded"`, `fusion:
+"rrf"`, `vector_rank`, `lexical_rank`, `similarity`, `bm25` and
+`embed_model`. The response has a `retrieval` block (`backend`, `mode`,
+`fusion`, `embedder`, `degraded`, `reason`).
+
+- With no provider, recall runs BM25 only: `retrieval.mode` is `"lexical"`
+  and `reason` says why. This is the configured fallback, not an error.
+- With a provider that fails (down, bad key), recall still answers from
+  BM25 but sets `retrieval.degraded` and each hit's `provenance.degraded`,
+  and logs the error. It never falls back silently.
+- Writes store the text even when embedding fails, and count the failure
+  (`embed_failures`). Chunks with no embedding, or one from a different
+  model, are embedded on the next recall (at most
+  `MNEMOSYNE_EMBEDDED_BACKFILL_LIMIT`, default 256, per call), so changing
+  the model needs no manual reindex.
+
+`GET /health` reports `engine: "embedded"`, the store path, per-collection
+point counts and an `embedding` block (`provider`, `model`, `base_url`,
+`available`, `mode`). Not yet on the embedded backend: the `/graph` routes
+and the code-graph layer, and the TypeScript `/client` vector adapter, which
+still call swarm-memory.
 
 ## Lanes / add-lane (config.toml write)
 
