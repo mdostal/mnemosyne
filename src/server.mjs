@@ -547,7 +547,8 @@ export function createMnemosyneServer(overrides = {}) {
             "Pantheon memory god — thin service wrapping the swarm-memory engine over the Qdrant SSOT.",
           endpoints: {
             "GET /ui": "standalone UI shell (browser)",
-            "ANY /client/*": "MnemosyneClient API (persona, persona drafts, layers, memory-levels, client recall/remember/ingest/crawl); writes need MNEMOSYNE_ADMIN_TOKEN like every write route",
+            "GET /client/*": "MnemosyneClient API reads: /client/health, /client/layers, /client/memory-levels, /client/persona[/draft]/...",
+            "POST /client/*": "MnemosyneClient API writes: /client/recall, /client/remember, /client/ingest, /client/crawl, /client/persona[/draft]/...; needs MNEMOSYNE_ADMIN_TOKEN like every write route",
             "GET /health": "engine self-test (Qdrant + embedder + graph) + per-scope collection existence; status ok|degraded|checking",
             "GET /healthz": "liveness alias (always 200) for external checkers",
             "GET /scopes": "configured scopes + escalation ladders",
