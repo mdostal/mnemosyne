@@ -10,10 +10,11 @@
 // Unset, the backend is resolved so existing installs keep working unchanged:
 //
 //   1. no MNEMOSYNE_HOME                       -> swarm (the Pantheon default)
-//   2. <home>/vectors/ already exists          -> embedded (sticky once used)
-//   3. QDRANT_URL in the env, or a qdrant_url
-//      in the instance's swarm-memory config   -> swarm (a Qdrant is configured)
-//   4. otherwise (a fresh standalone home)     -> embedded
+//   2. qdrant_url in the instance's config.toml -> swarm (this home names a Qdrant)
+//   3. <home>/vectors/ already exists          -> embedded (sticky against an
+//                                                 inherited QDRANT_URL below)
+//   4. QDRANT_URL in the env                   -> swarm
+//   5. otherwise (a fresh standalone home)     -> embedded
 //
 // Embeddings (only used by the embedded backend):
 //
@@ -148,15 +149,15 @@ export function resolveVectorBackend(env = process.env) {
   if (!nonEmpty(env.MNEMOSYNE_HOME)) {
     return { backend: "swarm", requested: null, reason: "no MNEMOSYNE_HOME: shared swarm-memory/Qdrant install" };
   }
+  const cfg = readConfig(env);
+  if (cfg && nonEmpty(cfg.qdrant_url)) {
+    return { backend: "swarm", requested: null, reason: `qdrant_url is set in ${configPath(env)}` };
+  }
   if (existsSync(vectorsDir(env))) {
     return { backend: "embedded", requested: null, reason: "the instance already has an embedded vector store" };
   }
   if (nonEmpty(env.QDRANT_URL)) {
     return { backend: "swarm", requested: null, reason: "QDRANT_URL is set" };
-  }
-  const cfg = readConfig(env);
-  if (cfg && nonEmpty(cfg.qdrant_url)) {
-    return { backend: "swarm", requested: null, reason: `qdrant_url is set in ${configPath(env)}` };
   }
   return { backend: "embedded", requested: null, reason: "standalone home with no Qdrant configured" };
 }

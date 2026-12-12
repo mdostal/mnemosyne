@@ -46,6 +46,10 @@ function childEnv() {
     ...env,
     HOME: fakeUserHome,
     SWARM_MEMORY_BIN: FAKE,
+    // These two instances share one (fake) Qdrant on purpose; a fresh home
+    // would otherwise default to the embedded store (PANT-2175, covered by
+    // test/embedded-vector.mjs).
+    MNEMOSYNE_VECTOR_BACKEND: "qdrant",
     MNEMO_TEST_NODE: process.execPath,
     FAKE_QDRANT_STORE: store,
   };
