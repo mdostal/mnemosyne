@@ -48,6 +48,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { clientAuthHeader } from "../src/api-auth.mjs";
 import {
   DEFAULT_PORT,
   ensureRunning,
@@ -81,7 +82,7 @@ import {
 // to skill-helper.mjs" rule above (mirrors the graph_* tools' own documented
 // exception for graphify-bridge.mjs) -- ingest_document's real backing route
 // (POST /ingest) lives on lib/mnemosyne/server.ts's MnemosyneClient HTTP API
-// (default :3141, started by bin/mnemosyne-client-api), a DIFFERENT service
+// (historically :3141 via bin/mnemosyne-client-api; now /client on :8477), a DIFFERENT service
 // than every other tool above (which all target src/server.mjs, :8477, via
 // skill-helper.mjs's apiFetch). ingestDocument() itself
 // (lib/mnemosyne/ingest/ingestDocument.ts) is built on MnemosyneClient, not
@@ -90,12 +91,20 @@ import {
 // scope ("THIN wrappers over ... src/server.mjs"). ingestAction below is
 // the same thin-fetch shape skill-helper.mjs's apiFetch already uses, just
 // pointed at the other service.
-const CLIENT_API_PORT = Number(process.env.MNEMOSYNE_CLIENT_API_PORT || 3141);
+//
+// PANT-2174 (resolves #61): that API is now served under /client on the
+// main port, so the target is http://127.0.0.1:<port>/client. Setting
+// MNEMOSYNE_CLIENT_API_PORT still points these two tools at a legacy
+// standalone bin/mnemosyne-client-api instead.
+function clientApiBase(port) {
+  const legacy = String(process.env.MNEMOSYNE_CLIENT_API_PORT || "").trim();
+  return legacy ? `http://127.0.0.1:${Number(legacy)}` : `http://127.0.0.1:${port}/client`;
+}
 
 async function ingestAction(port, { content, filename, tag, scope } = {}) {
-  const res = await fetch(`http://127.0.0.1:${port}/ingest`, {
+  const res = await fetch(`${clientApiBase(port)}/ingest`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...clientAuthHeader() },
     body: JSON.stringify({ content, filename, tag, scope }),
   });
   const data = await res.json();
@@ -109,16 +118,16 @@ async function ingestAction(port, { content, filename, tag, scope } = {}) {
 }
 
 // ro-11-bounded-website-crawl: crawl_website's real backing route (POST
-// /crawl) lives on the SAME MnemosyneClient HTTP API (:3141) as POST /ingest
+// /crawl) lives on the SAME MnemosyneClient HTTP API (/client) as POST /ingest
 // above, for the same reason (crawlAndIngest() is built on MnemosyneClient's
 // remember() cascade via ro-10's ingestDocument(), not the swarm-memory
 // engine) -- same thin-fetch shape, same documented exception to this file's
 // "no business logic, every handler pass-throughs to skill-helper.mjs" rule.
 async function crawlAction(port, { url, scope, tag, maxPages, timeoutMs } = {}) {
   const multiPage = maxPages !== undefined ? { maxPages } : undefined;
-  const res = await fetch(`http://127.0.0.1:${port}/crawl`, {
+  const res = await fetch(`${clientApiBase(port)}/crawl`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...clientAuthHeader() },
     body: JSON.stringify({ url, scope, tag, multiPage, timeoutMs }),
   });
   const data = await res.json();
@@ -217,7 +226,7 @@ export function createServer({ port = DEFAULT_PORT } = {}) {
         scope: z.string().optional().describe("Scope to write into (defaults to 'project')"),
       },
     },
-    wrapAction(CLIENT_API_PORT, ingestAction),
+    wrapAction(port, ingestAction),
   );
 
   server.registerTool(
@@ -234,7 +243,7 @@ export function createServer({ port = DEFAULT_PORT } = {}) {
         timeoutMs: z.number().optional().describe("Per-request timeout override"),
       },
     },
-    wrapAction(CLIENT_API_PORT, crawlAction),
+    wrapAction(port, crawlAction),
   );
 
   server.registerTool(

@@ -292,6 +292,19 @@ export function teeConsoleToFile(file) {
   }
 }
 
+/**
+ * Base URL of the MnemosyneClient API for in-repo CLIs: MNEMOSYNE_CLIENT_API_URL
+ * when set (e.g. a legacy standalone bin/mnemosyne-client-api), else the
+ * instance's /client mount on MNEMOSYNE_URL, MNEMOSYNE_PORT or PORT.
+ */
+export function defaultClientApiUrl(env = process.env) {
+  const explicit = String(env.MNEMOSYNE_CLIENT_API_URL || "").trim();
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const port = nonEmpty(env.MNEMOSYNE_PORT) ? env.MNEMOSYNE_PORT : nonEmpty(env.PORT) ? env.PORT : DEFAULT_PORT;
+  const base = String(env.MNEMOSYNE_URL || "").trim() || `http://127.0.0.1:${String(port).trim()}`;
+  return `${base.replace(/\/+$/, "")}/client`;
+}
+
 export function warnReservedPort(port) {
   return RESERVED_PORTS.has(port)
     ? `[mnemosyne] WARNING: port ${port} is reserved for the Multica frontend on this host; pick another --port`

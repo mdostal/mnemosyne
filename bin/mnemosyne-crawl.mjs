@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // mnemosyne-crawl — CLI wrapper around POST /crawl on the running
-// MnemosyneClient HTTP API (lib/mnemosyne/server.ts, default port 3141).
+// MnemosyneClient HTTP API (lib/mnemosyne/server.ts), served under /client on the instance's port (PANT-2174).
 //
 // ro-11-bounded-website-crawl (epic: mnemosyne-repo-onboarding). Mirrors
 // bin/mnemosyne-ingest.mjs's thin-HTTP-client shape (parse argv, fetch,
@@ -29,12 +29,14 @@
 //   --tag TAG          optional tag carried into each chunk's metadata
 //   --max-pages N      opts into same-domain multi-page crawling (omit for the single-page default); hard-capped regardless of N
 //   --timeout-ms MS    per-request timeout override
-//   --url-api URL      MnemosyneClient HTTP API base URL (default: $MNEMOSYNE_CLIENT_API_URL or http://127.0.0.1:3141)
+//   --url-api URL      MnemosyneClient HTTP API base URL (default: $MNEMOSYNE_CLIENT_API_URL, else <$MNEMOSYNE_URL or http://127.0.0.1:$MNEMOSYNE_PORT>/client; PANT-2174)
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { clientAuthHeader } from "../src/api-auth.mjs";
+import { defaultClientApiUrl } from "../src/instance.mjs";
 
-const DEFAULT_URL = process.env.MNEMOSYNE_CLIENT_API_URL || "http://127.0.0.1:3141";
+const DEFAULT_URL = defaultClientApiUrl();
 
 export function parseArgs(argv) {
   const args = {
@@ -72,7 +74,7 @@ export async function run(argv, { log = console.log, warn = console.error } = {}
   try {
     res = await fetch(`${args.url}/crawl`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...clientAuthHeader() },
       body: JSON.stringify({
         url: args.target,
         scope: args.scope,
@@ -83,7 +85,7 @@ export async function run(argv, { log = console.log, warn = console.error } = {}
     });
   } catch (e) {
     warn(
-      `mnemosyne crawl: could not reach ${args.url} (${e.message}). Is the MnemosyneClient HTTP API running (bin/mnemosyne-client-api)?`,
+      `mnemosyne crawl: could not reach ${args.url} (${e.message}). Is the Mnemosyne server running (bin/mnemosyne serve; the client API is under /client)?`,
     );
     return { ok: false };
   }
