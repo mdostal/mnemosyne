@@ -23,6 +23,7 @@ import {
 import { filterHitsByStatus } from "./status-filter.mjs";
 import { decorateRefs } from "./refs.mjs";
 import { walkIndexable } from "./index-guard.mjs";
+import { prefixCollection } from "./instance.mjs";
 
 const execFileP = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -827,6 +828,12 @@ export async function addLane(name, collection, ladder) {
     }
     ladderArr = ladder.map(String);
   }
+
+  // PANT-2174: an instance started with --collection-prefix /
+  // MNEMOSYNE_COLLECTION_PREFIX gets every new lane's collection namespaced
+  // under it, so two instances sharing one Qdrant never collide. A name that
+  // already carries the prefix is left alone.
+  collection = prefixCollection(String(collection), process.env.MNEMOSYNE_COLLECTION_PREFIX || "");
 
   // Serialized: the read / duplicate-check / rename below is a
   // read-modify-write of one shared file, so two concurrent adds must not

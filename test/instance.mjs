@@ -11,6 +11,7 @@ import {
   applyInstanceEnv,
   assertHomeFree,
   authRequired,
+  defaultClientApiUrl,
   instanceRecord,
   parseInstanceArgs,
   prefixCollection,
@@ -79,6 +80,13 @@ try {
   ok(authRequired("127.0.0.1", "tok") === true, "a token means auth is required");
   ok(authRequired("0.0.0.0", "") === true, "non-loopback bind always requires auth");
   ok(warnReservedPort(3000).includes("reserved") && warnReservedPort(8477) === "", ":3000 is warned about");
+
+  console.log("defaultClientApiUrl");
+  ok(defaultClientApiUrl({}) === "http://127.0.0.1:8477/client", "default is /client on :8477");
+  ok(defaultClientApiUrl({ MNEMOSYNE_PORT: "9100" }) === "http://127.0.0.1:9100/client", "follows MNEMOSYNE_PORT");
+  ok(defaultClientApiUrl({ MNEMOSYNE_URL: "http://h:1/" }) === "http://h:1/client", "follows MNEMOSYNE_URL");
+  ok(defaultClientApiUrl({ MNEMOSYNE_CLIENT_API_URL: "http://x:3141/" }) === "http://x:3141",
+    "an explicit MNEMOSYNE_CLIENT_API_URL wins (legacy standalone)");
 
   console.log("applyInstanceEnv");
   const homeA = path.join(scratch, "a");
