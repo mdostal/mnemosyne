@@ -170,6 +170,18 @@ import {
   readApiToken,
   resolveHost,
 } from "./api-auth.mjs";
+import {
+  applyInstanceEnv,
+  assertHomeFree,
+  authRequired,
+  instanceRecord,
+  prepareHome,
+  removeInstanceFile,
+  resolveInstance,
+  teeConsoleToFile,
+  warnReservedPort,
+  writeInstanceFile,
+} from "./instance.mjs";
 import { createCallerTokenSource, createPantheonClient, resolvePantheonApiUrl } from "./pantheon-client.mjs";
 import {
   DEFAULT_CALLBACK_URL,
@@ -179,7 +191,29 @@ import {
   startReleaseSubscription,
 } from "./release-memory.mjs";
 
-const PORT = Number(process.env.PORT || 8477);
+// The port actually bound: updated after listen() (--port 0 picks a free one).
+let PORT = Number(process.env.PORT || 8477);
+
+// PANT-2174: the MnemosyneClient API (lib/mnemosyne/server.ts) is mounted here.
+export const CLIENT_API_PREFIX = "/client";
+
+// Loaded on first use through tsx: the TypeScript sources need it, and the
+// Tauri bundle ships neither lib/ nor tsx, so there /client/* answers 503
+// while every other route works.
+let clientApiPromise = null;
+function loadDefaultClientApi() {
+  if (!clientApiPromise) {
+    clientApiPromise = (async () => {
+      const { tsImport } = await import("tsx/esm/api");
+      const mod = await tsImport("../lib/mnemosyne/server.ts", import.meta.url);
+      return mod.handleClientApiRequest;
+    })();
+    clientApiPromise.catch(() => {
+      clientApiPromise = null;
+    });
+  }
+  return clientApiPromise;
+}
 
 // Files per `swarm-memory index` call when POST /index expands a directory.
 const INDEX_BATCH_FILES = 200;
@@ -343,6 +377,7 @@ export function createMnemosyneServer(overrides = {}) {
   const grepFn = overrides.grep || grep;
   const rememberFn = overrides.remember || remember;
   const addLaneFn = overrides.addLane || addLane;
+  const loadClientApi = overrides.loadClientApi || loadDefaultClientApi;
   const reindexPathsFn = overrides.reindexPaths || reindexPaths;
   const createCollection = overrides.createCollectionAndScope || createCollectionAndScope;
   const resetScopes = overrides.resetScopeMapCache || resetScopeMapCache;
@@ -442,7 +477,7 @@ export function createMnemosyneServer(overrides = {}) {
   }
 
   return http.createServer(async (req, res) => {
-    const url = new URL(req.url, `http://localhost:${PORT}`);
+    const url = new URL(req.url, "http://localhost");
     const route = `${req.method} ${url.pathname}`;
     const t0 = Date.now();
     // Filled in by the metered handlers below as they learn scope/hits.
@@ -473,6 +508,30 @@ export function createMnemosyneServer(overrides = {}) {
       const denied = apiGate(req, url.pathname);
       if (denied) return send(res, denied[0], denied[1]);
 
+      // PANT-2174 (resolves #61): the MnemosyneClient API (persona, layers,
+      // memory levels, client recall/remember/ingest/crawl) on this same
+      // port under /client/*, behind the same API-token gate. Its writes
+      // also pass the write gate, like every other write route here.
+      if (url.pathname === CLIENT_API_PREFIX || url.pathname.startsWith(`${CLIENT_API_PREFIX}/`)) {
+        if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+          const deniedWrite = writeGate(req, route);
+          if (deniedWrite) return send(res, deniedWrite[0], deniedWrite[1]);
+        }
+        let handler;
+        try {
+          handler = await loadClientApi();
+        } catch (err) {
+          return send(res, 503, {
+            error: "the client API is not available in this build",
+            detail: err?.message || String(err),
+            route,
+          });
+        }
+        req.url = req.url.slice(CLIENT_API_PREFIX.length) || "/";
+        if (req.url.startsWith("?")) req.url = `/${req.url}`;
+        return await handler(req, res);
+      }
+
       if (route === "GET /") {
         // Browser navigation (Accept includes text/html) -> land on the UI shell.
         // Everyone else (curl, fetch() with no/JSON Accept, existing consumers)
@@ -488,6 +547,7 @@ export function createMnemosyneServer(overrides = {}) {
             "Pantheon memory god — thin service wrapping the swarm-memory engine over the Qdrant SSOT.",
           endpoints: {
             "GET /ui": "standalone UI shell (browser)",
+            "ANY /client/*": "MnemosyneClient API (persona, persona drafts, layers, memory-levels, client recall/remember/ingest/crawl); writes need MNEMOSYNE_ADMIN_TOKEN like every write route",
             "GET /health": "engine self-test (Qdrant + embedder + graph) + per-scope collection existence; status ok|degraded|checking",
             "GET /healthz": "liveness alias (always 200) for external checkers",
             "GET /scopes": "configured scopes + escalation ladders",
@@ -1032,6 +1092,24 @@ function shutdown(server, signal) {
   timer = setTimeout(() => shuttingDown.finish(true), SHUTDOWN_GRACE_MS);
 }
 
+// PANT-2174: with a collection prefix, flag configured collections that don't
+// carry it (they may belong to another instance on the same vector host).
+async function warnUnprefixedCollections(prefix) {
+  if (!prefix) return;
+  try {
+    const m = await scopeMap();
+    const foreign = Object.entries(m.scopes || {}).filter(([, c]) => !String(c).startsWith(prefix));
+    if (foreign.length) {
+      console.warn(
+        `[mnemosyne] WARNING: ${foreign.length} configured scope(s) use collections without the prefix '${prefix}': ` +
+          foreign.map(([scope, c]) => `${scope}=${c}`).join(", ")
+      );
+    }
+  } catch (err) {
+    console.warn(`[mnemosyne] could not read the scope map to check collection prefixes: ${err.message}`);
+  }
+}
+
 // core-api client when PANTHEON_API_URL is set, else null (the release memory
 // is then off: deliveries answer 503 and nothing subscribes).
 function createDefaultPantheonClient() {
@@ -1050,14 +1128,56 @@ function isDirectRun() {
   }
 }
 if (isDirectRun()) {
+  // PANT-2174: --home/--host/--port/--collection-prefix (or their env vars).
+  let instance;
+  try {
+    instance = resolveInstance({ argv: process.argv.slice(2) });
+    applyInstanceEnv(instance);
+    assertHomeFree(instance);
+    const prep = prepareHome(instance);
+    if (instance.home) teeConsoleToFile(instance.paths.logFile);
+    if (prep.seeded) {
+      console.warn(
+        `[mnemosyne] seeded ${prep.config} with collections prefixed '${prep.prefix}'; ` +
+          "add your vector host / embedder settings to it"
+      );
+    }
+  } catch (err) {
+    console.error(`[mnemosyne] ${err.message}`);
+    process.exit(2);
+  }
+  const reserved = warnReservedPort(instance.port);
+  if (reserved) console.warn(reserved);
   const pantheonClient = createDefaultPantheonClient();
-  const server = createMnemosyneServer({ pantheonClient });
-  process.on("SIGTERM", () => shutdown(server, "SIGTERM"));
-  process.on("SIGINT", () => shutdown(server, "SIGINT"));
-  const HOST = resolveHost();
-  server.listen(PORT, HOST, () => {
+  const HOST = instance.host;
+  const server = createMnemosyneServer({ pantheonClient, host: HOST });
+  const stop = (signal) => {
+    if (instance.home) removeInstanceFile(instance.paths.instanceFile);
+    shutdown(server, signal);
+  };
+  process.on("SIGTERM", () => stop("SIGTERM"));
+  process.on("SIGINT", () => stop("SIGINT"));
+  // Last resort: an instance.json must never outlive its server.
+  process.on("exit", () => {
+    if (instance.home) removeInstanceFile(instance.paths.instanceFile);
+  });
+  server.on("error", (err) => {
+    console.error(`[mnemosyne] cannot listen on ${HOST}:${instance.port}: ${err.message}`);
+    process.exit(1);
+  });
+  server.listen(instance.port, HOST, () => {
+    PORT = server.address().port;
+    process.env.PORT = String(PORT);
+    const record = instanceRecord(instance, { port: PORT, authRequired: authRequired(HOST, readApiToken()) });
+    // The approve route of the mounted client API remembers through this server.
+    process.env.MNEMOSYNE_REMEMBER_URL = record.url;
+    if (instance.home) writeInstanceFile(instance.paths.instanceFile, record);
     // eslint-disable-next-line no-console
-    console.log(`[mnemosyne] memory god listening on http://${HOST.includes(":") ? `[${HOST}]` : HOST}:${PORT}`);
+    console.log(
+      `[mnemosyne] memory god listening on http://${HOST.includes(":") ? `[${HOST}]` : HOST}:${PORT}` +
+        (instance.home ? ` (home=${instance.home}${instance.collectionPrefix ? `, prefix=${instance.collectionPrefix}` : ""})` : "")
+    );
+    warnUnprefixedCollections(instance.collectionPrefix);
     if (!readApiToken()) {
       console.warn(noTokenWarning(HOST));
     }

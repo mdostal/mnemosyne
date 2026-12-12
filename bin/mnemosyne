@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # mnemosyne — start the memory god service, or run a CLI subcommand.
 # Usage: bin/mnemosyne                         # start service (foreground)
-#        PORT=8477 bin/mnemosyne
+#        bin/mnemosyne [--home <dir>] [--host <addr>] [--port <n|0>] [--collection-prefix <p>]
+#                                              # one isolated instance per home (see SERVICE.md)
 #        bin/mnemosyne reindex <scope> [--dir <path>] [--url <base-url>]
 #        bin/mnemosyne ingest --file <path> [--scope <scope>] [--tag <tag>] [--url <base-url>]
 #        bin/mnemosyne crawl <url> [--scope <scope>] [--tag <tag>] [--max-pages <n>] [--url-api <base-url>]
@@ -98,8 +99,8 @@ if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ] || [ "${1:-}" = "version" ]
 fi
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
-  sed -n '2,10p' "$HERE/bin/mnemosyne" | sed 's/^# \{0,1\}//'
+  sed -n '2,14p' "$HERE/bin/mnemosyne" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 
-exec node "$HERE/src/server.mjs"
+exec node "$HERE/src/server.mjs" "$@"
