@@ -148,7 +148,13 @@ import {
   graphifyDepsAction,
 } from "../bin/graphify-bridge.mjs";
 import { readNote } from "./refs.mjs";
-import { collectionExists, createCollectionAndScope, listCollections } from "./collection-exists.mjs";
+import {
+  collectionExists as qdrantCollectionExists,
+  createCollectionAndScope as qdrantCreateCollectionAndScope,
+  listCollections as qdrantListCollections,
+} from "./collection-exists.mjs";
+import { isEmbeddedBackend, resolveEmbeddingConfig, resolveVectorBackend } from "./embedded/config.mjs";
+import { listCollections as embeddedListCollections } from "./embedded/engine.mjs";
 import { createScopeHealthCheck, healthStatus } from "./scope-health.mjs";
 import {
   createReindexJobs,
@@ -355,6 +361,28 @@ function isTruthyEnv(value) {
  * wiring (tests inject a stubbed reindex() and their own roots/repo map);
  * everything else always goes through engine.mjs.
  */
+// PANT-2175: per-call dispatch between the Qdrant collection helpers and the
+// embedded store. In an embedded home a collection exists implicitly (it is a
+// column in <home>/vectors/index.sqlite, created on first write), so "create"
+// only has to confirm the scope is mapped.
+function listCollections(wanted) {
+  return isEmbeddedBackend() ? embeddedListCollections(wanted) : qdrantListCollections(wanted);
+}
+function collectionExists(name) {
+  return isEmbeddedBackend() ? Promise.resolve(true) : qdrantCollectionExists(name);
+}
+function createCollectionAndScope(name, scope) {
+  if (!isEmbeddedBackend()) return qdrantCreateCollectionAndScope(name, scope);
+  return Promise.resolve({
+    scope,
+    collection: name,
+    collection_created: false,
+    scope_mapped: false,
+    ok: true,
+    detail: `embedded store: collection '${name}' needs no creation`,
+  });
+}
+
 export function createMnemosyneServer(overrides = {}) {
   const reindexRoots = overrides.reindexRoots || parseReindexRoots(process.env.MNEMOSYNE_REINDEX_ROOTS);
   const repoScopes = overrides.repoScopes || parseRepoScopes(process.env.MNEMOSYNE_REPO_SCOPES);
@@ -382,6 +410,8 @@ export function createMnemosyneServer(overrides = {}) {
   const createCollection = overrides.createCollectionAndScope || createCollectionAndScope;
   const resetScopes = overrides.resetScopeMapCache || resetScopeMapCache;
   const engineHealth = overrides.health || health;
+  // PANT-2175: the Qdrant collection helpers are Python + qdrant-client;
+  // an embedded instance has no Qdrant, so they are swapped per call.
   const checkScopes = createScopeHealthCheck({
     scopeMap: resolveScopes,
     listCollections: overrides.listCollections || listCollections,
@@ -618,6 +648,7 @@ export function createMnemosyneServer(overrides = {}) {
         const m = await scopeMap();
         return send(res, 200, {
           ...SERVICE,
+          vector_backend: m.vector_backend || "swarm",
           qdrant_url: m.qdrant_url,
           embedder: m.embedder,
           default_scope: m.default_scope,
@@ -1131,11 +1162,17 @@ function isDirectRun() {
 if (isDirectRun()) {
   // PANT-2174: --home/--host/--port/--collection-prefix (or their env vars).
   let instance;
+  let prep;
   try {
     instance = resolveInstance({ argv: process.argv.slice(2) });
     applyInstanceEnv(instance);
     assertHomeFree(instance);
-    const prep = prepareHome(instance);
+    // Throws (exit 2) on an unknown MNEMOSYNE_VECTOR_BACKEND: fail loud at startup.
+    resolveVectorBackend();
+    prep = prepareHome(instance);
+    instance.vectorBackend = prep.vectorBackend.backend;
+    // ...and on an unknown MNEMOSYNE_EMBEDDING_PROVIDER, before any recall can hit it.
+    if (instance.vectorBackend === "embedded") resolveEmbeddingConfig();
     if (instance.home) teeConsoleToFile(instance.paths.logFile);
     if (prep.seeded) {
       console.warn(
@@ -1176,7 +1213,8 @@ if (isDirectRun()) {
     // eslint-disable-next-line no-console
     console.log(
       `[mnemosyne] memory god listening on http://${HOST.includes(":") ? `[${HOST}]` : HOST}:${PORT}` +
-        (instance.home ? ` (home=${instance.home}${instance.collectionPrefix ? `, prefix=${instance.collectionPrefix}` : ""})` : "")
+        (instance.home ? ` (home=${instance.home}${instance.collectionPrefix ? `, prefix=${instance.collectionPrefix}` : ""})` : "") +
+        ` vector_backend=${instance.vectorBackend} (${prep.vectorBackend.reason})`
     );
     warnUnprefixedCollections(instance.collectionPrefix);
     if (!readApiToken()) {

@@ -26,6 +26,16 @@ store); Obsidian is the default meta store but the meta layer is a contract,
 not a hard dependency. Slot config is owned by **Vesta** — see
 [`docs/vision.md`](./vision.md) for how the A/B/metrics story plays out here.
 
+**Embedded vector backend (PANT-2175).** A standalone instance
+(`MNEMOSYNE_HOME` set, no Qdrant configured) runs the vector layer in
+process: a SQLite store under `<home>/vectors/` (`src/embedded/`) holding
+chunk text, an FTS5 index (BM25) and per-chunk embeddings from a pluggable
+provider (OpenAI-compatible or Ollama). Recall fuses the semantic and BM25
+rankings with RRF (k=60); with no embedder configured it runs BM25 only and
+says so in `retrieval.mode`. `MNEMOSYNE_VECTOR_BACKEND=embedded|qdrant|swarm`
+forces the choice; Pantheon installs (no home, or a `qdrant_url`) keep the
+swarm-memory path unchanged. See SERVICE.md "Vector backend".
+
 ## Component diagram
 
 ```mermaid
