@@ -41,13 +41,13 @@
  * Story: ro-04-org-tree-registry (epic: mnemosyne-repo-onboarding).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
+import { mnemosyneHome } from '../home.js';
 import { parse, stringify } from 'yaml';
 import { withLock } from '../layer1/lock.js';
 
 /** `~/.mnemosyne/org-tree.yaml` -- mirrors level0.ts's `DEFAULT_LEVEL0_PATH` convention exactly. */
-export const DEFAULT_ORG_TREE_PATH = path.join(homedir(), '.mnemosyne', 'org-tree.yaml');
+export const DEFAULT_ORG_TREE_PATH = path.join(mnemosyneHome(), 'org-tree.yaml');
 
 export interface OrgTreeEntry {
   repo_path: string;

@@ -2,6 +2,92 @@
 
 All notable changes to Mnemosyne are documented here.
 
+## [Unreleased]
+
+### Added
+
+- **Isolated instances on one port** (PANT-2174, mnemosyne#75, resolves #61) —
+  `--home` / `MNEMOSYNE_HOME` keeps all of an instance's state (swarm-memory
+  config, graph DB, notes, vault, personas, hive layer, logs) under one
+  directory with no reads or writes of `~/.mnemosyne`. `--port` /
+  `MNEMOSYNE_PORT` (`0` = OS-assigned), `--host` / `MNEMOSYNE_HOST` and
+  `--collection-prefix` / `MNEMOSYNE_COLLECTION_PREFIX` complete it. A
+  running instance writes `<home>/instance.json` atomically
+  (`{pid, host, port, home, collection_prefix, auth_required, started_at,
+  url}`) and removes it on SIGINT/SIGTERM; a second server on the same home
+  refuses to start. The MnemosyneClient API (`lib/mnemosyne/server.ts`) is
+  now mounted under `/client` on the same port instead of its own `:3141`
+  listener; the ingest/crawl CLIs, MCP tools and `/ui` follow.
+  `bin/mnemosyne-client-api` still works but is deprecated. See SERVICE.md
+  "Instances" and `test/multi-instance.mjs`.
+- **The post-remember hook writes through Pantheon's core-api** (PANT-2097) —
+  with `PANTHEON_API_URL` set, `hooks/lib/mnemo-client.mjs` `remember()` fetches
+  the `runtime-agent` caller token (`POST /api/secrets/inject` into
+  `PANTHEON_SECRETS_SHARED_DIR`) and posts the note to core-api:
+  `/api/memory/remember` for a client scope, `/api/memory/agent-notes` for any
+  other. core-api forwards with the admin token, so the service can run with
+  `MNEMOSYNE_OPEN_REMEMBER=0`. There is no direct or CLI fallback on that path.
+  Without `PANTHEON_API_URL` nothing changes. See
+  `test/remember-via-core-api.mjs`.
+- **Deploy smoke checks for Pantheon** (PANT-1624, tb-04) —
+  `.pantheon/smoke.yaml` declares two checks that pantheon-v2's
+  `bin/pantheon-redeploy` runs inside the container after liveness, on every
+  new deploy: `engine-health` (`GET /health` passes and the embedder answers;
+  `/health`'s `ok` alone stays true with the embedder down, PANT-1852) and
+  `recall` (one real `GET /search?mode=recall` with no scope error and no
+  degraded hits). Either failing rolls the deploy back. Both are read-only and
+  print only sanitized status lines (no Qdrant URL, no token). See
+  `bin/mnemosyne-smoke.mjs`, `test/smoke-checks.mjs`.
+- **Mnemosyne remembers releases and deploys** (PANT-1633, tb-08 consumer) —
+  with `PANTHEON_API_URL` set, Mnemosyne subscribes at startup to
+  `release:published` and `deploy:succeeded` on Pantheon's bus and stores one
+  note per event in the product's scope
+  (`"<product> <tag|sha> released|deployed at <time>: ..."`), so `POST /recall`
+  answers "what changed in minerva". Deliveries arrive unsigned at
+  `POST /events/pantheon`, which serves private-network peers only and stores
+  nothing core-api does not confirm (event log + deploy history / releases).
+  Repeated `correlationId`s are skipped. Mnemosyne's first core-api write uses
+  its own caller token (`caller=mnemosyne`). See `docs/http-api.md`.
+
+### Removed
+
+- **Test-only Minerva runner code** (PANT-2071) — `lib/minerva/`,
+  `src/planning/RunnerChain.ts`, `src/runners/` (`GeminiRunner`,
+  `RunnerStrategy`), `src/config/RunnerConfig.ts`, `config/minerva.config.yaml`,
+  the `PlanResponse` / `RunnerUnavailableError` types and the runner-metrics
+  helpers in `src/observability/metrics.ts`. Nothing in the service used them,
+  only their own tests. Minerva routes runtimes through Heimdall now. The
+  vitest globs in `scripts/run-tests.mjs` and `test:contracts` shrink to
+  `lib/mnemosyne benchmarks`.
+
+### Security
+
+- **Bind to `127.0.0.1` and require an API token** (PANT-1398) —
+  `src/server.mjs` called `server.listen(PORT)` with no host, so `:8477`
+  answered on every interface and anyone on the local network could call
+  `/recall`, `/grep`, `/note` and the graph routes. The service now binds
+  `MNEMOSYNE_HOST` (default `127.0.0.1`), and every route except
+  `GET /health`, `GET /healthz` and the `/ui` shell needs
+  `Authorization: Bearer <MNEMOSYNE_API_TOKEN>` (or the admin token), from the
+  local vault as `MNEMOSYNE_API_TOKEN` or `MNEMOSYNE_API_TOKEN_FILE`. With no
+  token set, only loopback callers are served. The hooks, skill helper and MCP
+  server, reindex CLI, onboard and the `:3141` remember proxy send it; the UI
+  asks for it once per tab. The `:3141` client API binds
+  `MNEMOSYNE_CLIENT_API_HOST` (default `127.0.0.1`). **Deployments that other
+  hosts or containers reach must set `MNEMOSYNE_HOST` and `MNEMOSYNE_API_TOKEN`
+  on the service and the token on every client.**
+- **Write routes need `MNEMOSYNE_ADMIN_TOKEN`** (first-cut-trust t1k) —
+  `POST /remember`, `/ingest`, `/lanes`, `/index`, `/reindex` and
+  `/events/repo-merged` now answer `401` without
+  `Authorization: Bearer <MNEMOSYNE_ADMIN_TOKEN>`, like `POST /collections`.
+  With no token set, only loopback callers may write. `MNEMOSYNE_OPEN_REMEMBER=1`
+  keeps plain `/remember` open for agent hooks. Reads stay open.
+- **The indexer never follows symlinks** — `POST /index` and `POST /reindex`
+  walk directories in `src/index-guard.mjs` and pass `swarm-memory` explicit
+  regular files only, under `MNEMOSYNE_REINDEX_ROOTS`, skipping symlinks,
+  dotfiles (`.env*`) and hidden directories. A `x.json -> .env` link can no
+  longer be indexed and served back through `POST /grep`.
+
 ## [0.16.0] — 2026-09-07
 
 `mnemosyne-desktop-app` epic (`da-01`..`da-05`) — Mnemosyne now ships as a

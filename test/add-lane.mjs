@@ -171,5 +171,22 @@ await withFixture(FIXTURE, async (configPath) => {
   ok(sha256(after) === beforeHash, "config.toml untouched after input-validation rejections");
 });
 
+// --- PANT-2174: MNEMOSYNE_COLLECTION_PREFIX namespaces new collections ------
+await withFixture(FIXTURE, async (configPath) => {
+  const prevPrefix = process.env.MNEMOSYNE_COLLECTION_PREFIX;
+  process.env.MNEMOSYNE_COLLECTION_PREFIX = "tenant_a_";
+  try {
+    const r1 = await addLane("prefixed", "notes");
+    ok(r1.collection === "tenant_a_notes", `the instance prefix is applied (${r1.collection})`);
+    const r2 = await addLane("already", "tenant_a_docs");
+    ok(r2.collection === "tenant_a_docs", "an already-prefixed collection is not double-prefixed");
+    const after = await readFile(configPath, "utf8");
+    ok(/^prefixed\s*=\s*"tenant_a_notes"/m.test(after), "the prefixed name is what lands in config.toml");
+  } finally {
+    if (prevPrefix === undefined) delete process.env.MNEMOSYNE_COLLECTION_PREFIX;
+    else process.env.MNEMOSYNE_COLLECTION_PREFIX = prevPrefix;
+  }
+});
+
 console.log(fails ? `\n${fails} check(s) failed` : "\nall add-lane checks passed");
 process.exit(fails ? 1 : 0);
