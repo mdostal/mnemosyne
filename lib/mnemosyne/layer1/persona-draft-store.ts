@@ -68,15 +68,15 @@
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
+import { mnemosyneHome } from '../home.js';
 import { parse, stringify } from 'yaml';
 import { withLock } from './lock.js';
 import { PERSONA_STORE_BY_TIER } from './persona.js';
 import { TIERS, type Tier } from './tiers.js';
 
 /** `~/.mnemosyne/persona-drafts` -- sibling to the real global store's `~/.mnemosyne/personas` (persona-store-global.ts), never inside any repo's working tree. */
-export const DEFAULT_DRAFT_PERSONA_ROOT = path.join(homedir(), '.mnemosyne', 'persona-drafts');
+export const DEFAULT_DRAFT_PERSONA_ROOT = path.join(mnemosyneHome(), 'persona-drafts');
 
 /** A draft candidate: `{tier, scopeId}` identity plus arbitrary in-progress content. Deliberately looser than `Persona` -- a draft may be incomplete. */
 export interface DraftPersonaCandidate {

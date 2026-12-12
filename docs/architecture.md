@@ -117,7 +117,7 @@ Mnemosyne currently runs as two separate processes:
 | Service | Entry point | Port | Wraps |
 |---|---|---|---|
 | Production recall/remember service | `src/server.mjs` | `:8477` | `swarm-memory` engine over remote Qdrant Cloud |
-| `MnemosyneClient` HTTP API | `lib/mnemosyne/server.ts` | `:3141` | `MnemosyneClient` (code-graph/vector/file routing) |
+| `MnemosyneClient` HTTP API | `lib/mnemosyne/server.ts` | `/client` on the service port (was `:3141`, PANT-2174) | `MnemosyneClient` (code-graph/vector/file routing) |
 
 See [`docs/http-api.md`](./http-api.md) for the client-API request/response
 contract and [`SERVICE.md`](../SERVICE.md) for the production service.

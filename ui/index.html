@@ -279,8 +279,8 @@
       <p class="panel-hint">
         Every existing persona (global tiers: <code>top-orchestrator</code>,
         <code>company-director</code>, <code>project-orchestrator</code>) — fetched
-        from the persona service on port 3141 (a different server than this UI's
-        own, see <code>lib/mnemosyne/server.ts</code>). A persona's parent(s) render
+        from the persona routes this server serves under <code>/client/</code>
+        (see <code>lib/mnemosyne/server.ts</code>). A persona's parent(s) render
         as pointer-only text (tier + scope ID) — the parent's actual content is
         never fetched or inlined here. Rows with a pending draft (agent-proposed
         or human-typed) are merged into the SAME list below, per

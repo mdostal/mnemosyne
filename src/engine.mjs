@@ -23,6 +23,7 @@ import {
 import { filterHitsByStatus } from "./status-filter.mjs";
 import { decorateRefs } from "./refs.mjs";
 import { walkIndexable } from "./index-guard.mjs";
+import { prefixCollection } from "./instance.mjs";
 
 const execFileP = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,9 +45,11 @@ function defaultConfigPath() {
 
 // Where `remember` writes note files before they are indexed. Append-only;
 // the Qdrant collections themselves are never wiped or re-embedded wholesale.
-const NOTES_DIR =
-  process.env.MNEMOSYNE_NOTES_DIR ||
-  path.join(homedir(), ".local", "share", "mnemosyne", "notes");
+// Read per call, not at import: src/instance.mjs sets MNEMOSYNE_NOTES_DIR to
+// <home>/notes after this module may already be loaded (PANT-2174).
+function notesDirPath() {
+  return process.env.MNEMOSYNE_NOTES_DIR || path.join(homedir(), ".local", "share", "mnemosyne", "notes");
+}
 
 const CLI_TIMEOUT_MS = Number(process.env.MNEMOSYNE_CLI_TIMEOUT_MS || 90_000);
 const HEALTH_TIMEOUT_MS = Number(process.env.MNEMOSYNE_HEALTH_TIMEOUT_MS || 30_000);
@@ -445,7 +448,7 @@ async function applyStatusFilter(result, opts) {
 // retry with a fresh suffix instead of a silent overwrite.
 async function writeNewNoteFile(base, content) {
   for (let attempt = 0; attempt < 5; attempt++) {
-    const file = path.join(NOTES_DIR, `${base}-${randomBytes(4).toString("hex")}.md`);
+    const file = path.join(notesDirPath(), `${base}-${randomBytes(4).toString("hex")}.md`);
     try {
       await writeFile(file, content, { encoding: "utf8", flag: "wx" });
       return file;
@@ -516,7 +519,7 @@ export async function remember(text, scope, opts = {}) {
     }
   }
 
-  await mkdir(NOTES_DIR, { recursive: true });
+  await mkdir(notesDirPath(), { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const tag = (opts.tag || "note").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40);
   const header =
@@ -825,6 +828,12 @@ export async function addLane(name, collection, ladder) {
     }
     ladderArr = ladder.map(String);
   }
+
+  // PANT-2174: an instance started with --collection-prefix /
+  // MNEMOSYNE_COLLECTION_PREFIX gets every new lane's collection namespaced
+  // under it, so two instances sharing one Qdrant never collide. A name that
+  // already carries the prefix is left alone.
+  collection = prefixCollection(String(collection), process.env.MNEMOSYNE_COLLECTION_PREFIX || "");
 
   // Serialized: the read / duplicate-check / rename below is a
   // read-modify-write of one shared file, so two concurrent adds must not

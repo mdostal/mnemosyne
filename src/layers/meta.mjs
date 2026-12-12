@@ -7,7 +7,10 @@ export class MetaLayer {
     constructor() {
         this.name = 'meta';
         this.scope = 'meta';
-        this.directory = path.join(os.homedir(), '.claude', 'hive', 'vault');
+        // PANT-2174: an instance with MNEMOSYNE_HOME keeps this store under its home.
+        this.directory = process.env.MNEMOSYNE_HOME
+            ? path.join(process.env.MNEMOSYNE_HOME, 'vault')
+            : path.join(os.homedir(), '.claude', 'hive', 'vault');
     }
 
     async isAvailable() {

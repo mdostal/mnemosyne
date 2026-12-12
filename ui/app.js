@@ -98,8 +98,8 @@ function persistConnectBannerCollapsed(collapsed) {
 // it sends the admin token when the tab has one (it passes the read gate too),
 // else the API token, and on a 401 `api_token_required` asks once for
 // MNEMOSYNE_API_TOKEN, keeps it in sessionStorage for this tab (never in the
-// page) and retries once. Cross-origin calls (the :3141 client API, the
-// persona service) are left untouched.
+// page) and retries once. The client API and persona routes are same-origin
+// too since PANT-2174 (/client/* on this port), so they get the token as well.
 const API_TOKEN_STORAGE_KEY = "mnemosyne.apiToken";
 const ADMIN_TOKEN_KEY_FOR_READS = "mnemosyne.adminToken";
 
@@ -1380,19 +1380,15 @@ refreshCacheBtn.addEventListener("click", async () => {
 // table/tbody convention (laneCell/loadLanes above) and setStatus() for
 // pass/fail/loading states, same as every other panel.
 //
-// Cross-server fetch: the persona routes live on lib/mnemosyne/server.ts, a
-// DIFFERENT server/port (3141 default) than this UI's own server (8477,
-// src/server.mjs -- see that file's doc comment and server.ts's matching
-// one). A relative fetch("/persona") would hit THIS server, not the persona
-// service, and 404 -- every persona fetch below therefore uses an absolute
-// URL built from the page's own hostname (whichever of 127.0.0.1/localhost
-// this UI is actually being served from) plus the persona service's port,
-// matching one of the two origins server.ts's CORS allow-list (UI_ORIGINS)
-// actually grants: http://127.0.0.1:8477 / http://localhost:8477.
-const MNEMOSYNE_PERSONA_PORT = 3141;
+// The persona routes live on lib/mnemosyne/server.ts, which this UI's own
+// server (src/server.mjs) mounts under /client/* on the same port since
+// PANT-2174 (resolves #61): one instance, one port, so the UI works on
+// whatever --port the instance was started with. Same-origin, so the
+// API-token fetch wrapper above covers these calls too.
+const MNEMOSYNE_CLIENT_API_PREFIX = "/client";
 
 function personaServiceOrigin() {
-  return `${window.location.protocol}//${window.location.hostname}:${MNEMOSYNE_PERSONA_PORT}`;
+  return MNEMOSYNE_CLIENT_API_PREFIX;
 }
 
 function personaCell(text) {
@@ -1432,11 +1428,8 @@ function personaOriginNote(origin) {
 // #personas, ui/index.html) -- the element ids below, and everything in
 // loadPersonaLayerStack() itself, are UNCHANGED by that move. It fetches
 // the ALREADY-SHIPPED GET /layers route on lib/mnemosyne/server.ts -- no
-// new backend route. That service runs on a different origin/port (3141,
-// MNEMOSYNE_PORT) than this UI's own server (src/server.mjs, port 8477),
-// so this is a genuine cross-origin fetch -- same pattern
-// pw-02-get-persona-routes-cors's CORS fix already covers for /persona/*,
-// extended by this story to /layers (see server.ts).
+// new backend route. Served on this UI's own port under /client/* since
+// PANT-2174 (see personaServiceOrigin() above).
 //
 // The Level 0 pointer rendered alongside it is a STATIC path display only
 // (no fetch, no form) -- intentionally view-only, matching Epic 1's own
@@ -1444,15 +1437,8 @@ function personaOriginNote(origin) {
 // unchanged through the pu-11 re-home. There is no edit affordance for it
 // anywhere in this file.
 // ============================================================================
-const MNEMOSYNE_CLIENT_API_LOOPBACK = "http://127.0.0.1:3141";
-const MNEMOSYNE_CLIENT_API_LOCALHOST = "http://localhost:3141";
-
-// Mirrors the hostname the page itself was loaded with (server.ts's
-// UI_ORIGINS allow-lists both 127.0.0.1:8477 and localhost:8477) so the
-// cross-origin request's Origin header matches one of the two origins
-// server.ts's applyPersonaCors() actually allow-lists.
 function mnemosyneClientApiBase() {
-  return location.hostname === "localhost" ? MNEMOSYNE_CLIENT_API_LOCALHOST : MNEMOSYNE_CLIENT_API_LOOPBACK;
+  return MNEMOSYNE_CLIENT_API_PREFIX;
 }
 
 const personaLayerStackStatusEl = document.getElementById("persona-layer-stack-status");

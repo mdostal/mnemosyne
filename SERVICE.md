@@ -59,9 +59,11 @@ local network.
 
 - **Bind address:** `MNEMOSYNE_HOST`, default `127.0.0.1`. A container that
   other containers reach by name (`http://mnemosyne:8477`) sets
-  `MNEMOSYNE_HOST=0.0.0.0` explicitly, and must then set the API token. The
-  `:3141` client API binds `MNEMOSYNE_CLIENT_API_HOST`, default `127.0.0.1`;
-  it has no auth of its own, so keep it on loopback.
+  `MNEMOSYNE_HOST=0.0.0.0` explicitly, and must then set the API token.
+  `--host` does the same per instance (see "Instances" under Run). The
+  MnemosyneClient API that used to be a second `:3141` listener is served
+  under `/client` on this same port (PANT-2174), behind the same token and
+  write gates.
 - **API token:** every route except `GET /health`, `GET /healthz` and the
   static `/ui` shell needs `Authorization: Bearer <token>`. The token lives in
   the local vault (Portunus) and reaches the service either as
@@ -89,8 +91,8 @@ Clients resolve the token the same way: `MNEMOSYNE_ADMIN_TOKEN` when the
 process holds it (it passes both gates, and a request carries one
 Authorization header), else `MNEMOSYNE_API_TOKEN`, else the contents of
 `MNEMOSYNE_API_TOKEN_FILE`. That covers the hooks, the skill helper and the
-MCP server, the reindex CLI, `mnemosyne onboard` and the `:3141` remember
-proxy. The `/ui` asks for the API token once per tab on a `401` and keeps it
+MCP server, the reindex, ingest and crawl CLIs, `mnemosyne onboard` and the
+`/client` remember proxy. The `/ui` asks for the API token once per tab on a `401` and keeps it
 in `sessionStorage`. The API token only reads, so agent runtimes may hold it;
 they still must not hold the admin token.
 
@@ -137,7 +139,7 @@ curl -sX POST localhost:8477/remember \
 
 The clients in this repo (`hooks/lib/mnemo-client.mjs`,
 `bin/mnemosyne-skill-helper.mjs` and so the MCP server, `bin/mnemosyne-reindex.mjs`,
-`mnemosyne onboard`, the `:3141` client API's remember proxy) send
+`mnemosyne onboard`, the `/client` API's remember proxy) send
 `MNEMOSYNE_ADMIN_TOKEN` from their own environment when it is set. The `/ui`
 asks for it once per tab when a write answers `401` and keeps it in
 `sessionStorage`. Never put the token in an agent runtime's environment: an
@@ -292,8 +294,9 @@ collection; it fails and names `POST /collections` (token-gated) and the
 ### Document ingest
 
 `POST /ingest` (`src/ingest.mjs`) loads documents into a scope from the
-running service itself; no second process (the older `:3141`
-`mnemosyne-client-api` route isn't in the container).
+running service itself. The MnemosyneClient `POST /client/ingest` route
+(`mnemosyne ingest`, `ingest_document`) is a different, chunk-and-remember
+path on the same port.
 
 ```bash
 curl -sX POST localhost:8477/ingest -H 'content-type: application/json' -d '{
@@ -331,6 +334,78 @@ PORT=8477 bin/mnemosyne            # foreground
 # supervised (survives the session):
 nohup env PORT=8477 node src/server.mjs > ~/.local/share/mnemosyne/mnemosyne.log 2>&1 &
 ```
+
+### Instances (`--home`, `--port`, `--host`, `--collection-prefix`)
+
+One process serves one instance on one port (PANT-2174, mnemosyne#75). The
+memory API, the `/ui` shell and the MnemosyneClient API (under `/client`,
+formerly the separate `:3141` `bin/mnemosyne-client-api`) all share it.
+Several instances can run side by side on one machine:
+
+```bash
+bin/mnemosyne --home ~/mnemo/tenant-a --port 0 --collection-prefix tenant_a_
+bin/mnemosyne --home ~/mnemo/tenant-b --port 0 --collection-prefix tenant_b_
+cat ~/mnemo/tenant-a/instance.json   # which port did the OS pick?
+```
+
+| Flag | Env | Default |
+|---|---|---|
+| `--home DIR` | `MNEMOSYNE_HOME` | none: the pre-PANT-2174 global paths |
+| `--port N` | `MNEMOSYNE_PORT`, then `PORT` | `8477`; `0` lets the OS pick |
+| `--host H` | `MNEMOSYNE_HOST` | `127.0.0.1` |
+| `--collection-prefix P` | `MNEMOSYNE_COLLECTION_PREFIX` | none |
+
+Flags beat env. Both `--flag value` and `--flag=value` work. The service
+never defaults to `:3000`, and warns if you pick it.
+
+**Home.** With a home set, every piece of state lives under it and nothing
+reads or writes `~/.mnemosyne`, `~/.local/share/mnemosyne` or
+`~/.claude/hive`:
+
+| Path | What | Env it sets (only when unset) |
+|---|---|---|
+| `<home>/config.toml` | swarm-memory scope map, seeded on first start | `SWARM_MEMORY_CONFIG` |
+| `<home>/graph.sqlite` | code graph | `SWARM_MEMORY_GRAPH_DB` |
+| `<home>/notes/` | remembered notes | `MNEMOSYNE_NOTES_DIR` |
+| `<home>/vault/`, `<home>/enterprise/` | meta and enterprise layers | |
+| `<home>/hive/` | hive memory layer | |
+| `<home>/personas/`, `persona-drafts/`, `level0-rules.md`, `org-tree.yaml` | persona and onboarding state | |
+| `<home>/logs/mnemosyne.log` | a copy of stdout/stderr | |
+| `<home>/instance.json` | the running instance's record | |
+
+The seeded `config.toml` maps `personal` to `<prefix>personal` (the prefix
+defaults to the home's basename plus `_` when none is given). Add
+`qdrant_url` and embedder settings there; an existing file is never
+overwritten. An explicitly set `SWARM_MEMORY_CONFIG`, `SWARM_MEMORY_GRAPH_DB`
+or `MNEMOSYNE_NOTES_DIR` still wins over the home.
+
+**`instance.json`.** Written atomically (temp file, then rename, mode
+`0600`) once the port is bound:
+
+```json
+{"pid": 4242, "host": "127.0.0.1", "port": 52310, "home": "/Users/me/mnemo/tenant-a",
+ "collection_prefix": "tenant_a_", "auth_required": false,
+ "started_at": "2026-12-11T10:00:00.000Z", "url": "http://127.0.0.1:52310"}
+```
+
+`auth_required` is true when an API token is set or the host isn't loopback.
+`url` is what a client should call (a wildcard host maps to `127.0.0.1`).
+The file is removed on SIGINT/SIGTERM and on normal exit, and only by the
+process it names. A second server pointed at a home whose `instance.json`
+names a live pid exits with status 2; a stale file from a crashed process is
+replaced.
+
+**Collection prefix.** Lanes added through `POST /lanes` get their
+collection prefixed, so instances that share one Qdrant never
+write the same collection. A name that already has the prefix is left
+alone. At start the service warns about scopes in its config whose
+collections lack the prefix; it never renames existing collections.
+
+**Clients.** `mnemosyne ingest` / `crawl` and the MCP `ingest_document` /
+`crawl_website` tools now call `<instance>/client/*`, following
+`MNEMOSYNE_URL` or `MNEMOSYNE_PORT`. `MNEMOSYNE_CLIENT_API_URL` /
+`MNEMOSYNE_CLIENT_API_PORT` still point them at a standalone
+`bin/mnemosyne-client-api`, which is deprecated.
 
 **Recommended, not required:** `uv tool install graphifyy` installs the
 `graphify` CLI that now backs `GET /graph/*` by default (see "Graph" below)
@@ -645,7 +720,8 @@ npm run test:e2e
 
 ## Port / route
 
-- Local: `http://127.0.0.1:8477` (bound to loopback only by default; `MNEMOSYNE_HOST` overrides)
+- Local: `http://127.0.0.1:8477` (bound to loopback only by default; `MNEMOSYNE_HOST` / `--host` overrides; `--port` / `MNEMOSYNE_PORT` changes the port, see "Instances")
+- MnemosyneClient API: `http://127.0.0.1:8477/client/*` on the same port (no separate `:3141` listener)
 - Tailnet (if served): `https://hive.tail9a130d.ts.net:8448` → `127.0.0.1:8477`
 
 ## Guardrails honored

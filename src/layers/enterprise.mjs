@@ -7,7 +7,10 @@ export class EnterpriseLayer {
     constructor() {
         this.name = 'enterprise';
         this.scope = 'enterprise';
-        this.directory = path.join(os.homedir(), '.claude', 'hive', 'enterprise');
+        // PANT-2174: an instance with MNEMOSYNE_HOME keeps this store under its home.
+        this.directory = process.env.MNEMOSYNE_HOME
+            ? path.join(process.env.MNEMOSYNE_HOME, 'enterprise')
+            : path.join(os.homedir(), '.claude', 'hive', 'enterprise');
     }
 
     async isAvailable() {

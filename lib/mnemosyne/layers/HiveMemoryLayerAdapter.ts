@@ -26,18 +26,18 @@
  */
 import { execFile } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import type { Hit, RecallFailure, RecallResult, RecallSuccess } from '../interfaces.js';
 import type { LayerAdapter, RecallOptions } from './LayerAdapter.js';
 import { defaultRegistry } from './registry.js';
+import { hiveHome } from '../home.js';
 
 const execFileAsync = promisify(execFile);
 
-const DEFAULT_KG_PATH = path.join(homedir(), '.claude', 'hive', 'kg.sqlite');
-const DEFAULT_MEMORY_DIR = path.join(homedir(), '.claude', 'hive', 'memories');
+const DEFAULT_KG_PATH = path.join(hiveHome(), 'kg.sqlite');
+const DEFAULT_MEMORY_DIR = path.join(hiveHome(), 'memories');
 const DEFAULT_TEAM_MEMORY_DIR = path.join(process.cwd(), '.pHive', 'team-memories');
 const DEFAULT_SQLITE_BIN = process.env.MNEMOSYNE_SQLITE_BIN || 'sqlite3';
 const DEFAULT_TIMEOUT_MS = 5_000;
