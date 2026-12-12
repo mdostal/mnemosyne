@@ -7,24 +7,33 @@ transport only, no memory logic of its own.
 
 Story: `s2-03-http-service` (epic: `mnemosyne-operational-slice-2`).
 
-> **Not the same service as `src/server.mjs`.** `src/server.mjs` (`:8477`) is
-> the production service wrapping the swarm-memory/Qdrant engine. This API
-> (`lib/mnemosyne/server.ts`, default `:3141`) wraps the newer
-> `MnemosyneClient` (code-graph/vector/file routing). They run as separate
-> processes on separate ports and do not share routes.
+> **Served by `src/server.mjs` under `/client` (PANT-2174, resolves #61).**
+> `src/server.mjs` (`:8477` by default) is the production service wrapping
+> the swarm-memory/Qdrant engine. This API (`lib/mnemosyne/server.ts`) wraps
+> the newer `MnemosyneClient` (code-graph/vector/file routing). It used to be
+> a second process on `:3141`; it is now mounted on the same port, so every
+> route below is `/client/<route>` (e.g. `GET /client/health`).
 
 ## Run
 
 ```bash
-npm run start:client-api
-# or
-MNEMOSYNE_PORT=3141 MNEMOSYNE_ROOT_DIR=. bin/mnemosyne-client-api
+bin/mnemosyne                         # http://127.0.0.1:8477/client/*
+bin/mnemosyne --home ~/mnemo/a --port 0   # see SERVICE.md "Instances"
 ```
 
-- `MNEMOSYNE_PORT` — port to listen on (default `3141`).
+- The port and bind host are the service's own (`--port` / `MNEMOSYNE_PORT`,
+  `--host` / `MNEMOSYNE_HOST`).
 - `MNEMOSYNE_ROOT_DIR` — directory the file layer searches (default `process.cwd()`).
+- Auth is the service's: reads need the API token when one is set
+  (`MNEMOSYNE_API_TOKEN`), and `POST /client/*` goes through the same write
+  gate as every other write route (`MNEMOSYNE_ADMIN_TOKEN`, or loopback when
+  it is unset).
+- When the TypeScript runtime (`tsx`) isn't available, as in the desktop app
+  bundle, `/client/*` answers `503`.
 
-No authentication — localhost-only for this slice; auth is future work.
+**Deprecated:** `npm run start:client-api` / `bin/mnemosyne-client-api` still
+start the old standalone listener (`MNEMOSYNE_PORT`, default `3141`, no auth
+of its own; keep it on loopback). The examples below use the mounted form.
 
 ## Endpoints
 
@@ -33,7 +42,7 @@ No authentication — localhost-only for this slice; auth is future work.
 Layer availability status.
 
 ```bash
-curl -s http://127.0.0.1:3141/health
+curl -s http://127.0.0.1:8477/client/health
 ```
 
 ```json
@@ -51,7 +60,7 @@ directory does not exist).
 ### `POST /recall`
 
 ```bash
-curl -s -X POST http://127.0.0.1:3141/recall \
+curl -s -X POST http://127.0.0.1:8477/client/recall \
   -H 'content-type: application/json' \
   -d '{"query": "provenance", "scope": "project"}'
 ```
@@ -72,7 +81,7 @@ Returns the client library's `RecallResult` JSON verbatim (`RecallSuccess` on
 ### `POST /remember`
 
 ```bash
-curl -s -X POST http://127.0.0.1:3141/remember \
+curl -s -X POST http://127.0.0.1:8477/client/remember \
   -H 'content-type: application/json' \
   -d '{"content": {"text": "decision: use file layer first"}, "scope": "project"}'
 ```

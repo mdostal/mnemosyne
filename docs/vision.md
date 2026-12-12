@@ -16,9 +16,10 @@ real service wraps the layer stack end to end:
 - **`MnemosyneClient`** (`lib/mnemosyne/`) — the `recall()`/`remember()`
   library surface other Pantheon gods import, with code-graph, vector, and
   file layer adapters, layer escalation, and full provenance stamping.
-- **Two running services** — `src/server.mjs` (`:8477`, wraps `swarm-memory`
-  over Qdrant Cloud) and the `MnemosyneClient` HTTP API (`lib/mnemosyne/server.ts`,
-  `:3141`, see [`docs/http-api.md`](./http-api.md)).
+- **One running service** — `src/server.mjs` (`:8477`, wraps `swarm-memory`
+  over Qdrant Cloud), which also serves the `MnemosyneClient` HTTP API
+  (`lib/mnemosyne/server.ts`) under `/client` (formerly its own `:3141`; see
+  [`docs/http-api.md`](./http-api.md)).
 - **Agent-loop hooks** (`hooks/`) — `pre-recall` / `post-remember`, wired into
   Claude Code today, runner-neutral by design so Codex/Kimi/other runners can
   read the same canonical bundle.

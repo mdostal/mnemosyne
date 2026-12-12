@@ -6,6 +6,20 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Isolated instances on one port** (PANT-2174, mnemosyne#75, resolves #61) —
+  `--home` / `MNEMOSYNE_HOME` keeps all of an instance's state (swarm-memory
+  config, graph DB, notes, vault, personas, hive layer, logs) under one
+  directory with no reads or writes of `~/.mnemosyne`. `--port` /
+  `MNEMOSYNE_PORT` (`0` = OS-assigned), `--host` / `MNEMOSYNE_HOST` and
+  `--collection-prefix` / `MNEMOSYNE_COLLECTION_PREFIX` complete it. A
+  running instance writes `<home>/instance.json` atomically
+  (`{pid, host, port, home, collection_prefix, auth_required, started_at,
+  url}`) and removes it on SIGINT/SIGTERM; a second server on the same home
+  refuses to start. The MnemosyneClient API (`lib/mnemosyne/server.ts`) is
+  now mounted under `/client` on the same port instead of its own `:3141`
+  listener; the ingest/crawl CLIs, MCP tools and `/ui` follow.
+  `bin/mnemosyne-client-api` still works but is deprecated. See SERVICE.md
+  "Instances" and `test/multi-instance.mjs`.
 - **The post-remember hook writes through Pantheon's core-api** (PANT-2097) —
   with `PANTHEON_API_URL` set, `hooks/lib/mnemo-client.mjs` `remember()` fetches
   the `runtime-agent` caller token (`POST /api/secrets/inject` into

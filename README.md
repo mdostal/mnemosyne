@@ -152,9 +152,29 @@ above). Not required: without it, the service and library both fall back to
 the `code-graph` layer automatically, with a logged warning, never a hard
 failure.
 
-See `npm run` in `package.json` for the service entrypoint, and [`hooks/README.md`](./hooks/README.md) to wire the pre-recall/post-remember hooks into an agent runner.
+### Run the service, or several isolated instances
 
-To **ingest a document into memory** — plain text/Markdown, or a free-text description/CV pasted with no file at all — bounded, chunked, and fed through the same `remember()` cascade above: `bin/mnemosyne ingest --file <path.txt|.md>` (or `--text "..."`) from the CLI, the `ingest_document` MCP tool, or `POST /ingest` against the MnemosyneClient HTTP API (`bin/mnemosyne-client-api`, default port 3141). The underlying `ingestDocument()` primitive (`lib/mnemosyne/ingest/ingestDocument.ts`) also accepts `.pdf` — extracted page-by-page via `unpdf`, with each chunk's provenance carrying both the source page and its chunk-within-page index, bounded by a separate `MAX_PDF_SOURCE_BYTES` pre-parse cap on the raw file's bytes — but **that PDF support is not yet reachable through any of the three external surfaces above** (`ro-13`, explicitly out of scope for that story's own `files_to_modify`): `bin/mnemosyne-ingest.mjs`'s `--file` reads its target as UTF-8 text, and `POST /ingest` (and therefore the `ingest_document` MCP tool, a thin wrapper over that same route) accepts only a JSON string `content` field — neither can carry a PDF's raw binary bytes end to end today. Wiring binary PDF upload through the CLI and HTTP route is real, disclosed follow-on work, not a silently-dropped feature. Oversized content or an unsupported format (anything outside `.txt`/`.md`/`.pdf` at the `ingestDocument()` level) is rejected loudly before any write.
+`bin/mnemosyne` (no verb) starts the HTTP service on `127.0.0.1:8477`: the
+memory API, the `/ui` dashboard and the MnemosyneClient API under `/client`,
+all on one port. Each instance can own its own home, port and collection
+namespace (PANT-2174):
+
+```bash
+bin/mnemosyne --home ~/mnemo/a --port 0 --collection-prefix a_   # OS picks the port
+bin/mnemosyne --home ~/mnemo/b --port 9100 --host 127.0.0.1
+cat ~/mnemo/a/instance.json   # {pid, host, port, home, collection_prefix, auth_required, started_at, url}
+```
+
+With `--home` (or `MNEMOSYNE_HOME`) all state (config, graph DB, notes,
+personas, logs, `instance.json`) stays under that directory and nothing
+touches `~/.mnemosyne`. `instance.json` is removed on SIGINT/SIGTERM. The
+env equivalents are `MNEMOSYNE_PORT`, `MNEMOSYNE_HOST` and
+`MNEMOSYNE_COLLECTION_PREFIX`. The API token rules (PANT-2074) apply
+unchanged. Details: [SERVICE.md, "Instances"](./SERVICE.md#instances---home---port---host---collection-prefix).
+
+See `npm run` in `package.json` for the other entrypoints, and [`hooks/README.md`](./hooks/README.md) to wire the pre-recall/post-remember hooks into an agent runner.
+
+To **ingest a document into memory** — plain text/Markdown, or a free-text description/CV pasted with no file at all — bounded, chunked, and fed through the same `remember()` cascade above: `bin/mnemosyne ingest --file <path.txt|.md>` (or `--text "..."`) from the CLI, the `ingest_document` MCP tool, or `POST /client/ingest` on the running service (the MnemosyneClient HTTP API, served under `/client` since PANT-2174; it used to be a separate `bin/mnemosyne-client-api` on port 3141). The underlying `ingestDocument()` primitive (`lib/mnemosyne/ingest/ingestDocument.ts`) also accepts `.pdf` — extracted page-by-page via `unpdf`, with each chunk's provenance carrying both the source page and its chunk-within-page index, bounded by a separate `MAX_PDF_SOURCE_BYTES` pre-parse cap on the raw file's bytes — but **that PDF support is not yet reachable through any of the three external surfaces above** (`ro-13`, explicitly out of scope for that story's own `files_to_modify`): `bin/mnemosyne-ingest.mjs`'s `--file` reads its target as UTF-8 text, and `POST /ingest` (and therefore the `ingest_document` MCP tool, a thin wrapper over that same route) accepts only a JSON string `content` field — neither can carry a PDF's raw binary bytes end to end today. Wiring binary PDF upload through the CLI and HTTP route is real, disclosed follow-on work, not a silently-dropped feature. Oversized content or an unsupported format (anything outside `.txt`/`.md`/`.pdf` at the `ingestDocument()` level) is rejected loudly before any write.
 
 To **crawl a website into memory**: `bin/mnemosyne crawl <url>` from the CLI, the `crawl_website` MCP tool, or `POST /crawl` against the same MnemosyneClient HTTP API — fetches EXACTLY the one given URL by default (never following any link; same-domain multi-page crawling is a separate, explicit `--max-pages`/`maxPages` opt-in, hard-capped regardless of what's requested), extracts best-effort text (naive tag-stripping, not a readability-grade engine — a known, named limitation), and feeds it through the same `ingestDocument()` primitive above — never a second storage path. `robots.txt` is always checked before any fetch; a disallowed path is never fetched. Not a general-purpose scraper and not a scheduled/background crawler — one bounded, on-demand call, plain unauthenticated GET only (401/403 fails loudly, never retried or worked around). A firm, default-on SSRF guard resolves the target hostname and rejects loopback/private-network/link-local/cloud-metadata addresses (including the `169.254.169.254` cloud-metadata address) before every individual fetch — there is no flag, option, or environment variable anywhere in `lib/mnemosyne/ingest/crawlAndIngest.ts` to bypass it.
 
@@ -380,6 +400,11 @@ project scope, verifies vector provenance, forces vector degradation to confirm
 file-layer fallback, starts the client HTTP API, and checks that `POST /recall`
 matches the library result. It uses a temporary fake `swarm-memory` executable,
 so it does not require live Qdrant access.
+
+`node test/multi-instance.mjs` starts two real service processes with
+separate homes on OS-assigned ports and checks that neither sees the
+other's writes (no Qdrant needed; it uses
+`test/fixtures/fake-qdrant-swarm-memory`).
 
 Two more end-to-end smoke tests cover the onboarding paths above against a
 real, throwaway temp repo (never this checkout's own working tree):

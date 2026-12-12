@@ -6,7 +6,7 @@ on which process you're looking at:
 | Surface | Where | What it exposes | Scrapeable? |
 |---|---|---|---|
 | **HTTP service metrics** | `src/server.mjs` (`:8477`, the deployed memory god) | `GET /metrics`: request counters, latency histograms and gauges for `/recall`, `/remember`, `/grep`, `/reindex` | Yes: Prometheus text, or JSON with `?format=json` |
-| **Library events + metrics** | `MnemosyneClient` (`lib/mnemosyne/client.ts`), via `src/observability/logger.ts` and `src/observability/metrics.ts` | Structured JSON log events plus `recall_duration_ms`, `remember_duration_ms` and `layer_degraded_total` samples | No. They're held in-process (`getMetricSamples()`); no HTTP route serves them, not even `lib/mnemosyne/server.ts` (`:3141`) |
+| **Library events + metrics** | `MnemosyneClient` (`lib/mnemosyne/client.ts`), via `src/observability/logger.ts` and `src/observability/metrics.ts` | Structured JSON log events plus `recall_duration_ms`, `remember_duration_ms` and `layer_degraded_total` samples | No. They're held in-process (`getMetricSamples()`); no HTTP route serves them, not even `lib/mnemosyne/server.ts` (`/client`) |
 
 `:8477` doesn't go through `MnemosyneClient`, so the library metrics below never
 show up on `:8477/metrics`, and the `:8477` series never show up in the library
