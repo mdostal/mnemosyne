@@ -6,6 +6,18 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Embedded vector backend for standalone instances** (PANT-2175,
+  mnemosyne#45) — a fresh `--home` stores vectors in-process in
+  `<home>/vectors/index.sqlite` (SQLite + FTS5 via the existing
+  `better-sqlite3`), so semantic recall needs no Qdrant or swarm-memory.
+  Embeddings come from a pluggable provider (`MNEMOSYNE_EMBEDDING_PROVIDER=
+  openai|ollama`, `MNEMOSYNE_EMBEDDING_MODEL`, `MNEMOSYNE_EMBEDDING_BASE_URL`,
+  or an `[embedding]` table in `config.toml`); with none, recall runs BM25
+  and reports `retrieval.mode: "lexical"`. `/recall`, `/search` and MCP
+  recall fuse semantic and BM25 rankings with RRF, scoped per collection; a
+  failing embedder degrades loudly. `MNEMOSYNE_VECTOR_BACKEND=embedded|qdrant|swarm`
+  forces the backend; homes with `qdrant_url` and installs with no home keep
+  the swarm-memory path unchanged.
 - **Isolated instances on one port** (PANT-2174, mnemosyne#75, resolves #61) —
   `--home` / `MNEMOSYNE_HOME` keeps all of an instance's state (swarm-memory
   config, graph DB, notes, vault, personas, hive layer, logs) under one

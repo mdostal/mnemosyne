@@ -15,6 +15,8 @@
 //
 //   <home>/config.toml         swarm-memory config (scope -> collection map)
 //   <home>/graph.sqlite        swarm-memory graph DB
+//   <home>/vectors/            embedded vector store (PANT-2175), when the
+//                              instance uses MNEMOSYNE_VECTOR_BACKEND=embedded
 //   <home>/notes/              remember() note files
 //   <home>/personas/, persona-drafts/, level0-rules.md, org-tree.yaml
 //   <home>/vault/, enterprise/ meta/enterprise layer stores
@@ -30,6 +32,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, unlink
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { isLoopbackHost } from "./api-auth.mjs";
+import { resolveVectorBackend, vectorsDir } from "./embedded/config.mjs";
 
 export const DEFAULT_PORT = 8477;
 export const DEFAULT_HOST = "127.0.0.1";
@@ -126,6 +129,7 @@ export function instancePaths(home) {
     home,
     config: path.join(home, "config.toml"),
     graphDb: path.join(home, "graph.sqlite"),
+    vectors: path.join(home, "vectors"),
     notes: path.join(home, "notes"),
     vault: path.join(home, "vault"),
     enterprise: path.join(home, "enterprise"),
@@ -168,23 +172,36 @@ export function applyInstanceEnv(instance, env = process.env) {
  * would fall back to its global config and the new instance would read and
  * write the default instance's collections. Returns { seeded }.
  */
-export function prepareHome(instance) {
-  if (!instance.home) return { seeded: false };
+export function prepareHome(instance, env = process.env) {
+  if (!instance.home) return { seeded: false, vectorBackend: resolveVectorBackend(env) };
   const p = instance.paths;
   for (const dir of [p.home, p.notes, p.logs]) mkdirSync(dir, { recursive: true });
-  const configPath = process.env.SWARM_MEMORY_CONFIG || p.config;
-  if (configPath !== p.config || existsSync(p.config)) return { seeded: false };
-  const prefix = instance.collectionPrefix || `${path.basename(instance.home).replace(/[^A-Za-z0-9_-]/g, "_")}_`;
-  const safePrefix = PREFIX_RE.test(prefix) ? prefix : `m_${prefix}`;
-  writeFileSync(p.config, seedConfig(safePrefix), { encoding: "utf8", flag: "wx" });
-  return { seeded: true, config: p.config, prefix: safePrefix };
+  const configPath = env.SWARM_MEMORY_CONFIG || p.config;
+  let seeded = null;
+  if (configPath === p.config && !existsSync(p.config)) {
+    const prefix = instance.collectionPrefix || `${path.basename(instance.home).replace(/[^A-Za-z0-9_-]/g, "_")}_`;
+    const safePrefix = PREFIX_RE.test(prefix) ? prefix : `m_${prefix}`;
+    writeFileSync(p.config, seedConfig(safePrefix), { encoding: "utf8", flag: "wx" });
+    seeded = { config: p.config, prefix: safePrefix };
+  }
+  // PANT-2175: resolved after seeding, so a fresh home (seeded config, no
+  // qdrant_url) lands on the embedded store. Creating <home>/vectors makes
+  // that choice sticky for this home (see embedded/config.mjs).
+  const homeEnv = { ...env, MNEMOSYNE_HOME: instance.home, SWARM_MEMORY_CONFIG: configPath };
+  const vectorBackend = resolveVectorBackend(homeEnv);
+  if (vectorBackend.backend === "embedded") mkdirSync(vectorsDir(homeEnv), { recursive: true });
+  return seeded ? { seeded: true, ...seeded, vectorBackend } : { seeded: false, vectorBackend };
 }
 
 export function seedConfig(prefix) {
   return [
     "# Seeded by Mnemosyne for an isolated instance (PANT-2174).",
-    "# Add qdrant_url / embedder settings for your vector host here; the scope map",
-    "# below only names this instance's own collections.",
+    "# With no qdrant_url this instance uses the embedded vector store in",
+    "# <home>/vectors (PANT-2175); set qdrant_url (or MNEMOSYNE_VECTOR_BACKEND=qdrant)",
+    "# to use a Qdrant via swarm-memory instead. Semantic recall needs an embedder:",
+    "# MNEMOSYNE_EMBEDDING_PROVIDER=openai|ollama, or an [embedding] table here",
+    "# (provider, model, base_url, api_key_env). The scope map below only names",
+    "# this instance's own collections.",
     `default_scope = "personal"`,
     `fallback_collection = "${prefix}knowledge"`,
     "",
@@ -247,6 +264,7 @@ export function instanceRecord(instance, { port, authRequired, startedAt = new D
     url: `http://${formatHost(urlHost)}:${port}`,
     home: instance.home,
     collection_prefix: instance.collectionPrefix || null,
+    vector_backend: instance.vectorBackend || null,
     auth_required: authRequired,
     started_at: startedAt,
   };

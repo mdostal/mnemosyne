@@ -172,6 +172,14 @@ env equivalents are `MNEMOSYNE_PORT`, `MNEMOSYNE_HOST` and
 `MNEMOSYNE_COLLECTION_PREFIX`. The API token rules (PANT-2074) apply
 unchanged. Details: [SERVICE.md, "Instances"](./SERVICE.md#instances---home---port---host---collection-prefix).
 
+A fresh home needs no Qdrant or swarm-memory: it stores vectors in
+`<home>/vectors/` (SQLite, in process) and fuses semantic and BM25 results
+with RRF. Point it at an embedder with `MNEMOSYNE_EMBEDDING_PROVIDER=openai|ollama`
+(plus `MNEMOSYNE_EMBEDDING_MODEL` / `MNEMOSYNE_EMBEDDING_BASE_URL`); without
+one it recalls by BM25 and says so. A home with `qdrant_url` in its config,
+or no home at all, keeps using swarm-memory/Qdrant; `MNEMOSYNE_VECTOR_BACKEND=embedded|qdrant|swarm`
+forces the choice (PANT-2175). Details: [SERVICE.md, "Vector backend"](./SERVICE.md#vector-backend-mnemosyne_vector_backend).
+
 See `npm run` in `package.json` for the other entrypoints, and [`hooks/README.md`](./hooks/README.md) to wire the pre-recall/post-remember hooks into an agent runner.
 
 To **ingest a document into memory** — plain text/Markdown, or a free-text description/CV pasted with no file at all — bounded, chunked, and fed through the same `remember()` cascade above: `bin/mnemosyne ingest --file <path.txt|.md>` (or `--text "..."`) from the CLI, the `ingest_document` MCP tool, or `POST /client/ingest` on the running service (the MnemosyneClient HTTP API, served under `/client` since PANT-2174; it used to be a separate `bin/mnemosyne-client-api` on port 3141). The underlying `ingestDocument()` primitive (`lib/mnemosyne/ingest/ingestDocument.ts`) also accepts `.pdf` — extracted page-by-page via `unpdf`, with each chunk's provenance carrying both the source page and its chunk-within-page index, bounded by a separate `MAX_PDF_SOURCE_BYTES` pre-parse cap on the raw file's bytes — but **that PDF support is not yet reachable through any of the three external surfaces above** (`ro-13`, explicitly out of scope for that story's own `files_to_modify`): `bin/mnemosyne-ingest.mjs`'s `--file` reads its target as UTF-8 text, and `POST /ingest` (and therefore the `ingest_document` MCP tool, a thin wrapper over that same route) accepts only a JSON string `content` field — neither can carry a PDF's raw binary bytes end to end today. Wiring binary PDF upload through the CLI and HTTP route is real, disclosed follow-on work, not a silently-dropped feature. Oversized content or an unsupported format (anything outside `.txt`/`.md`/`.pdf` at the `ingestDocument()` level) is rejected loudly before any write.
