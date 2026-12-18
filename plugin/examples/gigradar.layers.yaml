@@ -1,0 +1,84 @@
+{
+  "layers": [
+    {
+      "id": "career-graph",
+      "owner": "gigradar",
+      "description": "Roles, skills and evidence",
+      "isolationBoundary": "career-graph",
+      "whenToUse": {
+        "read": [
+          "match-role"
+        ],
+        "write": [
+          "add-experience"
+        ]
+      },
+      "backend": "graphify",
+      "exportable": true
+    },
+    {
+      "id": "answer-memory",
+      "owner": "gigradar",
+      "description": "Reviewed application answers",
+      "isolationBoundary": "answer-memory",
+      "whenToUse": {
+        "read": [
+          "draft-answer"
+        ],
+        "write": [
+          "approve-answer"
+        ]
+      },
+      "backend": "vector",
+      "exportable": true
+    },
+    {
+      "id": "company-positioning",
+      "owner": "gigradar",
+      "description": "Public company messaging",
+      "isolationBoundary": "company-positioning",
+      "whenToUse": {
+        "read": [
+          "pitch-company"
+        ],
+        "write": [
+          "revise-pitch"
+        ]
+      },
+      "backend": "markdown-file",
+      "exportable": true
+    },
+    {
+      "id": "pipeline-learnings",
+      "owner": "gigradar",
+      "description": "Funnel experiments and outcomes",
+      "isolationBoundary": "pipeline-learnings",
+      "whenToUse": {
+        "read": [
+          "plan-followup"
+        ],
+        "write": [
+          "record-outcome"
+        ]
+      },
+      "backend": "hybrid",
+      "exportable": true
+    },
+    {
+      "id": "scam-forensics",
+      "owner": "gigradar",
+      "description": "Suspicious offers and warning signs",
+      "isolationBoundary": "scam-forensics",
+      "whenToUse": {
+        "read": [
+          "check-offer"
+        ],
+        "write": [
+          "flag-scam"
+        ]
+      },
+      "backend": "vector",
+      "exportable": false
+    }
+  ]
+}
