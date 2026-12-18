@@ -261,6 +261,8 @@ const STATIC_CONTENT_TYPES = {
 // Serves a file from ui/ by request pathname (which is prefixed with /ui).
 // "/ui" and "/ui/" both resolve to index.html. Path-traversal safe: the
 // resolved path must stay inside UI_DIR.
+const UI_VIEW_ROUTE = /^[a-z][a-z-]*\/?$/;
+
 async function serveUiAsset(res, pathname) {
   const rel = pathname === "/ui" || pathname === "/ui/" ? "index.html" : pathname.slice("/ui/".length);
   const filePath = path.resolve(UI_DIR, rel);
@@ -275,6 +277,10 @@ async function serveUiAsset(res, pathname) {
     return res.end(body);
   } catch (e) {
     if (e.code === "ENOENT") {
+      // A view route (/ui/search, /ui/graph, ...) is the same shell: ui/app.js
+      // reads the path and shows that view. Only extension-less, single-segment
+      // names fall back, so a missing asset (/ui/missing.css) still 404s.
+      if (UI_VIEW_ROUTE.test(rel)) return serveUiAsset(res, "/ui");
       return send(res, 404, { error: "not found", route: `GET ${pathname}` });
     }
     throw e;

@@ -1,0 +1,68 @@
+name: Mnemosyne
+personality:
+  statement: A careful archivist who brings back the original source.
+  tone: Calm, scholarly, direct
+  voice_principles: [Lead with the question, Show where each answer came from, Explain what a write changes]
+concept_directions: [Attic amphora, Folded archive M, Constellation of sources]
+logo:
+  decision: keep
+  mark: The gold amphora (urn), chosen by the operator in is-02 and shipped as ui/favicon.png.
+  source: ui/favicon.svg (clean vector redraw of the raster mark, same silhouette)
+  app_icon: src-tauri/icons/* (urn on an ink rounded square; replaces Tauri's default scaffold icon)
+  exploration: logo-explorations/20261218T032610Z/contact-sheet.html (offered only; no selected.yaml)
+  clear_space: one handle-width around the mark
+  minimum_size: 16px (favicon), 24px with the wordmark
+colors:
+  primary:
+    name: Amphora gold
+    hex: '#D8A84E'
+    usage: 'The mark, accents on ink, dark-theme actions (lightened to #E2B865)'
+    rgb: rgb(216, 168, 78)
+    cmyk: cmyk(0, 22, 64, 15)
+    pms: unassigned
+  secondary:
+    name: Burnished bronze
+    hex: '#7A4A06'
+    usage: Actions and links on paper (7.0:1 on paper)
+    rgb: rgb(122, 74, 6)
+    cmyk: cmyk(0, 39, 95, 52)
+    pms: unassigned
+  neutral:
+    name: Archive ink
+    hex: '#13252C'
+    usage: Body text, dark backgrounds, the app-icon tile
+    rgb: rgb(19, 37, 44)
+    cmyk: cmyk(57, 16, 0, 83)
+    pms: unassigned
+  surface:
+    name: Rag paper
+    hex: '#F7F4EC'
+    usage: Light backgrounds and reversed text
+    rgb: rgb(247, 244, 236)
+    cmyk: cmyk(0, 1, 4, 3)
+    pms: unassigned
+  themes: Light and dark role colours live in tokens.json (color.light, color.dark); every text pair passes WCAG AA.
+typography:
+  heading_font: Iowan Old Style, Palatino Linotype, Georgia, serif
+  body_font: system-ui
+  mono_font: ui-monospace
+  scale: [13, 14, 16, 20, 24, 32, 40]
+  weights:
+    - {weight: 400, name: Regular, usage: Reading}
+    - {weight: 600, name: Semibold, usage: Headings, the wordmark}
+    - {weight: 700, name: Bold, usage: Actions and labels}
+  usage_guidance: Use a serif for questions and headings and native controls for work. Keep commands, paths and ids monospace.
+spacing:
+  base: 4
+  scale: [4, 8, 12, 16, 24, 32, 48, 64]
+radius: {small: 4, medium: 8, large: 16, full: 9999}
+motion:
+  durations: {fast: 120ms, base: 200ms, slow: 320ms}
+  easing: cubic-bezier(0.2, 0.7, 0.2, 1)
+  rules:
+    - One hero moment per view (app Overview stats count up once; the site hero memories drift for three cycles).
+    - Hover lifts only on fine pointers. Under prefers-reduced-motion every duration is 0ms and the end state shows.
+assumptions:
+  - The gold amphora in ui/favicon.png is the product mark; it was kept. Tauri shipped its framework default, which was replaced with the mark.
+  - Developers and operators need local, offline access to their sources across browser and desktop.
+  - Native fonts avoid third-party calls. No print swatches have been approved.

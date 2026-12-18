@@ -245,8 +245,13 @@ function renderDetailLines(container, text) {
     const line = raw.trim();
     if (!line) continue;
     const span = document.createElement("div");
-    if (/[✗x]|fail|error/i.test(line) && !/^✓/.test(line)) {
+    // A line is a failure only when it says so: a leading ✗, or the words
+    // fail/error. (The old /[✗x]/ test turned any line containing the letter
+    // "x" -- e.g. "lexical" -- red.)
+    if ((/^✗/.test(line) || /\b(fail(ed|ure)?|error)\b/i.test(line)) && !/^✓/.test(line)) {
       span.className = "line-fail";
+    } else if (/no embedding provider|not configured|degraded|fall(s|ing)? back/i.test(line)) {
+      span.className = "line-warn";
     } else if (/^✓|pass/i.test(line)) {
       span.className = "line-pass";
     } else {
@@ -264,9 +269,9 @@ async function loadLiveliness() {
     const res = await fetch("/health");
     const body = await res.json();
     if (body.ok) {
-      setStatus(livelinessStatusEl, "pass", "PASS — engine reachable");
+      setStatus(livelinessStatusEl, "pass", "Engine reachable");
     } else {
-      setStatus(livelinessStatusEl, "fail", "FAIL — engine self-test failed");
+      setStatus(livelinessStatusEl, "fail", "Engine self-test failed");
     }
     if (body.detail) {
       renderDetailLines(livelinessDetailEl, body.detail);
@@ -285,7 +290,8 @@ function field(dl, label, value) {
   const dt = document.createElement("dt");
   dt.textContent = label;
   const dd = document.createElement("dd");
-  dd.textContent = value == null || value === "" ? "(unset)" : String(value);
+  dd.textContent = value == null || value === "" ? "not set" : String(value);
+  if (value == null || value === "") dd.className = "unset";
   dl.appendChild(dt);
   dl.appendChild(dd);
 }
@@ -399,8 +405,8 @@ addLaneForm.addEventListener("submit", async (evt) => {
 const searchForm = document.getElementById("search-form");
 const searchScopeSelect = document.getElementById("search-scope");
 const searchStatusEl = document.getElementById("search-status");
-const searchTableEl = document.getElementById("search-table");
-const searchTbodyEl = document.getElementById("search-tbody");
+const searchListEl = document.getElementById("search-list");
+const searchIntroEl = document.getElementById("search-intro");
 const searchEmptyStateEl = document.getElementById("search-empty-state");
 
 // Populates the scope <select> from GET /scopes so it always reflects the
@@ -430,39 +436,32 @@ async function loadSearchScopes() {
   }
 }
 
-function searchCell(text) {
-  const td = document.createElement("td");
-  td.textContent = text == null || text === "" ? "—" : String(text);
-  return td;
+// Search hits render as cards, not a 9-column table: the matched text leads
+// (it is what the user asked for), with lane, match type, score and source
+// file on one meta line, and every provenance key the engine returned kept
+// in a collapsed <details>, so no field is ever silently dropped (recall and
+// grep return differently shaped provenance; this renders whichever arrives).
+function hitMetaItem(label, value) {
+  if (value == null || value === "") return null;
+  const span = document.createElement("span");
+  span.className = "hit-meta-item";
+  const k = document.createElement("span");
+  k.className = "sr-only";
+  k.textContent = `${label}: `;
+  span.appendChild(k);
+  span.appendChild(document.createTextNode(String(value)));
+  return span;
 }
 
-// Renders the hit's top-level `text` (the actual matched chunk content) —
-// truncated for the row, full text available via the title tooltip, so the
-// most important field for a search result is never silently dropped.
-function snippetCell(text) {
-  const td = document.createElement("td");
-  td.className = "snippet-cell";
-  if (text == null || text === "") {
-    td.textContent = "—";
-    return td;
-  }
-  const full = String(text);
-  td.textContent = full.length > 200 ? full.slice(0, 200) + "…" : full;
-  td.title = full;
-  return td;
-}
-
-// Renders EVERY key/value in a hit's provenance object, so no field the
-// engine returns is ever silently dropped (schema differs between
-// recall's and grep's provenance shape — this renders whichever is present).
-function provenanceCell(provenance) {
-  const td = document.createElement("td");
-  td.className = "provenance-cell";
-  if (!provenance || typeof provenance !== "object") {
-    td.textContent = "—";
-    return td;
-  }
+function provenanceDetails(provenance) {
+  if (!provenance || typeof provenance !== "object") return null;
+  const details = document.createElement("details");
+  details.className = "hit-provenance";
+  const summary = document.createElement("summary");
+  summary.textContent = "Provenance";
+  details.appendChild(summary);
   const dl = document.createElement("dl");
+  dl.className = "fields fields-compact";
   for (const [key, value] of Object.entries(provenance)) {
     const dt = document.createElement("dt");
     dt.textContent = key;
@@ -471,38 +470,73 @@ function provenanceCell(provenance) {
     dl.appendChild(dt);
     dl.appendChild(dd);
   }
-  td.appendChild(dl);
-  return td;
+  details.appendChild(dl);
+  return details;
+}
+
+function fileName(fullPath) {
+  const s = String(fullPath || "");
+  const i = s.lastIndexOf("/");
+  return i >= 0 ? s.slice(i + 1) : s;
+}
+
+function hitCard(h, index) {
+  const li = document.createElement("li");
+  li.className = "hit";
+  li.style.setProperty("--i", String(Math.min(index, 8)));
+  const text = document.createElement("p");
+  text.className = "hit-text";
+  const full = h.text == null ? "" : String(h.text).replace(/<!--[\s\S]*?-->/g, "").trim();
+  text.textContent = full ? (full.length > 320 ? full.slice(0, 320) + "…" : full) : "(no text returned)";
+  if (full.length > 320) text.title = full;
+  li.appendChild(text);
+
+  const meta = document.createElement("p");
+  meta.className = "hit-meta";
+  const layer = h.collection || (h.provenance && h.provenance.collection);
+  const score = h.score == null ? null : h.score.toFixed ? h.score.toFixed(3) : h.score;
+  const source = h.full_path || h.location || h.source;
+  const span = Array.isArray(h.chunk_span) ? `lines ${h.chunk_span.join("–")}` : h.chunk_span;
+  for (const item of [
+    hitMetaItem("Lane", layer),
+    hitMetaItem("Match", h.match_type),
+    hitMetaItem("Score", score == null ? null : `score ${score}`),
+    hitMetaItem("Chunk", span),
+  ]) if (item) meta.appendChild(item);
+  li.appendChild(meta);
+
+  if (source) {
+    const src = document.createElement("p");
+    src.className = "hit-source";
+    const code = document.createElement("code");
+    code.textContent = fileName(source);
+    code.title = String(source);
+    src.appendChild(document.createTextNode("Source "));
+    src.appendChild(code);
+    li.appendChild(src);
+  }
+  const prov = provenanceDetails(h.provenance);
+  if (prov) li.appendChild(prov);
+  return li;
 }
 
 function renderSearchResults(body) {
-  searchTbodyEl.textContent = "";
+  searchListEl.textContent = "";
+  if (searchIntroEl) searchIntroEl.hidden = true;
   const scopesArr = Array.isArray(body.scopes) ? body.scopes : [];
   const hits = scopesArr.flatMap((s) => (Array.isArray(s.hits) ? s.hits : []));
 
   if (hits.length === 0) {
-    searchTableEl.hidden = true;
+    searchListEl.hidden = true;
     searchEmptyStateEl.hidden = false;
-    searchEmptyStateEl.textContent = `No hits for this query${body.mode ? ` (${body.mode} mode)` : ""}.`;
+    const other = body.mode === "grep" ? "Semantic" : "Keyword";
+    searchEmptyStateEl.textContent = `Nothing matched${body.mode ? ` in ${body.mode === "grep" ? "keyword" : "semantic"} mode` : ""}. Try fewer words, another lane, or ${other} mode.`;
     return;
   }
 
   searchEmptyStateEl.hidden = true;
-  searchTableEl.hidden = false;
-  for (const h of hits) {
-    const tr = document.createElement("tr");
-    const layer = h.collection || (h.provenance && h.provenance.collection);
-    tr.appendChild(searchCell(layer));
-    tr.appendChild(searchCell(h.match_type));
-    tr.appendChild(searchCell(h.score == null ? null : h.score.toFixed ? h.score.toFixed(4) : h.score));
-    tr.appendChild(searchCell(h.full_path || h.location || h.source));
-    tr.appendChild(searchCell(Array.isArray(h.chunk_span) ? h.chunk_span.join(" – ") : h.chunk_span));
-    tr.appendChild(searchCell(h.provenance && h.provenance.embed_model));
-    tr.appendChild(searchCell(h.provenance && h.provenance.retrieved_at));
-    tr.appendChild(snippetCell(h.text));
-    tr.appendChild(provenanceCell(h.provenance));
-    searchTbodyEl.appendChild(tr);
-  }
+  searchListEl.hidden = false;
+  hits.forEach((h, i) => searchListEl.appendChild(hitCard(h, i)));
 }
 
 searchForm.addEventListener("submit", async (evt) => {
@@ -514,8 +548,9 @@ searchForm.addEventListener("submit", async (evt) => {
   const mode = String(formData.get("mode") || "recall");
 
   setStatus(searchStatusEl, "loading", "searching…");
-  searchTableEl.hidden = true;
+  searchListEl.hidden = true;
   searchEmptyStateEl.hidden = true;
+  syncSearchQueryToUrl(q);
   submitBtn.disabled = true;
   try {
     const params = new URLSearchParams({ q, mode });
@@ -524,12 +559,12 @@ searchForm.addEventListener("submit", async (evt) => {
     const body = await res.json();
     if (!res.ok) {
       setStatus(searchStatusEl, "fail", `FAIL — ${body.error || `HTTP ${res.status}`}`);
-      searchTableEl.hidden = true;
+      searchListEl.hidden = true;
       searchEmptyStateEl.hidden = true;
       return;
     }
     renderSearchResults(body);
-    setStatus(searchStatusEl, "pass", `${body.total_hits} hit(s) — ${body.mode} mode`);
+    setStatus(searchStatusEl, "pass", `${body.total_hits} ${body.total_hits === 1 ? "hit" : "hits"} · ${body.mode === "grep" ? "keyword" : "semantic"} mode`);
   } catch (err) {
     setStatus(searchStatusEl, "fail", `FAIL — ${err && err.message ? err.message : err}`);
   } finally {
@@ -2901,6 +2936,14 @@ function assembleSourceSummary(sourcesRead, sourcesMissing) {
 //     mapping either would fabricate a ring where no real, refresh-time
 //     status exists, so Search and Operations are left out on purpose --
 //     their chips get neither chip-pass nor chip-fail.
+// A chip's href is /ui/<view>#<panel> (or #<panel>): the panel id is the
+// fragment, read the same way for real links and the test's fake chips.
+function chipPanelId(chip) {
+  const href = chip.getAttribute("href") || "";
+  const i = href.indexOf("#");
+  return i >= 0 ? href.slice(i + 1) : "";
+}
+
 const CHIP_STATUS_SOURCE = {
   liveliness: "liveliness-status",
   settings: "settings-status",
@@ -2912,7 +2955,7 @@ const CHIP_STATUS_SOURCE = {
 
 function syncJumpChips() {
   document.querySelectorAll("#jump-chips a").forEach((chip) => {
-    const panelId = (chip.getAttribute("href") || "").slice(1);
+    const panelId = chipPanelId(chip);
     const statusId = CHIP_STATUS_SOURCE[panelId];
     const statusEl = statusId ? document.getElementById(statusId) : null;
     // No mapped status element (Search/Operations, by design -- see the
@@ -2942,6 +2985,320 @@ function syncJumpChips() {
 }
 // ==================== end ui-03-jump-chip-nav-and-status-wiring (part 1) ====================
 
+// ==================== view router (ui-overhaul-1218) ====================
+// Progressive enhancement over the one-long-page shell. Each view has a real
+// URL (/ui, /ui/search, /ui/graph, ...; the server answers every one with
+// this same index.html). With JS, only the current view's panel is shown;
+// without JS (or if anything here throws) every panel stays visible and every
+// chip still works as a plain link, because nothing in the static markup or
+// stylesheet hides a panel -- only this code sets `hidden`, and only after
+// it has read the route successfully.
+const VIEW_IDS = ["liveliness", "search", "graph", "personas", "memory-levels", "lanes", "operations", "settings"];
+const VIEW_TITLES = {
+  liveliness: "Overview",
+  search: "Search",
+  graph: "Graph",
+  personas: "Personas",
+  "memory-levels": "Memory levels",
+  lanes: "Lanes",
+  operations: "Operations",
+  settings: "Settings",
+};
+// g + letter shortcuts, shown in the footer and each link's title.
+const VIEW_KEYS = { o: "liveliness", s: "search", g: "graph", p: "personas", m: "memory-levels", l: "lanes", x: "operations", c: "settings" };
+
+function viewFromLocation() {
+  const m = window.location.pathname.match(/^\/ui\/([a-z-]+)\/?$/);
+  const fromPath = m && VIEW_IDS.includes(m[1]) ? m[1] : null;
+  if (fromPath) return fromPath;
+  const hash = window.location.hash.slice(1);
+  return VIEW_IDS.includes(hash) ? hash : "liveliness";
+}
+
+function viewUrl(view) {
+  return view === "liveliness" ? "/ui" : `/ui/${view}`;
+}
+
+function showView(view, { focus = false } = {}) {
+  const root = document.documentElement;
+  for (const id of VIEW_IDS) {
+    const panel = document.getElementById(id);
+    if (panel) panel.hidden = id !== view;
+  }
+  const banner = document.getElementById("connect-banner");
+  if (banner) banner.hidden = view !== "liveliness";
+  document.querySelectorAll("#jump-chips a").forEach((a) => {
+    const current = chipPanelId(a) === view;
+    a.classList.toggle("current", current);
+    if (current) {
+      a.setAttribute("aria-current", "page");
+      if (a.scrollIntoView && a.parentElement.scrollWidth > a.parentElement.clientWidth) {
+        a.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+    else a.removeAttribute("aria-current");
+  });
+  document.title = `${VIEW_TITLES[view] || "Overview"} · Mnemosyne`;
+  root.classList.add("has-views");
+  root.dataset.view = view;
+  const panel = document.getElementById(view);
+  if (panel && focus) {
+    const heading = panel.querySelector("h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    window.scrollTo({ top: 0 });
+  }
+  if (panel) {
+    panel.classList.remove("view-enter");
+    // Restart the enter animation (motion is 0ms under reduced motion).
+    void panel.offsetWidth;
+    panel.classList.add("view-enter");
+  }
+  if (view === "graph" && typeof window.__mnemosyneGraphShown === "function") window.__mnemosyneGraphShown();
+}
+
+function goToView(view, { replace = false, search = "" } = {}) {
+  const url = viewUrl(view) + search;
+  if (replace) window.history.replaceState({ view }, "", url);
+  else window.history.pushState({ view }, "", url);
+  showView(view, { focus: true });
+}
+
+// Keeps ?q= in the Search view's URL so a search can be shared or reloaded.
+function syncSearchQueryToUrl(q) {
+  if (!document.documentElement.classList.contains("has-views")) return;
+  const url = new URL(window.location.href);
+  if (q) url.searchParams.set("q", q);
+  else url.searchParams.delete("q");
+  window.history.replaceState(window.history.state, "", url.pathname + url.search);
+}
+
+(function initViewRouter() {
+  try {
+    showView(viewFromLocation());
+    document.addEventListener("click", (evt) => {
+      if (evt.defaultPrevented || evt.button !== 0 || evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
+      const a = evt.target.closest && evt.target.closest("a[href]");
+      if (!a || a.target === "_blank") return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || !/^\/ui(\/|$)/.test(url.pathname)) return;
+      const m = url.pathname.match(/^\/ui\/([a-z-]+)\/?$/);
+      const view = m && VIEW_IDS.includes(m[1]) ? m[1] : url.pathname.replace(/\/$/, "") === "/ui" ? "liveliness" : null;
+      if (!view) return;
+      evt.preventDefault();
+      goToView(view);
+    });
+    window.addEventListener("popstate", () => {
+      showView(viewFromLocation(), { focus: true });
+      runSearchFromUrl();
+    });
+
+    // Overview's quick search: hand the query to the Search view.
+    const quick = document.getElementById("overview-search");
+    if (quick) {
+      quick.addEventListener("submit", (evt) => {
+        evt.preventDefault();
+        const q = String(new FormData(quick).get("q") || "").trim();
+        goToView("search", { search: q ? `?q=${encodeURIComponent(q)}` : "" });
+        runSearchFromUrl();
+      });
+    }
+
+    // Keyboard: "/" focuses search, "g" then a letter switches view, "r" refreshes.
+    let pendingG = 0;
+    document.addEventListener("keydown", (evt) => {
+      if (evt.metaKey || evt.ctrlKey || evt.altKey) return;
+      const t = evt.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const now = Date.now();
+      if (pendingG && now - pendingG < 1200 && VIEW_KEYS[evt.key]) {
+        pendingG = 0;
+        evt.preventDefault();
+        goToView(VIEW_KEYS[evt.key]);
+        return;
+      }
+      pendingG = 0;
+      if (evt.key === "g") {
+        pendingG = now;
+      } else if (evt.key === "/") {
+        evt.preventDefault();
+        if (viewFromLocation() !== "search") goToView("search");
+        document.getElementById("search-query").focus();
+      } else if (evt.key === "r") {
+        refreshAll();
+      }
+    });
+  } catch {
+    // Leave every panel visible: the no-JS layout still works.
+    for (const id of VIEW_IDS) {
+      const panel = document.getElementById(id);
+      if (panel) panel.hidden = false;
+    }
+    document.documentElement.classList.remove("has-views");
+  }
+})();
+
+// Runs the search named in ?q= (from the Overview box, a shared link or Back).
+function runSearchFromUrl() {
+  if (viewFromLocation() !== "search") return;
+  const q = new URL(window.location.href).searchParams.get("q");
+  const input = document.getElementById("search-query");
+  if (!q || !input) return;
+  if (input.value === q && !searchListEl.hidden) return;
+  input.value = q;
+  searchForm.requestSubmit();
+}
+
+// Overview: health in the header pill and four tiles, all from data the
+// other views already loaded (no extra requests).
+function renderOverview() {
+  const pill = document.getElementById("health-pill");
+  const pillText = document.getElementById("health-pill-text");
+  const ok = livelinessStatusEl.classList.contains("pass");
+  const bad = livelinessStatusEl.classList.contains("fail");
+  if (pill && pillText) {
+    pill.className = `health-pill ${ok ? "pass" : bad ? "fail" : ""}`;
+    pillText.textContent = ok ? "Healthy" : bad ? "Unhealthy" : "Checking…";
+  }
+  // Plain-language note when recall is running without an embedder.
+  const callout = document.getElementById("overview-callout");
+  if (callout) {
+    const detail = livelinessDetailEl.textContent || "";
+    callout.hidden = !/no embedding provider/i.test(detail);
+  }
+  const set = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+  const passed = (el) => el && el.classList.contains("pass");
+  const stat = countUpStat;
+  stat("stat-lanes", passed(lanesStatusEl) ? String(lanesTbodyEl.children.length) : "—");
+  const live = loadedPersonas.length;
+  const drafts = loadedDrafts.length;
+  stat("stat-personas", passed(personasStatusEl) ? String(live) : "—");
+  set("stat-personas-label", drafts ? `Personas · ${drafts} to review` : "Personas");
+  stat("stat-graph", passed(graphStatusEl) ? String(allNodeIds.length) : "—");
+  const levelsOk = memoryLevelsTbodyEl ? memoryLevelsTbodyEl.querySelectorAll(".status-pill.live").length : 0;
+  const levelsAll = memoryLevelsTbodyEl ? memoryLevelsTbodyEl.children.length : 0;
+  stat("stat-levels", passed(memoryLevelsStatusEl) && levelsAll ? `${levelsOk}/${levelsAll}` : "—");
+}
+
+// The Overview's one motion moment: the first time a stat's number arrives
+// it counts up from zero (480ms, ease-out). Later refreshes, reduced motion
+// and non-numbers set the value at once. Screen readers get the final value
+// straight away from a visually hidden copy; the counting digits are hidden
+// from them and replaced by plain text when the count ends.
+const countedStats = new Set();
+function countUpStat(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const m = /^(\d+)(.*)$/.exec(value);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!m || countedStats.has(id) || reduce || Number(m[1]) < 2) {
+    if (m) countedStats.add(id);
+    if (el.dataset.counting === "1") {
+      // A refresh landed mid-count: finish on the newest value.
+      el.dataset.final = value;
+      const sr = el.querySelector(".sr-only");
+      if (sr) sr.textContent = value;
+    } else {
+      el.textContent = value;
+    }
+    return;
+  }
+  countedStats.add(id);
+  const target = Number(m[1]);
+  const rest = m[2];
+  el.dataset.counting = "1";
+  el.dataset.final = value;
+  el.textContent = "";
+  const sr = document.createElement("span");
+  sr.className = "sr-only";
+  sr.textContent = value;
+  const shown = document.createElement("span");
+  shown.setAttribute("aria-hidden", "true");
+  el.append(sr, shown);
+  const start = performance.now();
+  const DURATION = 480;
+  (function frame(now) {
+    const t = Math.min(1, (now - start) / DURATION);
+    const eased = 1 - Math.pow(1 - t, 3);
+    shown.textContent = `${Math.round(target * eased)}${rest}`;
+    if (t < 1) requestAnimationFrame(frame);
+    else {
+      el.textContent = el.dataset.final || value;
+      delete el.dataset.counting;
+      delete el.dataset.final;
+    }
+  })(start);
+}
+// ==================== end view router ====================
+
+// Small screens show table rows as stacked cards; each cell carries its
+// column name in data-label (read by style.css) so a stacked value still
+// says what it is. Rows are built by several renderers, so one observer per
+// table labels whatever they add, instead of touching each renderer.
+(function initStackedTableLabels() {
+  if (!("MutationObserver" in window)) return;
+  function label(table) {
+    const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+    table.querySelectorAll("tbody tr").forEach((tr) => {
+      const cells = [...tr.children];
+      if (cells.length !== heads.length) return; // group headers, detail rows
+      cells.forEach((td, i) => {
+        if (heads[i]) td.setAttribute("data-label", heads[i]);
+      });
+    });
+  }
+  document.querySelectorAll("table").forEach((table) => {
+    const tbody = table.querySelector("tbody");
+    if (!tbody) return;
+    new MutationObserver(() => label(table)).observe(tbody, { childList: true });
+  });
+})();
+
+// Copy buttons for the banner's commands.
+(function initCopyButtons() {
+  if (!navigator.clipboard) return;
+  // The buttons are labelled with their command, so "Copied" is announced
+  // through one shared status region rather than the button text.
+  const announce = document.createElement("span");
+  announce.className = "sr-only";
+  announce.setAttribute("role", "status");
+  const body = document.getElementById("connect-banner-body");
+  if (body) body.appendChild(announce);
+  document.querySelectorAll("#connect-banner-body pre").forEach((pre) => {
+    const code = pre.querySelector("code");
+    if (!code) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn btn-quiet";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", `Copy: ${code.textContent}`);
+    let reset = 0;
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        announce.textContent = "Copied to clipboard";
+        clearTimeout(reset); // repeated clicks restart the timer instead of racing it
+        reset = setTimeout(() => {
+          announce.textContent = "";
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 1600);
+      } catch {
+        btn.textContent = "Select and copy";
+      }
+    });
+    pre.classList.add("has-copy");
+    pre.appendChild(btn);
+  });
+})();
+
 async function refreshAll() {
   refreshBtn.disabled = true;
   try {
@@ -2958,7 +3315,8 @@ async function refreshAll() {
       loadMemoryLevels(),
     ]);
     syncJumpChips();
-    lastRefreshedEl.textContent = `last refreshed ${new Date().toLocaleTimeString()}`;
+    renderOverview();
+    lastRefreshedEl.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
   } finally {
     refreshBtn.disabled = false;
   }
@@ -2980,11 +3338,14 @@ refreshBtn.addEventListener("click", refreshAll);
   if (!("IntersectionObserver" in window)) return;
   const chipsById = {};
   document.querySelectorAll("#jump-chips a").forEach((a) => {
-    const id = (a.getAttribute("href") || "").slice(1);
+    const id = chipPanelId(a);
     if (id) chipsById[id] = a;
   });
   const io = new IntersectionObserver(
     (entries) => {
+      // With the view router active only one panel is shown, and the
+      // router marks the current chip itself.
+      if (document.documentElement.classList.contains("has-views")) return;
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const chip = chipsById[entry.target.id];
@@ -3000,4 +3361,4 @@ refreshBtn.addEventListener("click", refreshAll);
 // ==================== end ui-03-jump-chip-nav-and-status-wiring (part 2) ====================
 
 // Initial load on open. No auto-polling after this — manual refresh only.
-refreshAll();
+refreshAll().then(runSearchFromUrl);

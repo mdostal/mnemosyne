@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart: Mnemosyne</title>
+<meta name="description" content="Set up Mnemosyne in a few minutes: install, connect Claude Code or Codex CLI over MCP, turn on semantic recall, and open the dashboard or desktop app.">
+<meta name="theme-color" content="#F7F4EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1A1F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/mnemosyne.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="urn" viewBox="0 0 64 64">
+    <g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g>
+    <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g>
+  </symbol>
+</svg>
+
+<nav class="site-nav" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Mnemosyne home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#urn"/></svg>
+      Mnemosyne
+    </a>
+    <div class="links">
+      <a href="./#features">Features</a>
+      <a href="./#how">How it works</a>
+      <a href="quickstart.html" aria-current="page">Quickstart</a>
+      <a href="reference/index.html">Docs</a>
+      <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="wrap">
+    <div class="breadcrumb"><a href="./">Home</a> / Quickstart</div>
+    <h1>Set up Mnemosyne</h1>
+    <p class="lede" style="margin:0.5rem 0 0">About two minutes on macOS or Linux. You need Node 22 or newer, npm and git.</p>
+  </div>
+</div>
+
+<main id="main">
+<section aria-labelledby="install-h" style="padding-top:2.5rem">
+  <div class="wrap">
+    <ol class="steps">
+      <li>
+        <h2 id="install-h" style="font-size:1.4rem">Install</h2>
+        <p>Clones the repo into <code>~/.local/share/mnemosyne/repo</code>, runs <code>npm install</code> and links <code>mnemosyne</code> into <code>~/.local/bin</code>. Re-running it updates the clone. Read the script first if you like: <a href="install.sh">install.sh</a>.</p>
+        <div class="code-block"><code id="q1">curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash</code><button class="copy" type="button" data-copy="#q1" aria-label="Copy the install command">Copy</button></div>
+      </li>
+      <li>
+        <h2 style="font-size:1.4rem">Connect your agent</h2>
+        <p>One command registers the MCP server with Claude Code and Codex CLI (whichever you have) and installs the Mnemosyne skills for Claude Code. <code>status</code> shows what it would change.</p>
+        <div class="code-block"><code id="q2">mnemosyne agent status   <span class="c"># preview, changes nothing</span>
+mnemosyne agent init</code><button class="copy" type="button" data-copy="#q2" aria-label="Copy the agent commands">Copy</button></div>
+        <p style="margin-top:1rem">Prefer to wire it by hand, or use another MCP client? The server is a stdio process:</p>
+        <div class="code-block"><code id="q2b">claude mcp add -s user mnemosyne -- node ~/.local/share/mnemosyne/repo/bin/mnemosyne-mcp.mjs
+codex mcp add mnemosyne -- node ~/.local/share/mnemosyne/repo/bin/mnemosyne-mcp.mjs</code><button class="copy" type="button" data-copy="#q2b" aria-label="Copy the manual MCP commands">Copy</button></div>
+        <div class="code-block" style="margin-top:0.75rem"><code id="q2c">{
+  "mcpServers": {
+    "mnemosyne": {
+      "command": "node",
+      "args": ["/home/you/.local/share/mnemosyne/repo/bin/mnemosyne-mcp.mjs"]
+    }
+  }
+}</code><button class="copy" type="button" data-copy="#q2c" aria-label="Copy the MCP JSON config">Copy</button></div>
+        <p style="margin-top:1rem">In JSON configs, write the full path: <code>~</code> is not expanded. The 18 tools include <code>recall</code>, <code>remember</code>, <code>grep</code>, <code>reindex</code>, <code>ingest_document</code>, <code>crawl_website</code>, four <code>graph_*</code> tools and eight <code>persona_*</code> tools.</p>
+      </li>
+      <li>
+        <h2 style="font-size:1.4rem">Start the service and check it</h2>
+        <p>The service, the dashboard and the client API share one port. You should see <code>"ok": true</code>.</p>
+        <div class="code-block"><code id="q3">mnemosyne &amp;
+curl -s http://127.0.0.1:8477/health</code><button class="copy" type="button" data-copy="#q3" aria-label="Copy the start and check commands">Copy</button></div>
+        <p style="margin-top:1rem">Then open the dashboard at <a href="http://127.0.0.1:8477/ui">http://127.0.0.1:8477/ui</a>.</p>
+      </li>
+      <li>
+        <h2 style="font-size:1.4rem">Turn on semantic recall (optional)</h2>
+        <p>Without an embedder, recall matches words (BM25) and says so. Point it at OpenAI or a local Ollama to match meaning too; results from both are fused.</p>
+        <div class="code-block"><code id="q4">export MNEMOSYNE_EMBEDDING_PROVIDER=ollama   <span class="c"># default model: nomic-embed-text</span>
+<span class="c"># or: MNEMOSYNE_EMBEDDING_PROVIDER=openai (text-embedding-3-small, reads OPENAI_API_KEY)</span>
+mnemosyne</code><button class="copy" type="button" data-copy="#q4" aria-label="Copy the embedder settings">Copy</button></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="alt" aria-labelledby="more-h">
+  <div class="wrap">
+    <h2 id="more-h">Next steps</h2>
+    <div class="grid3">
+      <div class="card"><h3>Keep each project separate</h3><p>Give an instance its own home, port and collection prefix: <code>mnemosyne --home ~/mnemo/a --port 0 --collection-prefix a_</code>. Its address is written to <code>instance.json</code>.</p></div>
+      <div class="card"><h3>Add the impact graph</h3><p><code>uv tool install graphifyy</code> installs Graphify, the default graph layer. Without it, Mnemosyne falls back to code-graph and logs a warning.</p></div>
+      <div class="card"><h3>Onboard a repo</h3><p><code>mnemosyne agent init --build</code> indexes your codebase as the product's own memory agent. See the README for Mode A and Mode B.</p></div>
+      <div class="card"><h3>Desktop app (macOS)</h3><p>A tray app wraps the same service and dashboard, with launch at login and opt-in updates. Build it from <code>src-tauri/</code> with <code>cargo tauri build</code>.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" style="width:1.1rem;height:1.1rem;vertical-align:-3px;color:var(--brand-gold)"><use href="#urn"/></svg>
+      Mnemosyne · MIT License
+    </p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="reference/index.html">Docs</a>
+      <a href="reference/http-api.html">HTTP API</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
