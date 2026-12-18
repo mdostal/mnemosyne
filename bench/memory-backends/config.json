@@ -1,0 +1,7 @@
+{
+  "memoryBackends": {
+    "gigradar/career-graph": ["B", "C"],
+    "cardea/personal-calendar": ["A"],
+    "rolodex/warm-intro-paths": ["C", "D+C"]
+  }
+}

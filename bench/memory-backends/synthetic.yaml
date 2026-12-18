@@ -1,0 +1,79 @@
+kind: synthetic
+layers:
+  gigradar/career-graph:
+    facts:
+      - [build, "orbital platform migration lead", cloud, candidate, built]
+      - [scale, "cloud production scale", million, cloud, served]
+      - [role, "north team role", architect, candidate, role]
+      - [lang, "core language", python, candidate, uses]
+    queries:
+      - ["who led the orbital migration and scale?", cloud, [build, scale]]
+      - ["north role?", architect, [role]]
+      - ["what language?", python, [lang]]
+    negatives: ["monday noon?"]
+    update: [role, director, "north role?"]
+  gigradar/scam-forensics:
+    facts:
+      - [agency, "amber agency fee alert", clear, amber, risk]
+      - [broker, "blue broker fee alert", scam, blue, risk]
+      - [wire, "advance wire policy", reject, payment, action]
+      - [floor, "minimum rate floor", "75", offer, minimum]
+    queries:
+      - ["amber fee?", clear, [agency]]
+      - ["blue alert?", scam, [broker]]
+      - ["wire advance?", reject, [wire], hard]
+      - ["rate minimum?", "75", [floor], hard]
+    negatives: ["visitor access?"]
+    update: [agency, scam, "amber fee?"]
+  cardea/personal-calendar:
+    facts:
+      - [slot, "monday noon booking", free, monday, noon]
+      - [late, "monday evening booking", busy, monday, evening]
+      - [vip, "client tier access", invite, client, access]
+      - [guest, "visitor tier access", single-use, visitor, access]
+    queries:
+      - ["noon monday?", free, [slot], hard]
+      - ["monday evening?", busy, [late], hard]
+      - ["client tier?", invite, [vip], hard]
+      - ["visitor access?", single-use, [guest], hard]
+    negatives: ["amber agency?"]
+    update: [slot, busy, "noon monday?", hard]
+  cardea/receptionist-persona:
+    facts:
+      - [tone, "welcome greeting voice", warm, greeting, tone]
+      - [wrap, "ending signoff voice", concise, goodbye, tone]
+      - [risk, "internal flags disclosure", private, flags, exposure]
+      - [handoff, "urgent transfer destination", desk, transfer, target]
+    queries:
+      - ["welcome voice?", warm, [tone]]
+      - ["ending voice?", concise, [wrap]]
+      - ["internal disclosure?", private, [risk], hard]
+      - ["urgent destination?", desk, [handoff]]
+    negatives: ["client tier?"]
+    update: [tone, formal, "welcome voice?"]
+  cardea/channel-conversations:
+    facts:
+      - [chat, "last chat topic", delivery, chat, topic]
+      - [call, "last call topic", renewal, call, topic]
+      - [next, "next followup channel", email, followup, channel]
+      - [time, "callback time", morning, callback, window]
+    queries:
+      - ["chat topic?", delivery, [chat]]
+      - ["call topic?", renewal, [call]]
+      - ["next channel?", email, [next]]
+      - ["when callback?", morning, [time]]
+    negatives: ["research partner?"]
+    update: [call, billing, "call topic?"]
+  rolodex/warm-intro-paths:
+    facts:
+      - [intro, "aurora introduction contact", alex, owner, knows]
+      - [team, "research partner", aurora, alex, works-at]
+      - [second, "delta introduction contact", sam, owner, knows]
+      - [dept, "payments partner", delta, sam, works-at]
+      - [other, "backup liaison", aurora, jo, works-at]
+    queries:
+      - ["introduction to aurora?", alex, [intro, team]]
+      - ["delta contact?", sam, [second, dept]]
+      - ["research partner?", aurora, [team]]
+    negatives: ["internal disclosure?"]
+    update: [intro, jo, "aurora contact?"]
