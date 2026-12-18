@@ -447,3 +447,5 @@ real production infra with no delete path — never a safe default target).
 Mnemosyne is free and open source (MIT). If it saves your swarm tokens,
 consider [sponsoring the work](https://github.com/sponsors/mdostal) or
 contributing — see **[CONTRIBUTING.md](./CONTRIBUTING.md)**.
+
+See [domain memory experiments](bench/memory-backends/README.md) for the opt-in Python router, reproducible synthetic benchmark and cost comparison.
