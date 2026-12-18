@@ -3,14 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mnemosyne — memory god</title>
-  <link rel="icon" href="/ui/favicon.ico" />
+  <meta name="description" content="Mnemosyne: local memory service with recall, graph and personas." />
+  <meta name="theme-color" content="#F7F4EC" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0D1A1F" media="(prefers-color-scheme: dark)" />
+  <title>Overview · Mnemosyne</title>
+  <link rel="icon" href="/ui/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/ui/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/ui/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/ui/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/ui/tokens.css" />
   <link rel="stylesheet" href="/ui/style.css" />
 </head>
 <body>
-  <header>
-    <h1><img src="/ui/favicon.png" alt="" width="28" height="28" style="width:28px;height:28px;vertical-align:middle;margin-right:0.5rem;" />Mnemosyne <span class="subtitle">memory god — standalone shell</span></h1>
-    <button id="refresh-btn" type="button">Refresh</button>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="app-header">
+    <h1 class="brand">
+      <a class="brand-link" href="/ui" data-view="liveliness">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg>
+        <span class="brand-name">Mnemosyne</span>
+      </a>
+      <span class="subtitle">memory service</span>
+    </h1>
+    <div class="header-actions">
+      <p id="health-pill" class="health-pill" role="status" aria-live="polite"><span class="health-dot" aria-hidden="true"></span><span id="health-pill-text">Checking…</span></p>
+      <button id="refresh-btn" type="button" title="Reload every view from the service (r)">Refresh</button>
+    </div>
   </header>
 
   <!-- aha-04-ui-connect-banner (epic: mnemosyne-agent-harness-install):
@@ -33,20 +50,20 @@
        successfully-read, real localStorage value); it never removes this
        default expanded markup, and any read/DOM error inside it leaves
        this exact default on screen (see that IIFE's own comment). -->
-  <section id="connect-banner" class="connect-banner">
+  <section id="connect-banner" class="connect-banner" aria-label="Connect an agent">
     <div id="connect-banner-main">
       <div class="connect-banner-header">
         <h2>Connect an agent or harness</h2>
-        <button id="connect-banner-collapse" type="button" aria-expanded="true" aria-controls="connect-banner-main">Collapse ✕</button>
+        <button id="connect-banner-collapse" class="btn-quiet" type="button" aria-expanded="true" aria-controls="connect-banner-main">Hide</button>
       </div>
       <div id="connect-banner-body">
-        <p>Install Mnemosyne, then connect it to your agent harness:</p>
+        <p>Install Mnemosyne, then register it with your agent harness:</p>
         <pre><code id="connect-banner-cmd-install">curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash</code></pre>
         <pre><code id="connect-banner-cmd-agent-init">mnemosyne agent init</code></pre>
         <p class="connect-banner-hint"><code>mnemosyne agent init</code> registers Mnemosyne as an MCP server and installs its skills for Claude Code. Run <code>mnemosyne agent status</code> first to preview state without changing anything.</p>
       </div>
     </div>
-    <button id="connect-banner-reopen" type="button" hidden aria-expanded="false" aria-controls="connect-banner-main">▸ Connect an agent or harness</button>
+    <button id="connect-banner-reopen" class="btn-quiet" type="button" hidden aria-expanded="false" aria-controls="connect-banner-main">Connect an agent or harness</button>
   </section>
   <!-- ==================== end aha-04-ui-connect-banner ==================== -->
 
@@ -74,116 +91,96 @@
        chip-fail class right above it -- never a static/generic label, and
        never populated for Search/Operations, which correctly carry no
        status. See syncJumpChips()'s own comment for the exact text. -->
-  <nav id="jump-chips" aria-label="jump to panel">
-    <a href="#liveliness"><span class="chip-dot"></span>Liveliness<span class="sr-only" id="chip-status-liveliness"></span></a>
-    <a href="#settings"><span class="chip-dot"></span>Settings<span class="sr-only" id="chip-status-settings"></span></a>
-    <a href="#lanes"><span class="chip-dot"></span>Lanes<span class="sr-only" id="chip-status-lanes"></span></a>
-    <a href="#search"><span class="chip-dot"></span>Search<span class="sr-only" id="chip-status-search"></span></a>
-    <a href="#graph"><span class="chip-dot"></span>Graph<span class="sr-only" id="chip-status-graph"></span></a>
-    <a href="#operations"><span class="chip-dot"></span>Operations<span class="sr-only" id="chip-status-operations"></span></a>
-    <a href="#personas"><span class="chip-dot"></span>Personas<span class="sr-only" id="chip-status-personas"></span></a>
-    <a href="#memory-levels"><span class="chip-dot"></span>Memory Levels<span class="sr-only" id="chip-status-memory-levels"></span></a>
+  <!-- Primary navigation. Each chip is a plain link to its own view URL
+       (/ui/<view>#<panel>): with no JS it loads the page and jumps to the
+       panel, so every panel stays reachable and visible; ui/app.js only
+       enhances it into one-view-at-a-time navigation (initViewRouter). -->
+  <nav id="jump-chips" aria-label="Views">
+    <a href="/ui#liveliness"><span class="chip-dot"></span>Overview<span class="sr-only" id="chip-status-liveliness"></span></a>
+    <a href="/ui/search#search"><span class="chip-dot"></span>Search<span class="sr-only" id="chip-status-search"></span></a>
+    <a href="/ui/graph#graph"><span class="chip-dot"></span>Graph<span class="sr-only" id="chip-status-graph"></span></a>
+    <a href="/ui/personas#personas"><span class="chip-dot"></span>Personas<span class="sr-only" id="chip-status-personas"></span></a>
+    <a href="/ui/memory-levels#memory-levels"><span class="chip-dot"></span>Memory levels<span class="sr-only" id="chip-status-memory-levels"></span></a>
+    <a href="/ui/lanes#lanes"><span class="chip-dot"></span>Lanes<span class="sr-only" id="chip-status-lanes"></span></a>
+    <a href="/ui/operations#operations"><span class="chip-dot"></span>Operations<span class="sr-only" id="chip-status-operations"></span></a>
+    <a href="/ui/settings#settings"><span class="chip-dot"></span>Settings<span class="sr-only" id="chip-status-settings"></span></a>
   </nav>
 
   <main>
+    <span id="main-content" class="skip-target" tabindex="-1"></span>
     <section id="liveliness" class="panel">
-      <h2>Liveliness</h2>
+      <header class="panel-head">
+        <h2>Overview</h2>
+        <p class="panel-lede">Is the memory service healthy, and what does it hold?</p>
+      </header>
       <p class="panel-status" id="liveliness-status">loading…</p>
-      <pre id="liveliness-detail" class="detail"></pre>
-    </section>
+      <p id="overview-callout" class="callout" hidden><strong>Semantic recall is off.</strong> No embedding provider is configured, so Search matches words, not meaning. Set <code>MNEMOSYNE_EMBEDDING_PROVIDER</code> to <code>openai</code> or <code>ollama</code> and restart to turn it on. <a href="https://mdostal.github.io/mnemosyne/quickstart.html#embedder">How to turn it on</a></p>
 
-    <section id="settings" class="panel">
-      <h2>Settings</h2>
-      <p class="panel-status" id="settings-status">loading…</p>
-      <dl id="settings-fields" class="fields"></dl>
-    </section>
-
-    <section id="lanes" class="panel panel-wide">
-      <h2>Lanes</h2>
-      <p class="panel-status" id="lanes-status">loading…</p>
-      <table id="lanes-table">
-        <thead>
-          <tr>
-            <th>Lane</th>
-            <th>Collection</th>
-            <th>Ladder</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="lanes-tbody"></tbody>
-      </table>
-
-      <form id="add-lane-form">
-        <h3>Add lane</h3>
-        <div class="form-row">
-          <label for="lane-name">Name</label>
-          <input id="lane-name" name="name" type="text" required pattern="[A-Za-z][A-Za-z0-9_-]*" placeholder="e.g. research" />
+      <form id="overview-search" class="quick-search" action="/ui/search" method="get" role="search">
+        <label for="overview-q">Recall a memory</label>
+        <div class="search-bar">
+          <input id="overview-q" name="q" type="search" placeholder="e.g. comet survey filter" autocomplete="off" />
+          <button type="submit">Search</button>
         </div>
-        <div class="form-row">
-          <label for="lane-collection">Collection</label>
-          <input id="lane-collection" name="collection" type="text" required pattern="[A-Za-z][A-Za-z0-9_-]*" placeholder="e.g. research_memory" />
-        </div>
-        <div class="form-row">
-          <label for="lane-ladder">Ladder (optional)</label>
-          <input id="lane-ladder" name="ladder" type="text" placeholder="comma-separated, e.g. knowledge,top" />
-        </div>
-        <button type="submit">Add lane</button>
-        <p class="panel-status" id="add-lane-status"></p>
       </form>
+
+      <ul class="stat-grid" id="overview-stats" aria-label="What this instance holds">
+        <li><a class="stat-tile" href="/ui/lanes#lanes" data-view="lanes"><span class="stat-value" id="stat-lanes">—</span><span class="stat-label">Lanes</span></a></li>
+        <li><a class="stat-tile" href="/ui/personas#personas" data-view="personas"><span class="stat-value" id="stat-personas">—</span><span class="stat-label" id="stat-personas-label">Personas</span></a></li>
+        <li><a class="stat-tile" href="/ui/graph#graph" data-view="graph"><span class="stat-value" id="stat-graph">—</span><span class="stat-label">Graph nodes</span></a></li>
+        <li><a class="stat-tile" href="/ui/memory-levels#memory-levels" data-view="memory-levels"><span class="stat-value" id="stat-levels">—</span><span class="stat-label">Memory levels ready</span></a></li>
+      </ul>
+
+      <details id="selftest-disclosure" class="disclosure">
+        <summary>Engine self-test details</summary>
+        <pre id="liveliness-detail" class="detail"></pre>
+      </details>
     </section>
 
     <section id="search" class="panel panel-wide">
-      <h2>Search</h2>
-      <form id="search-form">
-        <div class="form-row form-row-inline">
+      <header class="panel-head">
+        <h2>Search</h2>
+        <p class="panel-lede">Ask in plain words, or match exact text. Every hit shows the file it came from.</p>
+      </header>
+      <form id="search-form" role="search">
+        <div class="search-bar">
           <label for="search-query" class="sr-only">Query</label>
-          <input id="search-query" name="q" type="text" required placeholder="query…" autocomplete="off" />
-
-          <label for="search-scope" class="sr-only">Scope</label>
+          <input id="search-query" name="q" type="search" required placeholder="What do you want to recall?" autocomplete="off" />
+          <button type="submit">Search</button>
+        </div>
+        <div class="search-options">
+          <label for="search-scope">Lane</label>
           <select id="search-scope" name="scope">
             <option value="">(default scope)</option>
           </select>
 
-          <span class="mode-toggle" role="radiogroup" aria-label="search mode">
-            <label><input type="radio" name="mode" value="recall" checked /> Semantic (recall)</label>
-            <label><input type="radio" name="mode" value="grep" /> Keyword (grep)</label>
+          <span class="mode-toggle segmented" role="radiogroup" aria-label="search mode">
+            <label><input type="radio" name="mode" value="recall" checked /> Semantic</label>
+            <label><input type="radio" name="mode" value="grep" /> Keyword</label>
           </span>
-
-          <button type="submit">Search</button>
         </div>
         <p class="panel-status" id="search-status"></p>
       </form>
 
-      <div id="search-results">
-        <table id="search-table" hidden>
-          <thead>
-            <tr>
-              <th>Layer / Collection</th>
-              <th>Match</th>
-              <th>Score</th>
-              <th>File</th>
-              <th>Chunk span</th>
-              <th>Embedder</th>
-              <th>Retrieved at</th>
-              <th>Snippet</th>
-              <th>Provenance</th>
-            </tr>
-          </thead>
-          <tbody id="search-tbody"></tbody>
-        </table>
-        <p id="search-empty-state" class="panel-status" hidden>No hits.</p>
+      <div id="search-results" aria-live="polite">
+        <p id="search-intro" class="empty-state">Results appear here with their score, lane and source file. <strong>Semantic</strong> finds related ideas; <strong>Keyword</strong> finds the exact words.</p>
+        <ol id="search-list" class="hit-list" hidden></ol>
+        <p id="search-empty-state" class="empty-state" hidden>No hits.</p>
       </div>
     </section>
 
     <section id="graph" class="panel panel-wide">
-      <h2>Graph</h2>
+      <header class="panel-head">
+        <h2>Graph</h2>
+        <p class="panel-lede">What depends on what. Pick a node to see what a change to it would affect.</p>
+      </header>
       <p class="panel-status" id="graph-status">loading…</p>
-      <p class="panel-hint">Read-only impact graph — click a node to inspect its impact / deps and re-center the view on it. Drag to pan, Ctrl/Cmd+scroll (or the +/− buttons) to zoom. Viewing only; this panel never adds or removes graph edges.</p>
+      <p class="panel-hint">Read-only. Click a node to inspect and re-center on it. Drag to pan; Ctrl/Cmd + scroll or the + and − buttons zoom.</p>
 
       <div id="graph-body" hidden>
         <div id="graph-toolbar">
           <label for="graph-search" class="graph-toolbar-label">Focus node</label>
-          <input id="graph-search" type="text" placeholder="search a node…" autocomplete="off" />
+          <input id="graph-search" type="search" placeholder="e.g. detectComet" autocomplete="off" />
           <button id="graph-search-go" type="button">Go</button>
           <label for="graph-depth" class="graph-toolbar-label">Depth</label>
           <select id="graph-depth">
@@ -197,6 +194,7 @@
           <button id="graph-show-all" type="button" title="Render every node — can be slow on a large graph">Show whole graph</button>
         </div>
         <p id="graph-search-empty" class="panel-status" hidden>No node matches that search.</p>
+        <div class="graph-layout">
         <div id="graph-view">
           <svg id="graph-svg" viewBox="0 0 640 480" role="img" aria-label="impact graph node-link diagram"></svg>
         </div>
@@ -213,60 +211,16 @@
             <p id="graph-deps-empty" class="panel-status" hidden>No deps — this node depends on nothing.</p>
           </div>
         </div>
+        </div>
       </div>
       <p id="graph-empty-state" class="panel-status" hidden>Graph is empty — no nodes or edges yet (run <code>swarm-memory graph scan</code> to populate it).</p>
     </section>
 
-    <section id="operations" class="panel panel-wide">
-      <h2>Operations</h2>
-      <p class="panel-hint">
-        Two distinct actions. <strong>Reindex</strong> shells out against the live Qdrant
-        Cloud store and writes real data. <strong>Refresh config cache</strong> is purely
-        local — it never touches Qdrant, <code>config.toml</code>, or the graph, and never
-        deletes anything. Neither action, nor anything in this app, can wipe or drop a
-        Qdrant collection.
-      </p>
-
-      <div id="operations-body">
-        <div id="reindex-op" class="op-block">
-          <h3>Reindex</h3>
-          <p class="panel-hint">
-            Chunk, embed and upsert the given path(s) into the selected lane's collection
-            (<code>swarm-memory index</code>, default pruning — stale tail chunks of a
-            shrunk file are cleaned up; nothing else is touched). Requires an explicit
-            lane and at least one path — there is no "reindex everything" option.
-          </p>
-          <form id="reindex-form">
-            <div class="form-row">
-              <label for="reindex-lane">Lane (collection)</label>
-              <select id="reindex-lane" name="lane" required>
-                <option value="" disabled selected>select a lane…</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="reindex-paths">Path(s)</label>
-              <textarea id="reindex-paths" name="paths" required rows="3" placeholder="one path per line, e.g.&#10;/path/to/notes.md&#10;/path/to/dir"></textarea>
-            </div>
-            <button type="submit" id="reindex-submit">Reindex…</button>
-            <p class="panel-status" id="reindex-status"></p>
-            <pre id="reindex-result" class="detail" hidden></pre>
-          </form>
-        </div>
-
-        <div id="refresh-cache-op" class="op-block">
-          <h3>Refresh config cache</h3>
-          <p class="panel-hint">
-            Clears only this service's in-memory copy of <code>swarm-memory config</code>,
-            so the next load re-reads it fresh. Does not touch Qdrant, <code>config.toml</code>,
-            or the graph — nothing is deleted.
-          </p>
-          <button type="button" id="refresh-cache-btn">Refresh config cache</button>
-          <p class="panel-status" id="refresh-cache-status"></p>
-        </div>
-      </div>
-    </section>
     <section id="personas" class="panel panel-wide">
-      <h2>Personas</h2>
+      <header class="panel-head">
+        <h2>Personas</h2>
+        <p class="panel-lede">Who each agent is at every tier. Drafts wait here until a person reads and approves them.</p>
+      </header>
       <p class="panel-status" id="personas-status">loading…</p>
       <!-- pu-12-draft-review-approve-ui: loadDrafts()'s own status element,
            following loadPersonas()'s existing "fetch, setStatus, render"
@@ -277,16 +231,9 @@
            has its own status element distinct from personas-status. -->
       <p class="panel-status" id="personas-drafts-status">loading…</p>
       <p class="panel-hint">
-        Every existing persona (global tiers: <code>top-orchestrator</code>,
-        <code>company-director</code>, <code>project-orchestrator</code>) — fetched
-        from the persona routes this server serves under <code>/client/</code>
-        (see <code>lib/mnemosyne/server.ts</code>). A persona's parent(s) render
-        as pointer-only text (tier + scope ID) — the parent's actual content is
-        never fetched or inlined here. Rows with a pending draft (agent-proposed
-        or human-typed) are merged into the SAME list below, per
-        <code>.pHive/design/mnemosyne-persona-ux/synthesized/option-2.md</code>
-        §1/§3 ("one continuous list holds every persona identity — live and
-        drafted").
+        One list holds live personas and pending drafts. A parent is shown as a pointer
+        (tier and scope ID); its content is never copied in. Pick <strong>Review</strong>
+        on a draft to read it before you approve or discard it.
       </p>
 
       <!-- pu-10-personas-panel-redesign-shell: glossary block, addressing
@@ -318,19 +265,22 @@
            re-buckets the already-fetched personas client-side -- no
            re-fetch, matching every panel's manual-refresh-only convention. -->
       <div id="personas-toolbar" class="persona-toolbar">
+        <span class="toolbar-label" aria-hidden="true">Group by</span>
         <span class="mode-toggle" role="radiogroup" aria-label="group personas by">
           <label><input type="radio" name="personas-group-by" value="tier" checked /> Tier</label>
           <label><input type="radio" name="personas-group-by" value="repo" /> Repo</label>
           <label><input type="radio" name="personas-group-by" value="status" /> Status</label>
         </span>
 
-        <label for="personas-status-filter">status:</label>
+        <span class="filter-field">
+        <label for="personas-status-filter">Status</label>
         <select id="personas-status-filter">
           <option value="all">All</option>
           <option value="live">Live</option>
           <option value="needs-review" selected>Needs review</option>
           <option value="history">History</option>
         </select>
+        </span>
 
         <!-- puf-04-repo-scoped-personas-reachable: the one real control that
              makes code-architect (repo-scoped) rows reachable at all --
@@ -343,13 +293,15 @@
              visual style. Left blank (the default) -> loadPersonas()/
              loadDrafts() fetch exactly as before this ticket -- see
              ui/app.js. -->
-        <label for="personas-repo-filter">repo:</label>
+        <span class="filter-field filter-field-grow">
+        <label for="personas-repo-filter">Repo</label>
         <input
           id="personas-repo-filter"
           type="text"
-          placeholder="e.g. /path/to/repo — optional, adds that repo's code-architect personas/drafts"
+          placeholder="optional: /path/to/repo"
           autocomplete="off"
         />
+        </span>
       </div>
 
       <!-- aria-live region: announces approve/discard/parent-jump outcomes
@@ -403,6 +355,7 @@
            not new static markup here, following the same "row shape lives
            in JS, static markup is only the outer table" convention pu-10
            already established for grouping. -->
+      <div class="table-wrap">
       <table id="personas-table">
         <thead>
           <tr>
@@ -416,6 +369,7 @@
         </thead>
         <tbody id="personas-tbody"></tbody>
       </table>
+      </div>
       <p class="panel-status" id="personas-empty" hidden></p>
 
       <!-- ui-04-personas-draft-tools-collapse: a single native <details>
@@ -431,8 +385,8 @@
            first-paint length is unchanged; this is a relief valve for a
            returning operator to collapse, not an automatic length
            reduction (round-2 design-discussion.md §8 consensus). -->
-      <details id="persona-tools" open>
-        <summary>Draft tools &amp; retrieval layer stack</summary>
+      <details id="persona-tools" class="disclosure">
+        <summary>New draft and retrieval layer stack</summary>
 
       <!-- pw-17-personas-panel-write-form, RETARGETED by
            pu-12-draft-review-approve-ui: same add-lane-form-derived
@@ -543,12 +497,10 @@
       <section id="persona-layer-stack">
         <h3>Retrieval Layer Stack</h3>
         <p class="panel-hint">
-          The current runtime <code>recall()</code>/<code>remember()</code>
-          cascade order — not the canonical 5-level memory-store-type model
-          (see the separate "Memory Levels (0-4)" section below), and not a
-          persona list. Read-only introspection via the existing
-          <code>GET /layers</code> route, shown in cascade order. This is
-          also NOT the team/orchestration tier hierarchy
+          The order <code>recall()</code> and <code>remember()</code> cascade
+          through at runtime, read from <code>GET /layers</code>. This is not the
+          canonical memory-level model (see the Memory levels view), and not the
+          team/orchestration tier hierarchy
           (top-orchestrator/company-director/project-orchestrator/code-architect).
         </p>
         <p class="panel-status" id="persona-layer-stack-status">loading…</p>
@@ -592,17 +544,19 @@
          in this section either.
          ================================================================ -->
     <section id="memory-levels" class="panel panel-wide">
-      <h2>Memory Levels (0-4)</h2>
+      <header class="panel-head">
+        <h2>Memory Levels (0-4)</h2>
+        <p class="panel-lede">The five kinds of store Mnemosyne reads from, from operator rules down to raw files, and whether each one is set up here.</p>
+      </header>
       <p class="panel-hint">
-        The 5 canonical memory-STORE-TYPE levels (0 = operator rules, 1 =
-        repo agent overlay, 2 = graph, 3 = vector, 4 = file doc store) —
-        read-only introspection via the new <code>GET /memory-levels</code>
-        route. This is a static taxonomy, not the runtime retrieval cascade
-        shown in the Retrieval Layer Stack section above, and it is NOT the
+        Level 0 is operator rules, 1 the repo agent overlay, 2 the graph, 3 vectors and
+        4 the file store. Read-only, from <code>GET /memory-levels</code>. This is a fixed
+        taxonomy: not the runtime retrieval cascade (Personas view), and not the
         team/orchestration tier hierarchy
         (top-orchestrator/company-director/project-orchestrator/code-architect).
       </p>
       <p class="panel-status" id="memory-levels-status">loading…</p>
+      <div class="table-wrap">
       <table id="memory-levels-table" hidden>
         <thead>
           <tr>
@@ -614,13 +568,110 @@
         </thead>
         <tbody id="memory-levels-tbody"></tbody>
       </table>
+      </div>
       <p class="panel-status" id="memory-levels-empty" hidden>No memory levels reported.</p>
     </section>
     <!-- ================== end ml-05-memory-levels-ui section ============= -->
+    <section id="lanes" class="panel panel-wide">
+      <header class="panel-head">
+        <h2>Lanes</h2>
+        <p class="panel-lede">A lane maps a scope name to a vector collection. Its ladder is the order recall escalates through.</p>
+      </header>
+      <p class="panel-status" id="lanes-status">loading…</p>
+      <div class="table-wrap">
+      <table id="lanes-table">
+        <thead>
+          <tr>
+            <th>Lane</th>
+            <th>Collection</th>
+            <th>Ladder</th>
+            <th><span class="sr-only">Default</span></th>
+          </tr>
+        </thead>
+        <tbody id="lanes-tbody"></tbody>
+      </table>
+      </div>
+
+      <details id="add-lane-disclosure" class="disclosure">
+        <summary>Add a lane</summary>
+      <form id="add-lane-form">
+        <p class="panel-hint">Adds a new <code>[scopes]</code> entry to <code>config.toml</code>. Existing lanes are never changed or removed. Needs the admin token.</p>
+        <div class="form-row">
+          <label for="lane-name">Name</label>
+          <input id="lane-name" name="name" type="text" required pattern="[A-Za-z][A-Za-z0-9_-]*" placeholder="e.g. research" />
+        </div>
+        <div class="form-row">
+          <label for="lane-collection">Collection</label>
+          <input id="lane-collection" name="collection" type="text" required pattern="[A-Za-z][A-Za-z0-9_-]*" placeholder="e.g. research_memory" />
+        </div>
+        <div class="form-row">
+          <label for="lane-ladder">Ladder (optional)</label>
+          <input id="lane-ladder" name="ladder" type="text" placeholder="comma-separated, e.g. knowledge,top" />
+        </div>
+        <button type="submit">Add lane</button>
+        <p class="panel-status" id="add-lane-status"></p>
+      </form>
+      </details>
+    </section>
+
+    <section id="operations" class="panel panel-wide">
+      <header class="panel-head">
+        <h2>Operations</h2>
+        <p class="panel-lede">Two maintenance actions. Neither one, nor anything else in this app, can delete a collection.</p>
+      </header>
+
+      <div id="operations-body">
+        <div id="reindex-op" class="op-block">
+          <h3>Reindex</h3>
+          <p class="panel-hint">
+            <span class="badge badge-warn">Writes data</span>
+            Chunks, embeds and upserts the paths you list into one lane's collection.
+            Stale chunks of a shrunk file are pruned; nothing else is touched. There is
+            no "reindex everything" option.
+          </p>
+          <form id="reindex-form">
+            <div class="form-row">
+              <label for="reindex-lane">Lane (collection)</label>
+              <select id="reindex-lane" name="lane" required>
+                <option value="" disabled selected>select a lane…</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="reindex-paths">Path(s)</label>
+              <textarea id="reindex-paths" name="paths" required rows="3" placeholder="one path per line, e.g.&#10;/path/to/notes.md&#10;/path/to/dir"></textarea>
+            </div>
+            <button type="submit" id="reindex-submit">Reindex</button>
+            <p class="panel-status" id="reindex-status"></p>
+            <pre id="reindex-result" class="detail" hidden></pre>
+          </form>
+        </div>
+
+        <div id="refresh-cache-op" class="op-block">
+          <h3>Refresh config cache</h3>
+          <p class="panel-hint">
+            <span class="badge">Local only</span>
+            Clears this service's in-memory copy of the config so the next request re-reads
+            it. Does not touch the store, <code>config.toml</code> or the graph.
+          </p>
+          <button type="button" id="refresh-cache-btn" class="btn-secondary">Refresh config cache</button>
+          <p class="panel-status" id="refresh-cache-status"></p>
+        </div>
+      </div>
+    </section>
+    <section id="settings" class="panel">
+      <header class="panel-head">
+        <h2>Settings</h2>
+        <p class="panel-lede">The effective configuration this instance is running with. Read-only: edit <code>config.toml</code> to change it.</p>
+      </header>
+      <p class="panel-status" id="settings-status">loading…</p>
+      <dl id="settings-fields" class="fields"></dl>
+    </section>
+
   </main>
 
-  <footer>
+  <footer class="app-footer">
     <span id="last-refreshed"></span>
+    <span class="footer-links"><a href="https://mdostal.github.io/mnemosyne/">Docs</a><span class="kbd-hints"> · <kbd>/</kbd> search · <kbd>g</kbd> then a letter to switch views · <kbd>r</kbd> refresh</span></span>
   </footer>
 
   <script src="/ui/app.js"></script>
