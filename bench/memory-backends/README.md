@@ -1,6 +1,6 @@
 # Domain recall experiments
 
-Run from the repository root in an isolated Python 3.11 environment.
+Run from the repository root in a dedicated Python 3.11 environment. Keep this environment separate from onboarding and the Node suite. Installing qdrant-client changes the client selected by `mnemosyne/inventory/qdrant_inventory.py` and can break `onboard --create` with a vector dimension validation error. Run the router in a separate worker if the application also onboards collections.
 
 ```sh
 python -m pip install -r bench/memory-backends/requirements.txt
