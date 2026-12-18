@@ -7,6 +7,8 @@
 
 **The Pantheon's Memory god** — one unified layer that *writes and recalls* across every memory scope the swarm has, so **"memory over find"** becomes the default retrieval path for every agent instead of `grep`/`find`.
 
+**Standalone apps** can use the [domain memory plugin](./docs/domain-memory.md) for isolated Markdown layers with optional vector and Graphify indexes.
+
 Named for the Greek titaness of memory. Site + diagrams: **[mdostal.github.io/mnemosyne](https://mdostal.github.io/mnemosyne/)**.
 
 ## What & why

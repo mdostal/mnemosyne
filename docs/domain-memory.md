@@ -3,6 +3,12 @@
 Ship a separate Node package so file-only apps need no service or runtime dependencies.
 Keep the service layer registry and existing search defaults unchanged.
 
+See the [drop-in package](../plugin/README.md) for binding and attachment. Each example lists allowed intents for every layer.
+
+- [GigRadar](../plugin/examples/gigradar.layers.yaml) separates career evidence, answers, company positioning, pipeline outcomes and scam signals.
+- [Cardea](../plugin/examples/cardea.layers.yaml) keeps private availability separate from greeting, transcript and screening tools.
+- [Rolodex](../plugin/examples/rolodex.layers.yaml) separates profiles, meeting history, introduction paths and agreements.
+
 ## Acceptance and design review
 
 - Validate all 13 reference layers before binding. The host selects the user root,
