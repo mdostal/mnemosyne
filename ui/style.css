@@ -719,6 +719,10 @@ tbody tr:last-child td { border-bottom: 0; }
 .graph-node.selected circle { fill: var(--node-selected); }
 .graph-node.focus circle { fill: var(--node-focus); }
 .graph-node-label { fill: var(--text); font-size: 13px; font-family: var(--font-mono); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.graph-node-label.crowded { visibility: hidden; }
+.graph-node:hover .graph-node-label.crowded,
+.graph-node:focus .graph-node-label.crowded,
+.graph-node.focus .graph-node-label.crowded { visibility: visible; }
 
 #graph-inspector {
   border: 1px solid var(--border);

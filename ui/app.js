@@ -975,6 +975,36 @@ function drawGraphElements(nodeIds, edges, positions) {
   }
   graphSvgEl.appendChild(edgesGroup);
 
+  // Label placement: each label tries right, left, above and below its
+  // node and takes the first spot that collides with no label placed so far
+  // (the focus node goes first). A label with no free spot is "crowded": it
+  // shows on hover or keyboard focus only; the node keeps its aria-label and
+  // tooltip either way. Text width is estimated from the 13px mono font.
+  // Every node dot is an obstacle too, and a label must stay inside the
+  // drawing (the default viewBox is 0 0 GRAPH_WIDTH GRAPH_HEIGHT).
+  const placed = nodeIds.map((nid) => {
+    const q = positions.get(nid);
+    return [q.x - 8, q.y - 8, 16, 16];
+  });
+  const inBounds = ([x, y, bw, bh]) => x >= 2 && y >= 2 && x + bw <= GRAPH_WIDTH - 2 && y + bh <= GRAPH_HEIGHT - 2;
+  const order = [...nodeIds].sort((a, b) => (b === currentFocusNode) - (a === currentFocusNode));
+  const labelSpot = new Map();
+  for (const id of order) {
+    const p = positions.get(id);
+    const w = displayLabel(id).length * 7.9;
+    const h = 15;
+    const spots = [
+      { x: p.x + 10, y: p.y + 4, anchor: "start", box: [p.x + 9, p.y - 9, w, h] },
+      { x: p.x - 10, y: p.y + 4, anchor: "end", box: [p.x - 11 - w, p.y - 9, w, h] },
+      { x: p.x, y: p.y - 12, anchor: "middle", box: [p.x - w / 2, p.y - 24, w, h] },
+      { x: p.x, y: p.y + 21, anchor: "middle", box: [p.x - w / 2, p.y + 9, w, h] },
+    ];
+    const clear = (bx) => placed.every(([x, y, bw, bh]) => bx[0] + bx[2] <= x || x + bw <= bx[0] || bx[1] + bx[3] <= y || y + bh <= bx[1]);
+    const spot = spots.find((sp) => inBounds(sp.box) && clear(sp.box));
+    if (spot) placed.push(spot.box);
+    labelSpot.set(id, spot ? { ...spot, crowded: false } : { ...spots[0], crowded: true });
+  }
+
   const nodesGroup = svgEl("g", { class: "graph-nodes" });
   for (const id of nodeIds) {
     const p = positions.get(id);
@@ -982,7 +1012,13 @@ function drawGraphElements(nodeIds, edges, positions) {
     g.dataset.node = id;
     if (id === currentFocusNode) g.classList.add("focus");
     const circle = svgEl("circle", { cx: p.x, cy: p.y, r: id === currentFocusNode ? 10 : 7 });
-    const label = svgEl("text", { x: p.x + 10, y: p.y + 4, class: "graph-node-label" });
+    const spot = labelSpot.get(id);
+    const label = svgEl("text", {
+      x: spot.x,
+      y: spot.y,
+      "text-anchor": spot.anchor,
+      class: spot.crowded ? "graph-node-label crowded" : "graph-node-label",
+    });
     label.textContent = displayLabel(id);
     const title = svgEl("title");
     title.textContent = id;
