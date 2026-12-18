@@ -9,6 +9,7 @@ from statistics import mean
 from time import perf_counter_ns, process_time_ns
 
 import yaml
+
 from mnemosyne.backends import ARMS, Memory, Router
 
 K = 3
@@ -17,14 +18,14 @@ HERE = Path(__file__).parent
 
 def write_fact(root, i, scope, row, version):
     key, text, answer, entity, relation = row
-    meta = dict(
-        key=key,
-        scope=scope,
-        version=version,
-        answer=answer,
-        entity=entity,
-        relation=relation,
-    )
+    meta = {
+        "key": key,
+        "scope": scope,
+        "version": version,
+        "answer": answer,
+        "entity": entity,
+        "relation": relation,
+    }
     (root / f"{i:06}.md").write_text(
         "---\n" + yaml.safe_dump(meta) + "---\n" + text + "\n", encoding="utf8"
     )
@@ -42,13 +43,13 @@ def percentiles(values):
 def quality(response, answer, expected):
     hits = set(response.sources)
     overlap = len(hits & expected)
-    return dict(
-        correct=response.answer == answer,
-        hallucination=response.answer is not None and response.answer != answer,
-        recall=overlap / len(expected) if expected else float(not hits),
-        precision=overlap / len(hits) if hits else float(not expected),
-        cited=hits == expected,
-    )
+    return {
+        "correct": response.answer == answer,
+        "hallucination": response.answer is not None and response.answer != answer,
+        "recall": overlap / len(expected) if expected else float(not hits),
+        "precision": overlap / len(hits) if hits else float(not expected),
+        "cited": hits == expected,
+    }
 
 
 def measure(scope, fixture, arm, args):
@@ -67,6 +68,8 @@ def measure(scope, fixture, arm, args):
         ):
             raise ValueError("invalid gold query")
         queries.append((query, answer, {f"{key}@1" for key in keys}, bool(flags)))
+    for negative in fixture.get("negatives", []):
+        queries.append((negative, None, set(), False))
     key, new, probe, *flags = fixture["update"]
     if new == gold[key]:
         raise ValueError("update must change answer")
@@ -85,6 +88,9 @@ def measure(scope, fixture, arm, args):
             if "foreign scope" not in str(error):
                 raise
             isolated = True
+        # Exclude first imports from amortized build and warm all arms equally.
+        with router.open(scope, "bench", root):
+            pass
         start = process_time_ns()
         memory = router.open(scope, "bench", root)
         build = process_time_ns() - start
@@ -95,18 +101,26 @@ def measure(scope, fixture, arm, args):
         with memory:
             memory.ask(queries[0][0])
             before = memory.ask(probe).answer == gold[key]
-            cpu = process_time_ns()
+            query_cpu = 0
             for _ in range(args.repeat):
                 for q, answer, expected, hard in queries:
+                    cpu = process_time_ns()
                     t = perf_counter_ns()
                     result = memory.ask(q, K)
                     end.append(perf_counter_ns() - t)
+                    query_cpu += process_time_ns() - cpu
                     recall.append(result.recall_ns)
                     score = quality(result, answer, expected)
+                    if not expected:
+                        score = {
+                            k: v
+                            for k, v in score.items()
+                            if k in ("correct", "hallucination")
+                        }
                     scores.append(score)
                     if hard:
                         rules.append(score["correct"])
-            query_cpu = (process_time_ns() - cpu) / len(scores)
+            query_cpu /= len(scores)
         start = perf_counter_ns()
         cpu = process_time_ns()
         write_fact(root, len(rows), scope, [key, original[1], new, *original[3:]], 2)
@@ -114,7 +128,11 @@ def measure(scope, fixture, arm, args):
             response = updated.ask(probe)
         update_cpu = process_time_ns() - cpu
         elapsed = perf_counter_ns() - start
-        fresh = response.answer == new and f"{key}@1" not in response.sources
+        fresh = (
+            response.answer == new
+            and (arm == "D" or f"{key}@2" in response.sources)
+            and f"{key}@1" not in response.sources
+        )
         if flags:
             rules.append(fresh)
         costs = [
@@ -131,7 +149,7 @@ def measure(scope, fixture, arm, args):
             n=len(scores),
             recall_ms=percentiles(recall),
             answer_ms=percentiles(end),
-            **{name: mean(s[name] for s in scores) for name in scores[0]},
+            **{name: mean(s[name] for s in scores if name in s) for name in scores[0]},
             rules=mean(rules) if rules else None,
             isolated=isolated,
             before=before,
@@ -174,7 +192,7 @@ def winner(rows):
 def report(groups, args, kind):
     print(f"# {kind} memory benchmark\n")
     print(
-        f"Each prompt ran {args.repeat} times. Times in ms, nearest-rank p50/p95/p99. R and P use up to {K} returned sources. Wrong counts incorrect nonempty answers. Cite requires exact revision sets. D has no sources. Iso tests foreign input rejection. Refresh shows correct answer before/after, wall and CPU ms."
+        f"Each prompt ran {args.repeat} times. Times in ms, nearest-rank p50/p95/p99. Negatives count only for accuracy and wrong answers. R and P use up to {K} returned sources. Wrong counts incorrect nonempty answers. Cite requires exact revision sets. D has no sources. Iso tests foreign input rejection. Refresh shows correct answer before/after, wall and CPU ms."
     )
     print(
         f"\nIllustrative USD per 1,000 at ${args.cpu_hour}/CPU-hour, build over {args.lifetime} requests and {args.updates} changes per 1,000. Columns split query, build (including training), update and total. No paid tokens. Excludes idle capacity, storage and network."
@@ -193,10 +211,10 @@ def report(groups, args, kind):
         print("|" + "---|" * 15)
         for r in rows:
 
-            def times(name):
+            def times(name, r=r):
                 return "/".join(map(str, r[name]))
 
-            def pct(name):
+            def pct(name, r=r):
                 return "-" if r[name] is None else f"{r[name]:.1%}"
 
             metrics = [

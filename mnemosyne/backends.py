@@ -53,6 +53,11 @@ def current(scope, rows):
         key, version = row["key"], row["version"]
         if row["scope"] != scope or type(version) != int or (key, version) in seen:
             raise ValueError("foreign scope or conflicting revision")
+        if not all(
+            isinstance(row[field], str) and row[field].strip()
+            for field in ("key", "answer", "text", "entity", "relation")
+        ) or not words(row["text"]):
+            raise ValueError("invalid fact")
         seen.add((key, version))
         if key not in latest or latest[key]["version"] < version:
             latest[key] = dict(row, source=f"{key}@{version}")
@@ -74,17 +79,21 @@ class Files:
 
     def search(self, q, k):
         scores = defaultdict(float)
-        for token in set(words(q)):
+        matched = []
+        for token in sorted(set(words(q))):
             ids = self.postings.get(token, ())
+            if ids:
+                matched.append(ids)
             for i in ids:
                 scores[i] += 1 / len(ids)
-        return sorted(scores, key=lambda i: (-scores[i], i))[:k]
+        exact = set.intersection(*matched) if matched else set()
+        return sorted(exact or scores, key=lambda i: (-scores[i], i))[:k]
 
 
 class Vectors:
     def __init__(self, rows, graph):
-        from sklearn.feature_extraction.text import TfidfVectorizer
         from sklearn.decomposition import TruncatedSVD
+        from sklearn.feature_extraction.text import TfidfVectorizer
         from sklearn.preprocessing import normalize
 
         self.edges = defaultdict(list)
@@ -103,7 +112,7 @@ class Vectors:
         self.svd = None
         if min(matrix.shape) > 2:
             self.svd = TruncatedSVD(
-                n_components=min(32, min(matrix.shape) - 1), random_state=42
+                n_components=min(32, min(matrix.shape)), random_state=42
             )
             self.vectors = normalize(self.svd.fit_transform(matrix))
         else:

@@ -10,6 +10,7 @@ layers:
       - ["who led the orbital migration and scale?", cloud, [build, scale]]
       - ["north role?", architect, [role]]
       - ["what language?", python, [lang]]
+    negatives: ["monday noon?"]
     update: [role, director, "north role?"]
   gigradar/scam-forensics:
     facts:
@@ -22,6 +23,7 @@ layers:
       - ["blue alert?", scam, [broker]]
       - ["wire advance?", reject, [wire], hard]
       - ["rate minimum?", "75", [floor], hard]
+    negatives: ["visitor access?"]
     update: [agency, scam, "amber fee?"]
   cardea/personal-calendar:
     facts:
@@ -34,6 +36,7 @@ layers:
       - ["monday evening?", busy, [late], hard]
       - ["client tier?", invite, [vip], hard]
       - ["visitor access?", single-use, [guest], hard]
+    negatives: ["amber agency?"]
     update: [slot, busy, "noon monday?", hard]
   cardea/receptionist-persona:
     facts:
@@ -46,6 +49,7 @@ layers:
       - ["ending voice?", concise, [wrap]]
       - ["internal disclosure?", private, [risk], hard]
       - ["urgent destination?", desk, [handoff]]
+    negatives: ["client tier?"]
     update: [tone, formal, "welcome voice?"]
   cardea/channel-conversations:
     facts:
@@ -58,6 +62,7 @@ layers:
       - ["call topic?", renewal, [call]]
       - ["next channel?", email, [next]]
       - ["when callback?", morning, [time]]
+    negatives: ["research partner?"]
     update: [call, billing, "call topic?"]
   rolodex/warm-intro-paths:
     facts:
@@ -70,4 +75,5 @@ layers:
       - ["introduction to aurora?", alex, [intro, team]]
       - ["delta contact?", sam, [second, dept]]
       - ["research partner?", aurora, [team]]
+    negatives: ["internal disclosure?"]
     update: [intro, jo, "aurora contact?"]
