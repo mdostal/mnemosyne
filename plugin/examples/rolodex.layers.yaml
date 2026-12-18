@@ -1,0 +1,68 @@
+{
+  "layers": [
+    {
+      "id": "contact-profiles",
+      "owner": "rolodex",
+      "description": "Contact facts and preferences",
+      "isolationBoundary": "contact-profiles",
+      "whenToUse": {
+        "read": [
+          "lookup-contact"
+        ],
+        "write": [
+          "save-contact"
+        ]
+      },
+      "backend": "vector",
+      "exportable": true
+    },
+    {
+      "id": "relationship-history",
+      "owner": "rolodex",
+      "description": "Past interactions",
+      "isolationBoundary": "relationship-history",
+      "whenToUse": {
+        "read": [
+          "prepare-meeting"
+        ],
+        "write": [
+          "record-meeting"
+        ]
+      },
+      "backend": "hybrid",
+      "exportable": true
+    },
+    {
+      "id": "warm-intro-paths",
+      "owner": "rolodex",
+      "description": "Connections with permission to introduce",
+      "isolationBoundary": "warm-intro-paths",
+      "whenToUse": {
+        "read": [
+          "find-intro"
+        ],
+        "write": [
+          "add-connection"
+        ]
+      },
+      "backend": "graphify",
+      "exportable": true
+    },
+    {
+      "id": "referral-agreements",
+      "owner": "rolodex",
+      "description": "Private terms and obligations",
+      "isolationBoundary": "referral-agreements",
+      "whenToUse": {
+        "read": [
+          "check-terms"
+        ],
+        "write": [
+          "record-agreement"
+        ]
+      },
+      "backend": "markdown-file",
+      "exportable": false
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+import '../plugin/check.mjs';

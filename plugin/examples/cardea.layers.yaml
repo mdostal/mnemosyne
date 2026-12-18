@@ -1,0 +1,68 @@
+{
+  "layers": [
+    {
+      "id": "personal-calendar",
+      "owner": "cardea",
+      "description": "Private booking windows and calendar rules",
+      "isolationBoundary": "personal-calendar",
+      "whenToUse": {
+        "read": [
+          "check-availability"
+        ],
+        "write": [
+          "update-hours"
+        ]
+      },
+      "backend": "markdown-file",
+      "exportable": true
+    },
+    {
+      "id": "receptionist-persona",
+      "owner": "cardea",
+      "description": "Public voice and greetings",
+      "isolationBoundary": "receptionist-persona",
+      "whenToUse": {
+        "read": [
+          "greet-caller"
+        ],
+        "write": [
+          "edit-greeting"
+        ]
+      },
+      "backend": "markdown-file",
+      "exportable": true
+    },
+    {
+      "id": "channel-conversations",
+      "owner": "cardea",
+      "description": "Private channel transcripts",
+      "isolationBoundary": "channel-conversations",
+      "whenToUse": {
+        "read": [
+          "resume-thread"
+        ],
+        "write": [
+          "log-call"
+        ]
+      },
+      "backend": "vector",
+      "exportable": false
+    },
+    {
+      "id": "screening-policies",
+      "owner": "cardea",
+      "description": "Call admission and escalation rules",
+      "isolationBoundary": "screening-policies",
+      "whenToUse": {
+        "read": [
+          "screen-call"
+        ],
+        "write": [
+          "edit-policy"
+        ]
+      },
+      "backend": "markdown-file",
+      "exportable": true
+    }
+  ]
+}
