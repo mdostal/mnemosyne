@@ -129,9 +129,12 @@ try {
   ok(recA.port !== recB.port, "the two instances got different ports");
 
   console.log("writes in A are invisible to B, and the reverse");
-  const remA = await post(recA, "/remember", { text: "PANT2174 alpha marker AAA-7f3", scope: "personal" });
+  // PR checkouts have detached HEAD. Give both notes the same explicit
+  // provenance so only instance isolation can keep them apart on recall.
+  const note = { scope: "personal", status: "confirmed", source_ref: { branch: "main" } };
+  const remA = await post(recA, "/remember", { ...note, text: "PANT2174 alpha marker AAA-7f3" });
   ok(remA.status === 200 && remA.body.collection === "a_personal", `A remembers into a_personal (${remA.status} ${remA.body.collection})`);
-  const remB = await post(recB, "/remember", { text: "PANT2174 bravo marker BBB-9c1", scope: "personal" });
+  const remB = await post(recB, "/remember", { ...note, text: "PANT2174 bravo marker BBB-9c1" });
   ok(remB.status === 200 && remB.body.collection === "b_personal", `B remembers into b_personal (${remB.status} ${remB.body.collection})`);
 
   const hits = async (rec, query) => {
