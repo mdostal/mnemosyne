@@ -82,7 +82,7 @@ curl -s http://127.0.0.1:8477/health</code><button class="copy" type="button" da
         <p style="margin-top:1rem">Then open the dashboard at <a href="http://127.0.0.1:8477/ui">http://127.0.0.1:8477/ui</a>.</p>
       </li>
       <li>
-        <h2 style="font-size:1.4rem">Turn on semantic recall (optional)</h2>
+        <h2 id="embedder" style="font-size:1.4rem">Turn on semantic recall (optional)</h2>
         <p>Without an embedder, recall matches words (BM25) and says so. Point it at OpenAI or a local Ollama to match meaning too; results from both are fused.</p>
         <div class="code-block"><code id="q4">export MNEMOSYNE_EMBEDDING_PROVIDER=ollama   <span class="c"># default model: nomic-embed-text</span>
 <span class="c"># or: MNEMOSYNE_EMBEDDING_PROVIDER=openai (text-embedding-3-small, reads OPENAI_API_KEY)</span>

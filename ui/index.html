@@ -114,7 +114,7 @@
         <p class="panel-lede">Is the memory service healthy, and what does it hold?</p>
       </header>
       <p class="panel-status" id="liveliness-status">loading…</p>
-      <p id="overview-callout" class="callout" hidden><strong>Semantic recall is off.</strong> No embedding provider is configured, so Search matches words, not meaning. Set <code>MNEMOSYNE_EMBEDDING_PROVIDER</code> to <code>openai</code> or <code>ollama</code> and restart to turn it on.</p>
+      <p id="overview-callout" class="callout" hidden><strong>Semantic recall is off.</strong> No embedding provider is configured, so Search matches words, not meaning. Set <code>MNEMOSYNE_EMBEDDING_PROVIDER</code> to <code>openai</code> or <code>ollama</code> and restart to turn it on. <a href="https://mdostal.github.io/mnemosyne/quickstart.html#embedder">How to turn it on</a></p>
 
       <form id="overview-search" class="quick-search" action="/ui/search" method="get" role="search">
         <label for="overview-q">Recall a memory</label>
@@ -131,8 +131,10 @@
         <li><a class="stat-tile" href="/ui/memory-levels#memory-levels" data-view="memory-levels"><span class="stat-value" id="stat-levels">—</span><span class="stat-label">Memory levels ready</span></a></li>
       </ul>
 
-      <h3 class="subhead">Engine self-test</h3>
-      <pre id="liveliness-detail" class="detail"></pre>
+      <details id="selftest-disclosure" class="disclosure">
+        <summary>Engine self-test details</summary>
+        <pre id="liveliness-detail" class="detail"></pre>
+      </details>
     </section>
 
     <section id="search" class="panel panel-wide">
@@ -669,7 +671,7 @@
 
   <footer class="app-footer">
     <span id="last-refreshed"></span>
-    <span class="footer-links"><a href="https://mdostal.github.io/mnemosyne/">Docs</a> · <kbd>/</kbd> search · <kbd>g</kbd> then a letter to switch views · <kbd>r</kbd> refresh</span>
+    <span class="footer-links"><a href="https://mdostal.github.io/mnemosyne/">Docs</a><span class="kbd-hints"> · <kbd>/</kbd> search · <kbd>g</kbd> then a letter to switch views · <kbd>r</kbd> refresh</span></span>
   </footer>
 
   <script src="/ui/app.js"></script>

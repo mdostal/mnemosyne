@@ -2966,6 +2966,10 @@ function syncJumpChips() {
     const isFail = !!statusEl && statusEl.classList.contains("fail");
     chip.classList.toggle("chip-pass", isPass);
     chip.classList.toggle("chip-fail", isFail);
+    // Views with no automatic check (Search, Operations) show no dot at all,
+    // and every dot explains itself on hover.
+    chip.classList.toggle("chip-nostatus", !statusId);
+    chip.title = isPass ? "Loaded" : isFail ? "Failed to load: open it to see why" : statusId ? "Checking…" : "";
     // ui-05-accessibility-hardening: mirror the SAME isPass/isFail values
     // just computed onto the chip's visually-hidden text alternative
     // (index.html's #chip-status-<panelId> span) -- a real screen-reader
@@ -2980,7 +2984,7 @@ function syncJumpChips() {
     // reads e.g. "Liveliness: pass" (never fabricated for Search/
     // Operations, which have no statusId and so always get "" here).
     const statusTextEl = document.getElementById(`chip-status-${panelId}`);
-    if (statusTextEl) statusTextEl.textContent = isPass ? ": pass" : isFail ? ": fail" : "";
+    if (statusTextEl) statusTextEl.textContent = isPass ? ", loaded" : isFail ? ", failed to load" : "";
   });
 }
 // ==================== end ui-03-jump-chip-nav-and-status-wiring (part 1) ====================
@@ -3163,6 +3167,10 @@ function renderOverview() {
     pillText.textContent = ok ? "Healthy" : bad ? "Unhealthy" : "Checking…";
   }
   // Plain-language note when recall is running without an embedder.
+  // The self-test detail (local paths, engine names) stays folded unless
+  // something failed, when it opens so the reason is in view.
+  const selftest = document.getElementById("selftest-disclosure");
+  if (selftest && bad) selftest.open = true;
   const callout = document.getElementById("overview-callout");
   if (callout) {
     const detail = livelinessDetailEl.textContent || "";

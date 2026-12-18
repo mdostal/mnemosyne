@@ -196,14 +196,16 @@ h3 { font-size: 1.15rem; margin: 0 0 0.4rem; }
   margin-bottom: var(--space-3);
 }
 .result-card p { margin: 0 0 0.35rem; }
-.result-card .meta { color: var(--muted); font-size: 0.85rem; }
+.result-card .meta { color: var(--muted); font-size: 0.9rem; }
 .demo .note { color: var(--muted); font-size: 0.95rem; margin: 0; }
 .shot { margin: 0; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-lift); }
 .shot img { display: block; width: 100%; height: auto; }
 .shot figcaption { font-size: 0.85rem; color: var(--muted); padding: 0.5rem 0.75rem; background: var(--panel-bg); }
 
 /* ---------- capability grid ---------- */
-.grid3 { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.grid3 { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+@media (min-width: 620px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .card {
   background: var(--panel-bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
   padding: var(--space-5); transition: transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
@@ -253,6 +255,11 @@ section.alt .steps > li { background: var(--bg); }
 .code-block code { background: none; padding: 0; color: inherit; white-space: pre; }
 .code-block .copy { position: absolute; top: 0.5rem; right: 0.5rem; background: #13252C; color: #E2B865; border-color: #6B8189; }
 .code-block .c { color: #A3AFB1; }
+.cmd-note { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  .code-block, .term, .cmd { border: 1px solid var(--control-border); }
+  .card, .demo, .result-card, .steps > li { border-color: color-mix(in srgb, var(--control-border) 75%, var(--bg)); }
+}
 
 /* ---------- trust ---------- */
 .trust-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
@@ -291,7 +298,16 @@ footer p { margin: 0; }
 @media (max-width: 720px) {
   .wrap { padding: 0 var(--space-4); }
   nav .wrap { padding-top: 0.25rem; padding-bottom: 0.25rem; gap: 0; }
+  nav .wrap { position: relative; }
   nav .links { width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+  /* GitHub stays on the brand row instead of scrolling away with the links. */
+  nav .links .gh-cta { position: absolute; top: 0.5rem; right: var(--space-4); min-height: 2.75rem; background: var(--bg); }
+  .cmd { align-items: flex-start; }
+  .cmd code { white-space: normal; overflow-wrap: anywhere; overflow-x: visible; }
+  .code-block { padding-right: var(--space-4); padding-top: 3.25rem; }
+  .code-block code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hero-art svg { width: min(70%, 15rem); }
+  .hero-grid { gap: var(--space-4); }
   pre, .term, .code-block { max-width: 100%; overflow-x: auto; }
   p code, li code, td code { overflow-wrap: anywhere; }
   nav .links a { white-space: nowrap; padding: 0.5rem 0.6rem; }
