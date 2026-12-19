@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quickstart: Mnemosyne</title>
 <meta name="description" content="Set up Mnemosyne in a few minutes: install, connect Claude Code or Codex CLI over MCP, turn on semantic recall, and open the dashboard or desktop app.">
+<link rel="canonical" href="https://mdostal.github.io/mnemosyne/quickstart.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quickstart: Mnemosyne">
+<meta property="og:description" content="Install Mnemosyne, connect Claude Code or Codex CLI over MCP, and open the dashboard.">
+<meta property="og:image" content="https://mdostal.github.io/mnemosyne/assets/dashboard-light.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F7F4EC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1A1F" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -12,6 +18,8 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/mnemosyne.css">
+<link rel="stylesheet" href="assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -35,6 +43,10 @@
       <a href="quickstart.html" aria-current="page">Quickstart</a>
       <a href="reference/index.html">Docs</a>
       <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -75,7 +87,7 @@ codex mcp add mnemosyne -- node ~/.local/share/mnemosyne/repo/bin/mnemosyne-mcp.
         <p style="margin-top:1rem">In JSON configs, write the full path: <code>~</code> is not expanded. The 18 tools include <code>recall</code>, <code>remember</code>, <code>grep</code>, <code>reindex</code>, <code>ingest_document</code>, <code>crawl_website</code>, four <code>graph_*</code> tools and eight <code>persona_*</code> tools.</p>
       </li>
       <li>
-        <h2 style="font-size:1.4rem">Start the service and check it</h2>
+        <h2 style="font-size:1.4rem">Start the service and check it<span class="step-check" data-check></span></h2>
         <p>The service, the dashboard and the client API share one port. You should see <code>"ok": true</code>.</p>
         <div class="code-block"><code id="q3">mnemosyne &amp;
 curl -s http://127.0.0.1:8477/health</code><button class="copy" type="button" data-copy="#q3" aria-label="Copy the start and check commands">Copy</button></div>
@@ -113,12 +125,13 @@ mnemosyne</code><button class="copy" type="button" data-copy="#q4" aria-label="C
     </p>
     <div class="foot-links">
       <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
-      <a href="reference/index.html">Docs</a>
       <a href="reference/http-api.html">HTTP API</a>
       <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
     </div>
   </div>
 </footer>
 <script src="assets/site.js" defer></script>
+<script type="module" src="assets/motion.js"></script>
 </body>
 </html>

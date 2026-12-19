@@ -6,9 +6,10 @@
 //   docs/assets/tokens.css  (GitHub Pages)
 //
 // Light values sit on :root; dark values apply under
-// prefers-color-scheme: dark. Motion durations collapse to 0ms under
-// prefers-reduced-motion: reduce, so every transition that uses them is
-// reduced-motion safe by construction.
+// prefers-color-scheme: dark (unless <html data-theme="light">) and under
+// <html data-theme="dark">. Motion durations collapse to 0ms under
+// prefers-reduced-motion: reduce or <html data-motion="reduce">, so every
+// transition that uses them is reduced-motion safe by construction.
 //
 //   node scripts/build-tokens.mjs           # write both files
 //   node scripts/build-tokens.mjs --check   # exit 1 if either file is stale
@@ -53,15 +54,26 @@ export function buildCss(tokens) {
     ind(shared, 2),
     ind(light, 2),
     "}",
+    // The theme toggle sets <html data-theme="light|dark">; with no attribute the OS setting decides.
     "@media (prefers-color-scheme: dark) {",
-    "  :root {",
+    "  :root:not([data-theme=\"light\"]) {",
     ind(dark, 4),
     "  }",
+    "}",
+    ":root[data-theme=\"dark\"] {",
+    "  color-scheme: dark;",
+    ind(dark, 2),
+    "}",
+    ":root[data-theme=\"light\"] {",
+    "  color-scheme: light;",
     "}",
     "@media (prefers-reduced-motion: reduce) {",
     "  :root {",
     ind(durations.map(([name]) => `--dur-${name}: 0ms;`), 4),
     "  }",
+    "}",
+    ":root[data-motion=\"reduce\"] {",
+    ind(durations.map(([name]) => `--dur-${name}: 0ms;`), 2),
     "}",
     "",
   ].join("\n");
