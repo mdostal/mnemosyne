@@ -9,6 +9,8 @@
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/mnemosyne.css">
+<link rel="stylesheet" href="../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
 
@@ -22,6 +24,10 @@
       <a href="vision.html">Vision</a>
       <a href="../quickstart.html">Quickstart</a>
       <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -105,13 +111,16 @@
 
 <footer>
   <div class="wrap">
-    <p>
-      <a href="https://github.com/mdostal/mnemosyne">mdostal/mnemosyne</a> ·
-      MIT License ·
-      Part of the Pantheon
-    </p>
+    <p>Mnemosyne · <a href="https://github.com/mdostal/mnemosyne/blob/main/LICENSE">MIT License</a></p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="../reference/index.html">Docs</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
   </div>
 </footer>
 
+<script type="module" src="../assets/motion.js"></script>
 </body>
 </html>

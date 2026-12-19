@@ -7,13 +7,24 @@
 <meta name="description" content="Mnemosyne is an open-source memory service for AI agents. Agents remember decisions and recall them later, and every answer comes back with the file it came from.">
 <meta name="theme-color" content="#F7F4EC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1A1F" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://mdostal.github.io/mnemosyne/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mnemosyne">
+<meta property="og:url" content="https://mdostal.github.io/mnemosyne/">
 <meta property="og:title" content="Mnemosyne: memory over find">
 <meta property="og:description" content="Open-source memory for AI agents: recall with provenance, an impact graph, personas, an MCP server and a local dashboard.">
+<meta property="og:image" content="https://mdostal.github.io/mnemosyne/assets/dashboard-light.png">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="The Mnemosyne dashboard with fictional observatory data.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/mnemosyne.css">
+<link rel="stylesheet" href="assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -30,6 +41,10 @@
       <a href="quickstart.html">Quickstart</a>
       <a href="reference/index.html">Docs</a>
       <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -152,10 +167,8 @@
 
       <div class="tabpanel" role="tabpanel" id="panel-dashboard" aria-labelledby="tab-dashboard" tabindex="0">
         <figure class="shot">
-          <picture>
-            <source srcset="assets/dashboard-dark.png" media="(prefers-color-scheme: dark)">
-            <img src="assets/dashboard-light.png" width="1440" height="900" loading="lazy" alt="The Mnemosyne dashboard Overview: a Healthy status, a search box, and tiles for 3 lanes, 2 personas with 2 to review, 19 graph nodes and 4 of 5 memory levels ready.">
-          </picture>
+          <img class="shot-light" src="assets/dashboard-light.png" width="1440" height="900" loading="lazy" decoding="async" alt="The Mnemosyne dashboard Overview: a Healthy status, a search box, and tiles for 3 lanes, 2 personas with 2 to review, 19 graph nodes and 4 of 5 memory levels ready.">
+          <img class="shot-dark" src="assets/dashboard-dark.png" width="1440" height="900" loading="lazy" decoding="async" alt="">
           <figcaption>The local dashboard at <code>/ui</code>, also the window of the macOS desktop app.</figcaption>
         </figure>
       </div>
@@ -238,7 +251,7 @@
         <div class="code-block"><code id="qs-2">mnemosyne agent init</code><button class="copy" type="button" data-copy="#qs-2" aria-label="Copy the agent init command">Copy</button></div>
       </li>
       <li>
-        <h3>Start it and check</h3>
+        <h3>Start it and check<span class="step-check" data-check></span></h3>
         <p>You should see <code>"ok": true</code>, then open the dashboard at <a href="http://127.0.0.1:8477/ui">127.0.0.1:8477/ui</a>.</p>
         <div class="code-block"><code id="qs-3">mnemosyne &amp;
 curl -s http://127.0.0.1:8477/health</code><button class="copy" type="button" data-copy="#qs-3" aria-label="Copy the start and check commands">Copy</button></div>
@@ -279,7 +292,7 @@ curl -s http://127.0.0.1:8477/health</code><button class="copy" type="button" da
   <div class="wrap">
     <p>
       <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" style="width:1.1rem;height:1.1rem;vertical-align:-3px;color:var(--brand-gold)"><use href="#urn"/></svg>
-      Mnemosyne · MIT License
+      Mnemosyne · <a href="https://github.com/mdostal/mnemosyne/blob/main/LICENSE">MIT License</a>
     </p>
     <div class="foot-links">
       <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
@@ -287,10 +300,12 @@ curl -s http://127.0.0.1:8477/health</code><button class="copy" type="button" da
       <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
       <a href="https://github.com/mdostal/mnemosyne/blob/main/CONTRIBUTING.md">Contribute</a>
       <a href="https://github.com/sponsors/mdostal">Sponsor</a>
+      <a href="https://tools.mdostal.com">More tools</a>
     </div>
   </div>
 </footer>
 
 <script src="assets/site.js" defer></script>
+<script type="module" src="assets/motion.js"></script>
 </body>
 </html>

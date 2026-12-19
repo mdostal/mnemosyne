@@ -9,6 +9,8 @@
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/mnemosyne.css">
+<link rel="stylesheet" href="../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body>
 
@@ -22,6 +24,10 @@
       <a href="vision.html">Vision</a>
       <a href="../quickstart.html">Quickstart</a>
       <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
     </div>
   </div>
 </nav>
@@ -182,23 +188,21 @@ sequenceDiagram
 
 <footer>
   <div class="wrap">
-    <p>
-      <a href="https://github.com/mdostal/mnemosyne">mdostal/mnemosyne</a> ·
-      MIT License ·
-      Part of the Pantheon
-    </p>
+    <p>Mnemosyne · <a href="https://github.com/mdostal/mnemosyne/blob/main/LICENSE">MIT License</a></p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="../reference/index.html">Docs</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
   </div>
 </footer>
 
 <script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-  // Follows the reader's colour scheme; edge labels sit on a solid
-  // background with at least 7:1 contrast in both themes.
-  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  mermaid.initialize({
-    startOnLoad: true,
-    theme: "base",
-    themeVariables: dark ? {
+  // Follows the theme button (<html data-theme>) and, with it on auto, the reader's colour scheme; edge
+  // labels sit on a solid background with at least 7:1 contrast in both themes. A theme change re-draws.
+  const DARK = {
       background: "#13252C",
       primaryColor: "#13252C",
       primaryTextColor: "#ECE6D8",
@@ -211,7 +215,8 @@ sequenceDiagram
       clusterBkg: "#0D1A1F",
       clusterBorder: "#28414A",
       fontFamily: "system-ui, sans-serif"
-    } : {
+    };
+  const LIGHT = {
       background: "#FFFDF8",
       primaryColor: "#FFFDF8",
       primaryTextColor: "#13252C",
@@ -224,8 +229,24 @@ sequenceDiagram
       clusterBkg: "#F7F4EC",
       clusterBorder: "#DCD4C2",
       fontFamily: "system-ui, sans-serif"
-    }
-  });
+    };
+  const isDark = () => {
+    const t = document.documentElement.getAttribute("data-theme");
+    return t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  };
+  const diagrams = [...document.querySelectorAll("pre.mermaid")];
+  diagrams.forEach((el) => { el.dataset.src = el.textContent; });
+  async function draw() {
+    mermaid.initialize({ startOnLoad: false, theme: "base", themeVariables: isDark() ? DARK : LIGHT });
+    diagrams.forEach((el) => { el.removeAttribute("data-processed"); el.textContent = el.dataset.src; });
+    await mermaid.run({ nodes: diagrams });
+  }
+  await draw();
+  let last = isDark();
+  const again = () => { if (isDark() !== last) { last = isDark(); draw(); } };
+  new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", again);
 </script>
+<script type="module" src="../assets/motion.js"></script>
 </body>
 </html>

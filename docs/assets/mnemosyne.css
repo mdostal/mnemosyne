@@ -1,7 +1,7 @@
 /* Mnemosyne site styles. Colours, type, spacing and motion come from
    tokens.css (generated from .pHive/brand/tokens.json by
    scripts/build-tokens.mjs), so the site and the app share one palette.
-   Light by default; dark under prefers-color-scheme: dark. */
+   Light by default; dark under prefers-color-scheme: dark, or when the theme button sets <html data-theme>. */
 
 :root {
   --amber-bright: var(--accent); /* alias kept for older inline styles in reference pages */
@@ -9,8 +9,8 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion="reduce"]) { scroll-behavior: smooth; } }
 
 body {
   margin: 0;
@@ -76,6 +76,15 @@ nav .links a[aria-current="page"] { color: var(--text); }
   color: var(--text) !important;
   margin-left: var(--space-2);
 }
+/* theme button: auto, light, dark (motion.js; the wipe is the kit's themeWipe) */
+.theme-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.75rem; min-width: 2.75rem; padding: 0 0.7rem; margin-left: var(--space-2);
+  background: transparent; color: var(--text); border: 1px solid var(--control-border); border-radius: var(--radius-md);
+  font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.theme-btn:hover { background: var(--sunk); }
+.theme-btn svg { width: 1.1rem; height: 1.1rem; flex: none; }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -139,11 +148,11 @@ nav .links a[aria-current="page"] { color: var(--text); }
 .hero-art .mem-label { fill: var(--muted); font-family: var(--font-mono); font-size: 10px; }
 @media (prefers-reduced-motion: no-preference) {
   /* Three cycles (~21s), then the memories rest at their start points. Paused off-screen (site.js). */
-  .hero-art .drift { animation: drift 7s var(--ease-standard) 3; transform-box: fill-box; }
-  .hero-art .drift:nth-of-type(2) { animation-delay: -2.3s; }
-  .hero-art .drift:nth-of-type(3) { animation-delay: -4.6s; }
-  .hero-art .glow { animation: glow 3.5s ease-in-out 6; }
-  .hero-art.paused * { animation-play-state: paused; }
+  html:not([data-motion="reduce"]) .hero-art .drift { animation: drift 7s var(--ease-standard) 3; transform-box: fill-box; }
+  html:not([data-motion="reduce"]) .hero-art .drift:nth-of-type(2) { animation-delay: -2.3s; }
+  html:not([data-motion="reduce"]) .hero-art .drift:nth-of-type(3) { animation-delay: -4.6s; }
+  html:not([data-motion="reduce"]) .hero-art .glow { animation: glow 3.5s ease-in-out 6; }
+  html:not([data-motion="reduce"]) .hero-art.paused * { animation-play-state: paused; }
 }
 @keyframes drift {
   0% { transform: translate(0, 0); opacity: 0; }
@@ -161,9 +170,12 @@ h2 { font-family: var(--font-heading); font-weight: 600; font-size: clamp(1.8rem
 h3 { font-size: 1.15rem; margin: 0 0 0.4rem; }
 .lede { font-size: 1.15rem; color: var(--muted); max-width: 44rem; margin: 0 0 var(--space-6); }
 
-/* reveal on scroll (JS adds .reveal-ready; without JS everything shows) */
-.reveal-ready .reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-slow) var(--ease-standard), transform var(--dur-slow) var(--ease-standard); }
-.reveal-ready .reveal.is-in { opacity: 1; transform: none; }
+/* scroll reveal: motion.js adds rv-wait only to cards that start below the fold, and never under reduced motion */
+.rv-wait { opacity: 0; transform: translateY(14px); }
+.rv-in { opacity: 1; transform: none; transition: opacity var(--mk-slow) var(--mk-ease-out), transform var(--mk-slow) var(--mk-ease-out); }
+
+/* a step that passed gets a check (motion.js swaps the slot for the kit's checkmark and draws it once) */
+.step-check { display: inline-block; width: 1em; height: 1em; margin-left: 0.4rem; vertical-align: -0.12em; color: var(--pass); }
 
 /* ---------- preview tabs ---------- */
 .preview { display: grid; gap: var(--space-4); }
@@ -257,9 +269,20 @@ section.alt .steps > li { background: var(--bg); }
 .code-block .c { color: #A3AFB1; }
 .cmd-note { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
 @media (prefers-color-scheme: dark) {
-  .code-block, .term, .cmd { border: 1px solid var(--control-border); }
-  .card, .demo, .result-card, .steps > li { border-color: color-mix(in srgb, var(--control-border) 75%, var(--bg)); }
+  :root:not([data-theme="light"]) :is(.code-block, .term, .cmd) { border: 1px solid var(--control-border); }
+  :root:not([data-theme="light"]) :is(.card, .demo, .result-card, .steps > li) { border-color: color-mix(in srgb, var(--control-border) 75%, var(--bg)); }
 }
+:root[data-theme="dark"] :is(.code-block, .term, .cmd) { border: 1px solid var(--control-border); }
+:root[data-theme="dark"] :is(.card, .demo, .result-card, .steps > li) { border-color: color-mix(in srgb, var(--control-border) 75%, var(--bg)); }
+
+/* the dashboard screenshot follows the theme button, not only the OS setting */
+.shot .shot-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot .shot-light { display: none; }
+  :root:not([data-theme="light"]) .shot .shot-dark { display: block; }
+}
+:root[data-theme="dark"] .shot .shot-light { display: none; }
+:root[data-theme="dark"] .shot .shot-dark { display: block; }
 
 /* ---------- trust ---------- */
 .trust-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
@@ -312,6 +335,7 @@ footer p { margin: 0; }
   p code, li code, td code { overflow-wrap: anywhere; }
   nav .links a { white-space: nowrap; padding: 0.5rem 0.6rem; }
   .gh-cta { margin-left: auto; }
+  nav .links .theme-btn { position: absolute; top: 0.5rem; right: calc(var(--space-4) + 5.6rem); }
   section { padding: var(--space-7) 0; }
   .hero { padding: var(--space-6) 0; }
   .steps > li { padding: var(--space-4) var(--space-4) var(--space-4) 3.5rem; }
@@ -319,7 +343,13 @@ footer p { margin: 0; }
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) {
+  .theme-btn .lbl { display: none; }
+  .theme-btn { margin-left: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; }
-  .reveal-ready .reveal { opacity: 1; transform: none; }
+  .rv-wait { opacity: 1; transform: none; }
 }
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; }
+html[data-motion="reduce"] .rv-wait { opacity: 1; transform: none; }

@@ -1,5 +1,5 @@
-// Mnemosyne site: tabs, copy buttons and scroll reveals. Everything here is
-// an enhancement: with no JS every tab panel and card is visible.
+// Mnemosyne site: tabs and copy buttons (motion.js owns the theme button and the
+// scroll reveals). Everything here is an enhancement: with no JS every tab panel and card is visible.
 (function () {
   // --- tabs (WAI-ARIA tabs pattern: arrows, Home, End) ---
   document.querySelectorAll('[role="tablist"]').forEach((list) => {
@@ -54,8 +54,8 @@
     });
   });
 
-  // --- reveal on scroll (skipped under reduced motion) ---
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // --- reduced motion: the OS setting, or <html data-motion="reduce"> ---
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
 
   // --- hero art: pause the decoration while it is off-screen ---
   const art = document.querySelector(".hero-art");
@@ -63,22 +63,5 @@
     new IntersectionObserver((entries) => {
       entries.forEach((entry) => art.classList.toggle("paused", !entry.isIntersecting));
     }).observe(art);
-  }
-  if (!reduce && "IntersectionObserver" in window) {
-    document.documentElement.classList.add("reveal-ready");
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    document.querySelectorAll(".reveal").forEach((el, i) => {
-      el.style.transitionDelay = `${(i % 3) * 60}ms`;
-      io.observe(el);
-    });
   }
 })();
