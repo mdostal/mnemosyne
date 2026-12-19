@@ -6,6 +6,12 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Onboarding collision guard** (PANT-2993, mnemosyne#46) — `mnemosyne
+  onboard` refuses a `--collection` or scope id already registered in
+  `org-tree.yaml` to a different repo path, before creating a collection or
+  writing anything. `--allow-shared-collection` / `--allow-shared-scope-id`
+  opt in to deliberate sharing. Org-tree entries now record `scope_id`;
+  entries written before this have none and are only checked on collection.
 - **Embedded vector backend for standalone instances** (PANT-2175,
   mnemosyne#45) — a fresh `--home` stores vectors in-process in
   `<home>/vectors/index.sqlite` (SQLite + FTS5 via the existing
