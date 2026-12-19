@@ -82,7 +82,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/__tests__/persona-interview-skill.test.ts
       purpose: "pw-10/pw-12's own full-answers/partially-skipped/max-skip proofs against the REAL assertValidPersona -- the exact bar the draft-propose path's own max-skip case (this ticket) must clear, applied to a draft instead of a commit."

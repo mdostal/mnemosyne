@@ -1,6 +1,6 @@
 name: mnemosyne-icon-selection
 title: Select and ship the favicon/install icon via a real multi-swarm design review
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: classic
 version_bump: patch
 

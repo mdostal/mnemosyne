@@ -53,7 +53,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/server.ts
       purpose: "GET /layers (lines 142-147) -- already exists, already correct, reused as-is."

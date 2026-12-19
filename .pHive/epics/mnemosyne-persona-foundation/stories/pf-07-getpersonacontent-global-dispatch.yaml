@@ -52,7 +52,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/persona.ts
       purpose: "getPersonaContent (built in pf-02) — this story extends its dispatch to cover the 3 global tiers via pf-06's store."

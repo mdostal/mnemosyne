@@ -30,7 +30,7 @@ steps:
       - ls ~/.multica (if exists)
       - ls ~/bin | grep -i 'memo\|qdrant\|swarm'
       - crontab -l | grep -i 'memo\|qdrant\|swarm'
-      - grep -r 'mnemosyne\|swarm-memory' ~/Documents/work/dostal/code/
+      - grep -r 'mnemosyne\|swarm-memory' ~/code/
       Document each finding
     agent: researcher
     depends_on: []
@@ -54,7 +54,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/dostal/.minerva/runs/d0aee757-47fc-4df8-98dc-c61b726bf01f/workspace
+  codebase: /Users/example/.minerva/runs/d0aee757-47fc-4df8-98dc-c61b726bf01f/workspace
   tech_stack:
     runtime: Bash, Python, Node.js (mixed)
   key_files:
@@ -90,7 +90,7 @@ references:
     relevant_excerpt: |
       Key Paths:
       - ~/.config/swarm-memory/qdrant.key — Remote Qdrant Cloud credential
-      - ~/Documents/work/dostal/code/swarm-memory — Existing vector engine repo
+      - ~/code/swarm-memory — Existing vector engine repo
 
 metric:
   applies: false

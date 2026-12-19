@@ -89,7 +89,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: CHANGELOG.md
       purpose: "Existing, actively-maintained changelog — new dated section appended here, following its own established entry format."

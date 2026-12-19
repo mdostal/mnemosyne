@@ -86,7 +86,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layers/FileLayerAdapter.ts
       purpose: "recall()'s existing RecallResult contract (lines 30-116) — this story's changes must preserve it exactly for both indexed and non-indexed paths."

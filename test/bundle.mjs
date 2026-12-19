@@ -318,31 +318,31 @@ ok(
   "unknown cwd basename (workdir) falls back to top"
 );
 ok(
-  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "mdostal/janus" }, () => resolveScope({ cwd: runnerCwd })).scope === "janus",
+  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "example-org/janus" }, () => resolveScope({ cwd: runnerCwd })).scope === "janus",
   "env MNEMOSYNE_TARGET_REPO resolves an unmapped repo to its own scope"
 );
 ok(
-  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "mdostal/janus" }, () => resolveScope({ cwd: "/src/att" })).scope === "janus",
+  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "example-org/janus" }, () => resolveScope({ cwd: "/src/att" })).scope === "janus",
   "env MNEMOSYNE_TARGET_REPO wins over a known cwd basename"
 );
 ok(
-  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "mdostal/janus" }, () => resolveScope({ cwd: "/src/att", role: "developer" })).scope === "janus",
+  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "example-org/janus" }, () => resolveScope({ cwd: "/src/att", role: "developer" })).scope === "janus",
   "env MNEMOSYNE_TARGET_REPO wins over cwd for a developer role too"
 );
 ok(
-  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "mdostal/janus" }, () => resolveScope({ target_repo: "mdostal/heimdall" })).scope === "heimdall",
+  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "example-org/janus" }, () => resolveScope({ target_repo: "mdostal/heimdall" })).scope === "heimdall",
   "stdin target_repo wins over env MNEMOSYNE_TARGET_REPO"
 );
 ok(
-  withScopeEnv({ MNEMOSYNE_SCOPE: "att", MNEMOSYNE_TARGET_REPO: "mdostal/janus" }, () => resolveScope({ cwd: "/src/arizona", role: "developer" })).scope === "att",
+  withScopeEnv({ MNEMOSYNE_SCOPE: "att", MNEMOSYNE_TARGET_REPO: "example-org/janus" }, () => resolveScope({ cwd: "/src/arizona", role: "developer" })).scope === "att",
   "env MNEMOSYNE_SCOPE wins over target repo and cwd"
 );
 ok(
-  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "mdostal/janus" }, () => resolveScope({ scope: "clients" })).scope === "clients",
+  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "example-org/janus" }, () => resolveScope({ scope: "clients" })).scope === "clients",
   "stdin scope still wins over everything"
 );
 ok(
-  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "mdostal/janus" }, () => resolveScope({ cwd: "/src/unknown-thing" })).scope === "janus" &&
+  withScopeEnv({ MNEMOSYNE_TARGET_REPO: "example-org/janus" }, () => resolveScope({ cwd: "/src/unknown-thing" })).scope === "janus" &&
     withScopeEnv({}, () => resolveScope({ cwd: "/src/unknown-thing" })).scope === "top",
   "an unmapped cwd basename never mints a scope; an explicit target repo does"
 );

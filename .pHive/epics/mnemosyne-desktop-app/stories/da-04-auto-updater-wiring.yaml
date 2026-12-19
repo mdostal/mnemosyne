@@ -92,7 +92,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: src-tauri/tauri.conf.json
       purpose: "Gains bundle.createUpdaterArtifacts, plugins.updater.pubkey, plugins.updater.endpoints — created by da-01, extended by this story."

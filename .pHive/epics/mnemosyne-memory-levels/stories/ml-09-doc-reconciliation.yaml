@@ -64,7 +64,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: docs/layer-architecture-v2-plan.md
       purpose: "§1's 'reconciled architecture' table (lines ~21-29) is the exact conflation this story corrects — read in full before writing the correction note, to describe accurately what was wrong, not a vague gesture at it."

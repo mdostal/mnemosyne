@@ -52,7 +52,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-persona.mjs
       purpose: "pf-04/pf-09's existing CLI dispatcher — this story adds the third and final subcommand to it."

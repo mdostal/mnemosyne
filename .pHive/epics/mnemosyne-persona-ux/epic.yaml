@@ -1,6 +1,6 @@
 name: mnemosyne-persona-ux
 title: Multi-swarm-designed Personas panel redesign + agent-assisted persona build-and-approve interaction
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: tdd
 version_bump: minor
 

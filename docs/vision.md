@@ -76,7 +76,7 @@ for the current component/flow diagrams):
   god is next.
 
 What's live and unifies underneath Mnemosyne, unchanged: remote **Qdrant
-Cloud** vector memory via [`swarm-memory`](https://github.com/mdostal/swarm-memory)
+Cloud** vector memory via `swarm-memory`
 (credential at `~/.config/swarm-memory/qdrant.key` — **do not wipe**), and the
 hive's **Obsidian** knowledge vault as the intended meta layer.
 
@@ -165,4 +165,4 @@ New here? Read [`idea-brief.md`](../idea-brief.md) first (the source-of-truth
 design brief), then [`docs/architecture.md`](./architecture.md) for the
 current component/flow diagrams. Work follows the Pantheon SDLC via
 [plugin-hive](https://firefly-events.github.io/plugin-hive/); the host is
-[pantheon-v2](https://github.com/mdostal/pantheon-v2).
+pantheon-v2.

@@ -60,7 +60,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/app.js
       purpose: "isAgentProposedDraft() and its 2 render call sites -- the exact logic this story extends with a third state."

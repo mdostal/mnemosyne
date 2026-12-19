@@ -82,7 +82,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layers/FileLayerAdapter.ts
       purpose: "walk() (lines 118-135) and sha256() (lines 171-173) are the exact conventions this story's index build must reuse, not reimplement — a second, divergent directory-scan would risk disagreeing with what FileLayerAdapter itself actually walks."

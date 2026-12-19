@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mdostal/mnemosyne/actions/workflows/ci.yml/badge.svg)](https://github.com/mdostal/mnemosyne/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-e0a72e.svg)](./LICENSE)
-[![Pantheon](https://img.shields.io/badge/pantheon-memory%20god-1c1814.svg)](https://github.com/mdostal/pantheon-v2)
+![Pantheon](https://img.shields.io/badge/pantheon-memory%20god-1c1814.svg)
 [![Docs](https://img.shields.io/badge/docs-mdostal.github.io%2Fmnemosyne-e0a72e.svg)](https://mdostal.github.io/mnemosyne/)
 
 **The Pantheon's Memory god** — one unified layer that *writes and recalls* across every memory scope the swarm has, so **"memory over find"** becomes the default retrieval path for every agent instead of `grep`/`find`.
@@ -13,7 +13,7 @@ Named for the Greek titaness of memory. Site + diagrams: **[mdostal.github.io/mn
 
 ## What & why
 
-The swarm already runs real memory infrastructure — remote **Qdrant Cloud** vector memory (via [`swarm-memory`](https://github.com/mdostal/swarm-memory)), a code/docs impact graph, and the hive's **Obsidian** knowledge vault (Consus's knowledge home). The problem is that these are **separate, manually wired, and un-unified**: no single service owns the layer stack, no one `recall`/`remember` API spans them, and so agents fall back to `find`/`grep` because the memory path isn't the obvious one.
+The swarm already runs real memory infrastructure — remote **Qdrant Cloud** vector memory (via `swarm-memory`), a code/docs impact graph, and the hive's **Obsidian** knowledge vault (Consus's knowledge home). The problem is that these are **separate, manually wired, and un-unified**: no single service owns the layer stack, no one `recall`/`remember` API spans them, and so agents fall back to `find`/`grep` because the memory path isn't the obvious one.
 
 Mnemosyne exists as its own god so that **one service owns the memory contract** for the whole Pantheon. It **unifies infrastructure we already run** behind a single, escalating, provenance-tracked API — it does **not** reinvent the vector DB, the embedder, or the vault. Every other god calls Mnemosyne to remember and recall; Mnemosyne routes writes to the right layer and walks the stack on reads.
 
@@ -101,10 +101,10 @@ Mnemosyne fills the **memory capability slot** in Pantheon: one god per capabili
 
 ## How it fits
 
-- **Host / framework:** [pantheon-v2](https://github.com/mdostal/pantheon-v2) — the core host that assembles gods behind shared contracts.
+- **Host / framework:** pantheon-v2 — the core host that assembles gods behind shared contracts.
 - **Substrate:** work is planned and executed on [Multica](https://github.com/firefly-events/multica) with the [plugin-hive](https://firefly-events.github.io/plugin-hive/) SDLC (kickoff → plan → execute → review → test → ship). Continuous indexing schedules are **Multica-native** (no localized cron).
 - **Sibling gods it talks to:** **Minerva** (planner) and swarm agents are the primary recall callers; **Consus** / **Janus** provide the human read model (browse layers, trace a recall's provenance, spot stale scopes); **Vesta** owns which backend fills each layer slot; **Argus** / **Metis** receive the decision + metric records.
-- **Builds on:** [`swarm-memory`](https://github.com/mdostal/swarm-memory) (Qdrant-backed semantic memory + code/docs impact graph) — adopted/wrapped as the vector layer, and (as a soft fallback) the `code-graph` layer, **not** rewritten. [`Graphify`](https://github.com/Graphify-Labs/graphify) is the default graph layer (see "The layer stack" above).
+- **Builds on:** `swarm-memory` (Qdrant-backed semantic memory + code/docs impact graph) — adopted/wrapped as the vector layer, and (as a soft fallback) the `code-graph` layer, **not** rewritten. [`Graphify`](https://github.com/Graphify-Labs/graphify) is the default graph layer (see "The layer stack" above).
 
 ## Quickstart
 
@@ -188,7 +188,7 @@ To **ingest a document into memory** — plain text/Markdown, or a free-text des
 
 To **crawl a website into memory**: `bin/mnemosyne crawl <url>` from the CLI, the `crawl_website` MCP tool, or `POST /crawl` against the same MnemosyneClient HTTP API — fetches EXACTLY the one given URL by default (never following any link; same-domain multi-page crawling is a separate, explicit `--max-pages`/`maxPages` opt-in, hard-capped regardless of what's requested), extracts best-effort text (naive tag-stripping, not a readability-grade engine — a known, named limitation), and feeds it through the same `ingestDocument()` primitive above — never a second storage path. `robots.txt` is always checked before any fetch; a disallowed path is never fetched. Not a general-purpose scraper and not a scheduled/background crawler — one bounded, on-demand call, plain unauthenticated GET only (401/403 fails loudly, never retried or worked around). A firm, default-on SSRF guard resolves the target hostname and rejects loopback/private-network/link-local/cloud-metadata addresses (including the `169.254.169.254` cloud-metadata address) before every individual fetch — there is no flag, option, or environment variable anywhere in `lib/mnemosyne/ingest/crawlAndIngest.ts` to bypass it.
 
-The underlying vector memory Mnemosyne wraps is **already live** — it runs today through `swarm-memory` against remote Qdrant Cloud (credential at `~/.config/swarm-memory/qdrant.key`; **do not wipe** existing collections or the Obsidian vault — Mnemosyne is additive).
+If you already run a `swarm-memory` / Qdrant setup, Mnemosyne wraps it in place (point it at your Qdrant with `qdrant_url`; it is additive and never wipes existing collections or an Obsidian vault). You do not need one to try Mnemosyne.
 
 ## Onboard a repo into the tree (Mode A)
 
@@ -449,3 +449,7 @@ real production infra with no delete path — never a safe default target).
 Mnemosyne is free and open source (MIT). If it saves your swarm tokens,
 consider [sponsoring the work](https://github.com/sponsors/mdostal) or
 contributing — see **[CONTRIBUTING.md](./CONTRIBUTING.md)**.
+
+## License
+
+MIT. See [LICENSE](./LICENSE). Copyright (c) 2026 Mathew Dostal.

@@ -1,6 +1,6 @@
 name: mnemosyne-repo-onboarding
 title: Repo onboarding — tree-integrated (Mode A) and standalone/embedded (Mode B)
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: tdd
 version_bump: minor
 sidecar_retention: committed

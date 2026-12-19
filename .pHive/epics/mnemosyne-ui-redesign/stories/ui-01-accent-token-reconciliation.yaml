@@ -99,7 +99,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/style.css
       purpose: "The entire token system is 8 custom properties on :root (research-brief.md §1) -- this story's only real target file for the token change itself."

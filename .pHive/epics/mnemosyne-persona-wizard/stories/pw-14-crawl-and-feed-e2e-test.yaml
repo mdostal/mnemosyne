@@ -100,7 +100,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: .pHive/epics/mnemosyne-persona-wizard/docs/design-discussion.md
       purpose: "§1's full goal statement -- the exact end-to-end scenario this test proves."

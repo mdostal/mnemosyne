@@ -95,7 +95,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: skills/mnemosyne-persona-interview/SKILL.md
       purpose: "Steps 7-8 -- the immediate-write-then-remember() behavior this ticket changes the DEFAULT of, while preserving it exactly under --commit-directly."

@@ -268,8 +268,8 @@ try {
   // the bare loopback request still works (standalone install).
   await withServer({ apiToken: "" }, async (url, calls) => {
     const proxied = [
-      { "x-forwarded-for": "100.81.187.72" },
-      { "tailscale-user-login": "someone@example.com", "x-forwarded-for": "100.81.187.72" },
+      { "x-forwarded-for": "192.0.2.20" },
+      { "tailscale-user-login": "someone@example.com", "x-forwarded-for": "192.0.2.20" },
       { forwarded: "for=203.0.113.9" },
       { "x-real-ip": "203.0.113.9" },
     ];
@@ -279,7 +279,7 @@ try {
         ok(status === 403, `no API token, loopback via proxy (${Object.keys(headers).join("+")}): ${method} ${route} -> 403 (got ${status})`);
       }
     }
-    const w = await raw(url, "POST", "/remember", { "x-forwarded-for": "100.81.187.72" });
+    const w = await raw(url, "POST", "/remember", { "x-forwarded-for": "192.0.2.20" });
     ok(w === 403, `no tokens, loopback via proxy: POST /remember -> 403 (got ${w})`);
     const ev = await raw(url, "POST", "/events/pantheon", { "x-forwarded-for": "203.0.113.9" });
     ok(ev === 403, `POST /events/pantheon via a proxy -> 403 (got ${ev})`);
@@ -345,7 +345,7 @@ try {
     }
     // With the token, a proxied caller is served (core-api or a proxy that
     // passes Authorization through).
-    const viaProxy = await raw(url, "GET", "/reindex", { authorization: `Bearer ${API_TOKEN}`, "x-forwarded-for": "100.81.187.72" });
+    const viaProxy = await raw(url, "GET", "/reindex", { authorization: `Bearer ${API_TOKEN}`, "x-forwarded-for": "192.0.2.20" });
     ok(viaProxy === 200, `API token through a proxy: GET /reindex -> 200 (got ${viaProxy})`);
     ok(!calls.some((c) => c[0] !== "recall" && c[0] !== "grep"), "no write handler ran");
   });

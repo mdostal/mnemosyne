@@ -64,7 +64,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/tiers.ts
       purpose: "Source of TierContent/TierContentSection shape (tiers.ts:38-54) and MANDATE_SECTIONS (tiers.ts:89-105) that Persona must stay compatible with, minus mandateSections."

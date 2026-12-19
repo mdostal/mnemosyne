@@ -75,7 +75,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "add-lane-form markup (lines 43-59) -- this story's form mirrors this exactly."

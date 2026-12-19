@@ -12,7 +12,7 @@
    - Collections already exist (scope unknown — needs inventory)
    - **CRITICAL:** Do NOT wipe existing collections
    
-2. **swarm-memory CLI** — at `~/Documents/work/dostal/code/swarm-memory`
+2. **swarm-memory CLI** — at `~/code/swarm-memory`
    - Existing semantic search + code-graph + escalation ladder
    - Mnemosyne wraps this as its vector + code-graph layers
 
@@ -36,7 +36,7 @@
 #### 3. Client Work
 - **Deliverables** — completed client projects
 - **Clients-tab data** — client metadata, contracts, status
-- **Target:** Memory + org-tree (Dostal > work > clients / dostal-technology)
+- **Target:** Memory + org-tree (Dostal > work > clients / example-technology)
 
 #### 4. House / Life / Compound Decisions
 - **Arizona compound vs Wyoming compound** — location decision discussions
@@ -65,7 +65,7 @@ Expected placement pattern:
 Dostal
 ├── work
 │   └── clients
-│       └── dostal-technology
+│       └── example-technology
 ├── personal
 │   └── house
 │       └── moving

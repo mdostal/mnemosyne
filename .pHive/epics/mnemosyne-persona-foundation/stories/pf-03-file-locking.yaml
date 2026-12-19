@@ -64,7 +64,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/sync.ts
       purpose: "syncHarnessFile's read-splice-write sequence (sync.ts:58-63) is the primary thing this story wraps in a lock."

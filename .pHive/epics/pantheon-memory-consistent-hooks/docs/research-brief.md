@@ -56,7 +56,7 @@ Current hooks exist as **prototypes** but are:
 - Require manual merge of `settings.hooks.json` into user's Claude Code settings
 - No automatic "high-level first" injection strategy
 - No automated persistence after every turn
-- Missing the dostal-orchestrator qdrant-hooks pattern (pre/post with auto-inject)
+- Missing the example-orchestrator qdrant-hooks pattern (pre/post with auto-inject)
 
 ## Technical Stack
 
@@ -150,7 +150,7 @@ The requirement says "note (do not silently drop) anything that stays a script" 
 **Gap:** Hooks exist as prototypes but aren't auto-wired.
 - No harness-level integration (require manual settings.json merge)
 - No "high-level first" injection strategy implemented
-- dostal-orchestrator qdrant-hooks pattern not replicated
+- example-orchestrator qdrant-hooks pattern not replicated
 
 **What exists:**
 - `hooks/pre-recall.mjs` - can inject memory
@@ -312,7 +312,7 @@ Do not reinvent: Qdrant Cloud, swarm-memory, Obsidian vault are proven. Mnemosyn
 2. **What bespoke ~/.multica scripts exist?** - Inventory required per REQ 4.
 3. **Where is the Janus god-card implementation?** - Separate repo, need cross-reference.
 4. **What is the current Qdrant collection count/size?** - Health detail shows it, but not baseline.
-5. **Does dostal-orchestrator qdrant-hooks still exist?** - Need to find reference implementation.
+5. **Does example-orchestrator qdrant-hooks still exist?** - Need to find reference implementation.
 
 ## References
 

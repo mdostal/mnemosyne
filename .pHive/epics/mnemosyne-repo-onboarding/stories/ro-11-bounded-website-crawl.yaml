@@ -174,7 +174,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-skill-helper.mjs
       purpose: "Existing AbortController/signal-based fetch timeout pattern (lines ~104,122,195) this story's own per-request timeout mirrors exactly."

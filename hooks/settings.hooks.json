@@ -1,13 +1,13 @@
 {
   "//": "Drop these into a Claude Code settings.json `hooks` block to wire Mnemosyne v1 into the agent loop. Absolute paths — adjust ROOT to where the mnemosyne repo lives on the machine.",
-  "//ROOT": "/Users/dostal/Documents/work/dostal/code/mnemosyne",
+  "//ROOT": "/path/to/mnemosyne",
   "hooks": {
     "UserPromptSubmit": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node /Users/dostal/Documents/work/dostal/code/mnemosyne/hooks/pre-recall.mjs"
+            "command": "node /path/to/mnemosyne/hooks/pre-recall.mjs"
           }
         ]
       }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node /Users/dostal/Documents/work/dostal/code/mnemosyne/hooks/post-remember.mjs"
+            "command": "node /path/to/mnemosyne/hooks/post-remember.mjs"
           }
         ]
       }
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node /Users/dostal/Documents/work/dostal/code/mnemosyne/hooks/post-remember.mjs"
+            "command": "node /path/to/mnemosyne/hooks/post-remember.mjs"
           }
         ]
       }

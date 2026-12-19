@@ -18,8 +18,8 @@ const ok = (c, m) => {
   if (!c) fails++;
 };
 
-const FFE_TASK_CWD = "/home/node/multica_workspaces/firefly-eve-14871c468817/ffe-1040-dbd868ef1161/workdir";
-const PANT_TASK_CWD = "/home/node/multica_workspaces/pantheon-5b09125b12b4/pant-2069-51a74a0ab10f/workdir";
+const FFE_TASK_CWD = "/home/node/multica_workspaces/client-demo-14871c468817/ffe-1040-dbd868ef1161/workdir";
+const PANT_TASK_CWD = "/home/node/multica_workspaces/demo-workspace-5b09125b12b4/pant-2069-51a74a0ab10f/workdir";
 
 // --- detectClientMarker -------------------------------------------------------
 {

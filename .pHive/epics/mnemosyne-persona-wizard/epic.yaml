@@ -1,6 +1,6 @@
 name: mnemosyne-persona-wizard
 title: Persona write primitive, LLM-interview authoring skill, and a Personas UI panel
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: tdd
 version_bump: minor
 

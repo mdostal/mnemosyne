@@ -60,7 +60,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: test/persona-full-loop-e2e.mjs
       purpose: "pu-13's own real-subprocess, real-HTTP, three-independent-reads verification convention this story's proof extends."

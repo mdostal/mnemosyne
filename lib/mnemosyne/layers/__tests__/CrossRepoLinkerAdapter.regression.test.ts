@@ -28,7 +28,7 @@ import type { Hit, RecallResult } from '../../interfaces.js';
 //      unrelated repo -- including the unrelated repo's OWN identifier
 //      staying fully confined to itself?
 //   2. The "fork" edge case the real prototype run actually surfaced:
-//      mdostal/personal-site and its own fork mdostal/me-mdostal-com define
+//      example-org/personal-site and its own fork example-org/example-site-fork define
 //      the IDENTICAL Sanity 'tool' schema type in both repos, but neither
 //      queries the other's definition. That's a duplicate-DEFINITION case,
 //      not a cross-repo USAGE case -- does the linker correctly avoid
@@ -103,7 +103,7 @@ async function buildDefinerRepo(): Promise<string> {
   return root;
 }
 
-/** The consumer repo (shape of mdostal-tools-hub/src/lib/sanity.ts). */
+/** The consumer repo (shape of example-tools-hub/src/lib/sanity.ts). */
 async function buildConsumerRepo(): Promise<string> {
   const root = await makeTempRepo('consumer');
   await mkdir(path.join(root, 'src', 'lib', 'queries'), { recursive: true });
@@ -160,7 +160,7 @@ async function buildUnrelatedRepo(): Promise<string> {
 
 /**
  * A fork of the definer repo: the IDENTICAL 'tool' schema definition (shape
- * of mdostal/me-mdostal-com, a real fork of mdostal/personal-site), and
+ * of example-org/example-site-fork, a real fork of example-org/personal-site), and
  * deliberately NO query file at all -- reproducing the real prototype
  * finding exactly: both repos define the same document type, neither
  * queries it anywhere.
@@ -186,7 +186,7 @@ describe('CrossRepoLinkerAdapter regression — realistic fixture repos', () => 
       const adapter = new CrossRepoLinkerAdapter({
         repos: [
           { path: definerRoot, name: 'personal-site' },
-          { path: consumerRoot, name: 'mdostal-tools-hub' },
+          { path: consumerRoot, name: 'example-tools-hub' },
           { path: unrelatedRoot, name: 'other-project' },
         ],
       });
@@ -206,7 +206,7 @@ describe('CrossRepoLinkerAdapter regression — realistic fixture repos', () => 
       expect(defHit!.provenance.source).toBe(`${path.join(definerRoot, 'sanity', 'schemas', 'tool.ts')}:2`);
 
       expect(usageHit).toBeDefined();
-      expect(usageHit!.content).toContain('mdostal-tools-hub');
+      expect(usageHit!.content).toContain('example-tools-hub');
       expect(usageHit!.content).toContain('personal-site');
       expect(usageHit!.provenance.source).toBe(`${path.join(consumerRoot, 'src', 'lib', 'sanity.ts')}:1`);
 
@@ -223,7 +223,7 @@ describe('CrossRepoLinkerAdapter regression — realistic fixture repos', () => 
       const adapter = new CrossRepoLinkerAdapter({
         repos: [
           { path: definerRoot, name: 'personal-site' },
-          { path: consumerRoot, name: 'mdostal-tools-hub' },
+          { path: consumerRoot, name: 'example-tools-hub' },
           { path: unrelatedRoot, name: 'other-project' },
         ],
       });
@@ -244,7 +244,7 @@ describe('CrossRepoLinkerAdapter regression — realistic fixture repos', () => 
   describe('fork scenario: duplicate schema definitions, no cross-repo usage (AC2)', () => {
     it('does not report a false cross-repo usage link between two repos that both merely define the identical type', async () => {
       // Reproduces the real prototype finding precisely: personal-site and
-      // its fork me-mdostal-com both define the same 'tool' document type;
+      // its fork example-site-fork both define the same 'tool' document type;
       // neither has any query file referencing it at all.
       const forkARoot = await buildForkRepo();
       const forkBRoot = await buildForkRepo();
@@ -252,7 +252,7 @@ describe('CrossRepoLinkerAdapter regression — realistic fixture repos', () => 
       const adapter = new CrossRepoLinkerAdapter({
         repos: [
           { path: forkARoot, name: 'personal-site' },
-          { path: forkBRoot, name: 'me-mdostal-com' },
+          { path: forkBRoot, name: 'example-site-fork' },
         ],
       });
 
@@ -268,7 +268,7 @@ describe('CrossRepoLinkerAdapter regression — realistic fixture repos', () => 
       expect(result.hits).toHaveLength(2);
       expect(result.hits.every((h) => h.content.startsWith('Definition:'))).toBe(true);
       expect(result.hits.some((h) => h.content.includes('personal-site'))).toBe(true);
-      expect(result.hits.some((h) => h.content.includes('me-mdostal-com'))).toBe(true);
+      expect(result.hits.some((h) => h.content.includes('example-site-fork'))).toBe(true);
 
       // The specific false positive this test exists to rule out: no hit,
       // of any kind, ever mentions "usage" -- cross-repo or same-repo.
@@ -277,7 +277,7 @@ describe('CrossRepoLinkerAdapter regression — realistic fixture repos', () => 
       // And provenance ties each Definition hit to its own repo's file,
       // never to the other fork.
       const defForkA = result.hits.find((h) => h.content.includes('personal-site'));
-      const defForkB = result.hits.find((h) => h.content.includes('me-mdostal-com'));
+      const defForkB = result.hits.find((h) => h.content.includes('example-site-fork'));
       expect(defForkA!.provenance.source).toBe(`${path.join(forkARoot, 'sanity', 'schemas', 'tool.ts')}:2`);
       expect(defForkB!.provenance.source).toBe(`${path.join(forkBRoot, 'sanity', 'schemas', 'tool.ts')}:2`);
     });
@@ -316,7 +316,7 @@ describe('CrossRepoLinkerAdapter regression — realistic fixture repos', () => 
       const adapter = new CrossRepoLinkerAdapter({
         repos: [
           { path: definerRoot, name: 'personal-site' },
-          { path: consumerRoot, name: 'mdostal-tools-hub' },
+          { path: consumerRoot, name: 'example-tools-hub' },
           { path: unrelatedRoot, name: 'other-project' },
         ],
       });

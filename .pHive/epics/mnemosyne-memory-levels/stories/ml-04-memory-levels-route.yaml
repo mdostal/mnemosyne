@@ -83,7 +83,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/server.ts
       purpose: "GET /layers (lines 228-247) is the exact template for structure/CORS convention, and the route this story must prove is byte-for-byte unaffected."

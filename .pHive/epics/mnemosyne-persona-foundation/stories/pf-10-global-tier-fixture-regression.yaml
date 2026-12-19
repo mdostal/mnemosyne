@@ -71,7 +71,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/__tests__/sync.integration.test.ts
       purpose: "pf-05's integration suite, extended here for global-tier coverage."

@@ -1,6 +1,6 @@
 name: mnemosyne-persona-panel-fidelity-followups
 title: Close the 4 FLAGGED design-fidelity gaps found by mnemosyne-persona-ux's pu-14
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: tdd
 version_bump: patch
 

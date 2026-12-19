@@ -1,6 +1,6 @@
 name: mnemosyne-desktop-app
 title: Package Mnemosyne as a Tauri desktop app — dogfood release, long-term run, auto-update
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: tdd
 version_bump: minor
 sidecar_retention: committed

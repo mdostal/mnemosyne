@@ -194,7 +194,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/ingest/ingestDocument.ts
       purpose: "ro-10's existing primitive — this story extends it with a new PDF input path, never creates a second one."

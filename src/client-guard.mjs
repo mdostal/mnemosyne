@@ -32,7 +32,7 @@ export const CLIENTS = {
     ticketPrefix: "FFE",
     githubOwner: "firefly-events",
     repos: ["flayr", "venues", "game-library"],
-    // Multica workspace dirs are `<name[:12]>-<id[:12]>`: "firefly-eve-14871c468817".
+    // Multica workspace dirs are `<name[:12]>-<id[:12]>`: "client-demo-14871c468817".
     workspaceDirRe: /^(?:[a-z]+-)?firefly-eve/i,
   },
 };

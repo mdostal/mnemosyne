@@ -112,7 +112,7 @@ risks:
     mitigation: Batch ingestion; progress tracking; warn on quota approach
 
 references:
-  - path: ~/Documents/work/dostal/code/swarm-memory
+  - path: ~/code/swarm-memory
     relevant_excerpt: "Existing embedding + Qdrant write patterns"
 
 metric:

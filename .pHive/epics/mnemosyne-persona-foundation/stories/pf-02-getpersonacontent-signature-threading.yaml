@@ -70,7 +70,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/tiers.ts
       purpose: "getTierContent (tiers.ts:191-199) is being replaced; MANDATE_SECTIONS injection (tiers.ts:107-114) must be preserved as an explicit step in the new function."

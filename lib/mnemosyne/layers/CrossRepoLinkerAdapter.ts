@@ -12,9 +12,9 @@
  * proved an alternative works: cross-referencing schema/type DEFINITION
  * sites against QUERY/USAGE sites by shared string identifier correctly
  * found a real link Graphify's merge missed entirely (Sanity's `tool`
- * document type, defined in mdostal/personal-site's
+ * document type, defined in example-org/personal-site's
  * sanity/schemas/tool.ts, queried via a GROQ string in
- * mdostal/mdostal-tools-hub's src/lib/sanity.ts).
+ * example-org/example-tools-hub's src/lib/sanity.ts).
  *
  * Genuinely different shape from every other layer in this repo: every
  * other LayerAdapter (vector/file/code-graph/graphify) operates on ONE
@@ -83,7 +83,7 @@ export interface CrossRefScheme {
 // search -- the engine keeps expanding past a non-matching "type:" until it
 // finds the real "type: 'document'", or gives up after 400 chars.
 //
-// Usage shape (real example: mdostal-tools-hub/src/lib/sanity.ts's GROQ
+// Usage shape (real example: example-tools-hub/src/lib/sanity.ts's GROQ
 // template string): `*[_type == "tool" && hidden != true] | order(...)`, or
 // the list form `_type in ["tool", "project"]`.
 

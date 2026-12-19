@@ -114,7 +114,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/sync.ts
       purpose: "syncAllHarnesses — the exact Layer-1 sync call this story wires, unmodified."

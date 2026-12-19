@@ -51,7 +51,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/level0.ts
       purpose: "DEFAULT_LEVEL0_PATH (level0.ts:21) and the read-fresh-never-cache contract (level0.ts:23-33) this store's location convention and read function directly mirror."

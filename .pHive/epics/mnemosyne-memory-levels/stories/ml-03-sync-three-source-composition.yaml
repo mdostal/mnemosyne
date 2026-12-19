@@ -69,7 +69,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/sync.ts
       purpose: "buildManagedBody (lines 57-61) is this story's exact edit point — the 2-part join grows to a conditional 2-or-3-part join."

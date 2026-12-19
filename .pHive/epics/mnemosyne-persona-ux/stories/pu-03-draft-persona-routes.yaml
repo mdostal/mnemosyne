@@ -97,7 +97,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/server.ts
       purpose: "The existing /persona/* route table, applyPersonaCors, the OPTIONS preflight handler, and the badRequest/sendJson conventions every new route in this ticket reuses exactly -- see especially lines 200-220 (preflight), 268-387 (existing GET/POST dispatch) as the shape/ordering this ticket's new branches must sit alongside correctly."
