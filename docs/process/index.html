@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process / Design — Mnemosyne Process</title>
+<meta name="description" content="How Mnemosyne's design decisions were made: options, lens-panel reviews, finalists and picks.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/mnemosyne.css">
+<link rel="stylesheet" href="../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.process-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: var(--space-3) 0; }
+.process-steps li { font-size: 0.85rem; padding: 0.2rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--sunk); }
+.process-steps li + li::before { content: "→ "; color: var(--accent); }
+.process-status { font-weight: 600; color: var(--accent); }
+.process-shots { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: var(--space-4) 0; }
+.process-shots figure { margin: 0; }
+.process-shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--sunk); }
+.process-shots figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.doc-content img { max-width: 100%; height: auto; }
+.source-note { font-size: 0.9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg> Mnemosyne</a>
+    <div class="links">
+      <a href="../reference/index.html">Docs</a>
+      <a href="../process/index.html" aria-current="page">Process</a>
+      <a href="../quickstart.html">Quickstart</a>
+      <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="wrap">
+    <div>
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Process</div>
+      <h1>Process / Design</h1>
+    </div>
+  </div>
+</div>
+
+<div class="doc-content">
+
+<p>How Mnemosyne's design decisions were made. Each design pass generates several genuinely different options, puts them in front of a panel of independent review lenses (accessibility, legibility, brand fit, build feasibility, ...), synthesizes the feedback into a few finalists, and only then picks one: by the operator when a human pick is required, otherwise as a written, reversible judgment call. The pages below are the curated record of those passes; the full raw trail (every option and critique) stays in the repository under .pHive/design/.</p>
+
+<p>Raw trail: <a href="https://github.com/mdostal/mnemosyne/tree/main/.pHive/design"><code>.pHive/design/</code></a> (index: <a href="https://github.com/mdostal/mnemosyne/blob/main/.pHive/design/index.yaml"><code>index.yaml</code></a>). Usage docs live under <a href="../reference/index.html">Docs</a>.</p>
+
+<h2 id="ui-redesign">Dashboard redesign</h2>
+
+<p><span class="process-status">Operator confirmed: hybrid-rings-original-graph-colors</span> · 2026-08-17 → 2026-08-18</p>
+
+<ol class="process-steps"><li>3 real HTML mockups (structural directions)</li><li>7-lens review panel</li><li>3 HTML finalists</li><li>round-2 re-judge after fixing the defects the first round graded on</li><li>operator pick</li></ol>
+
+<p>Three structural directions for the dashboard, built as real HTML rather than prose: grouped collapsible clusters, a persistent sidebar with live status badges, and a flat document with a jump-chip nav. All three synthesis agents independently converged on the jump-chip base. The operator then pointed out that two directions had been graded down on fixable bugs rather than design merit, so they were hardened and re-judged alongside a hybrid (finalist 3's status rings plus finalist 2's original graph colours). The re-judge was adversarial: it found a new regression in one hardened candidate and an overclaimed fix in the hybrid. The hybrid still won the glanceable-monitoring lens outright and was never disqualified on any lens; the operator confirmed it as the base for the build-out.</p>
+
+<div class="process-shots">
+  <figure><a href="https://raw.githubusercontent.com/mdostal/mnemosyne/main/.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-1.png"><img src="https://raw.githubusercontent.com/mdostal/mnemosyne/main/.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-1.png" alt="Finalist 1 rendered" loading="lazy"></a><figcaption>Finalist 1 rendered</figcaption></figure>
+  <figure><a href="https://raw.githubusercontent.com/mdostal/mnemosyne/main/.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-2.png"><img src="https://raw.githubusercontent.com/mdostal/mnemosyne/main/.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-2.png" alt="Finalist 2 rendered" loading="lazy"></a><figcaption>Finalist 2 rendered</figcaption></figure>
+  <figure><a href="https://raw.githubusercontent.com/mdostal/mnemosyne/main/.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-3.png"><img src="https://raw.githubusercontent.com/mdostal/mnemosyne/main/.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-3.png" alt="Finalist 3 rendered" loading="lazy"></a><figcaption>Finalist 3 rendered</figcaption></figure>
+</div>
+
+<div class="doc-index">
+  <a class="doc-card" href="ui-redesign/mockups/hybrid-rings-original-graph-colors.html">
+    <div class="doc-tag">live mockup</div>
+    <div class="doc-title">Chosen: hybrid rings + original graph colours</div>
+    <p class="doc-desc">Round-2 winner, confirmed by the operator.</p>
+  </a>
+  <a class="doc-card" href="ui-redesign/mockups/finalist-1.html">
+    <div class="doc-tag">live mockup</div>
+    <div class="doc-title">Finalist 1: flat + status chips</div>
+  </a>
+  <a class="doc-card" href="ui-redesign/mockups/finalist-2.html">
+    <div class="doc-tag">live mockup</div>
+    <div class="doc-title">Finalist 2: conservative fixes + scroll-spy</div>
+  </a>
+  <a class="doc-card" href="ui-redesign/mockups/finalist-3.html">
+    <div class="doc-tag">live mockup</div>
+    <div class="doc-title">Finalist 3: status rings + collapsed Personas tail</div>
+  </a>
+  <a class="doc-card" href="ui-redesign/finalist-1.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">Finalist 1: rationale</div>
+  </a>
+  <a class="doc-card" href="ui-redesign/finalist-2.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">Finalist 2: rationale</div>
+  </a>
+  <a class="doc-card" href="ui-redesign/finalist-3.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">Finalist 3: rationale</div>
+  </a>
+  <a class="doc-card" href="ui-redesign/glanceable-monitoring.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">Round 2: glanceable-monitoring critique (the deciding lens)</div>
+  </a>
+</div>
+
+<h2 id="persona-ux">Personas panel UX</h2>
+
+<p><span class="process-status">Shipped: Trust-Gated Unified Queue (synthesized option 2)</span> · 2026-08-16</p>
+
+<ol class="process-steps"><li>3 options</li><li>7-lens review panel</li><li>3 synthesized options</li><li>written selection</li><li>fidelity review of what shipped</li></ol>
+
+<p>How operators review, approve and manage agent personas. Three options went through seven lenses (operator efficiency, onboarding clarity, accessibility, agent/provenance trust, information density, design-language consistency, hierarchy legibility). The selection re-derived the comparison from the source critiques instead of trusting each synthesis's self-reported scorecard, which surfaced the deciding difference. After the build, a fidelity review compared the shipped panel to the chosen design section by section and logged every deviation as accepted or flagged for follow-up.</p>
+
+
+
+<div class="doc-index">
+  <a class="doc-card" href="persona-ux/selection.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">Selection: why option 2</div>
+  </a>
+  <a class="doc-card" href="persona-ux/option-2.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">The chosen design: Trust-Gated Unified Queue</div>
+  </a>
+  <a class="doc-card" href="persona-ux/fidelity-review.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">Fidelity review: shipped panel vs. design</div>
+  </a>
+</div>
+
+<h2 id="icon-set">Icon and mark</h2>
+
+<p><span class="process-status">Shipped: Ancient Urn, refined (operator pick)</span> · 2026-08-17</p>
+
+<ol class="process-steps"><li>10 genuinely distinct concepts</li><li>7-lens review panel</li><li>3 finalists</li><li>operator pick</li><li>production assets</li></ol>
+
+<p>Ten visual concepts, from a memory-spiral brain to concentric rings, judged on 16px legibility, multi-resolution scaling, contrast, dark-UI fit, tab-bar distinctiveness, visual-language cohesion and mythological brand fit. All three synthesis agents converged on the Ancient Urn: the one concept where the Greek-antiquity silhouette and the &quot;holds memories, drawn from later&quot; metaphor are the same image. Five lenses named the handles as its only weakness, so the shipped mark has thicker, wider-aperture handles. The final pick was the operator's, never autonomous.</p>
+
+<div class="process-shots">
+  <figure><a href="https://raw.githubusercontent.com/mdostal/mnemosyne/main/.pHive/design/mnemosyne-icon-set/options/icon-08-ancient-urn-vessel.jpg"><img src="https://raw.githubusercontent.com/mdostal/mnemosyne/main/.pHive/design/mnemosyne-icon-set/options/icon-08-ancient-urn-vessel.jpg" alt="Concept 8: Ancient Urn (original render)" loading="lazy"></a><figcaption>Concept 8: Ancient Urn (original render)</figcaption></figure>
+  <figure><a href="https://raw.githubusercontent.com/mdostal/mnemosyne/main/ui/favicon.png"><img src="https://raw.githubusercontent.com/mdostal/mnemosyne/main/ui/favicon.png" alt="Shipped mark: refined urn" loading="lazy"></a><figcaption>Shipped mark: refined urn</figcaption></figure>
+</div>
+
+<div class="doc-index">
+  <a class="doc-card" href="icon-set/README.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">The brief and the ten concepts</div>
+  </a>
+  <a class="doc-card" href="icon-set/finalist-2.html">
+    <div class="doc-tag">write-up</div>
+    <div class="doc-title">Finalist: Ancient Urn, refined</div>
+  </a>
+</div>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Mnemosyne · MIT License</p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../assets/motion.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selection: why option 2 — Mnemosyne Process</title>
+<meta name="description" content="Personas panel UX design pass: Selection: why option 2.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/mnemosyne.css">
+<link rel="stylesheet" href="../../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.process-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: var(--space-3) 0; }
+.process-steps li { font-size: 0.85rem; padding: 0.2rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--sunk); }
+.process-steps li + li::before { content: "→ "; color: var(--accent); }
+.process-status { font-weight: 600; color: var(--accent); }
+.process-shots { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: var(--space-4) 0; }
+.process-shots figure { margin: 0; }
+.process-shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--sunk); }
+.process-shots figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.doc-content img { max-width: 100%; height: auto; }
+.source-note { font-size: 0.9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg> Mnemosyne</a>
+    <div class="links">
+      <a href="../../reference/index.html">Docs</a>
+      <a href="../../process/index.html" aria-current="page">Process</a>
+      <a href="../../quickstart.html">Quickstart</a>
+      <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="wrap">
+    <div>
+      <div class="breadcrumb"><a href="../../index.html">Home</a> / <a href="../index.html">Process</a> / <a href="../index.html#persona-ux">Personas panel UX</a> / Selection: why option 2</div>
+      <h1>Selection: why option 2</h1>
+    </div>
+  </div>
+</div>
+
+<div class="doc-content">
+
+<p class="source-note">Source: <a href="https://github.com/mdostal/mnemosyne/blob/main/.pHive/design/mnemosyne-persona-ux/selection.md"><code>.pHive/design/mnemosyne-persona-ux/selection.md</code></a> · part of the <a href="../index.html#persona-ux">Personas panel UX</a> design pass.</p>
+
+<p><strong>Selected: synthesized option 2</strong> (<code>synthesized/option-2.md</code>, &quot;Trust-Gated
+Unified Queue&quot;).</p>
+<p>pu-10, pu-11, and pu-12 build against this option. This selection is made
+without an interactive operator available (design-discussion.md §9 judgment
+call #2) — the reasoning below is the reviewable, reversible record of the
+call, not a coin flip.</p>
+<hr>
+<h2 id="how-this-was-decided">How this was decided</h2>
+<p>I re-derived the comparison from source rather than trusting each synthesized
+option's self-reported critique-response table at face value: read all 3
+synthesized options in full, all 7 original critiques in full (not just the
+excerpts quoted back inside the syntheses), and cross-checked each synthesis's
+specific claims — &quot;this closes gap X&quot; — against what the cited critique
+actually said. That cross-check surfaced a real, material difference between
+option 2 and option 3 that isn't visible from reading the syntheses'
+self-description alone (see &quot;The deciding factor,&quot; below).</p>
+<p>Evaluated against the three axes given for this call: (1) completeness against
+the 7 lenses' actual findings, (2) buildability against this repo's real
+zero-dependency vanilla-JS/HTML/CSS constraint, (3) service to the primary
+real user — a technical operator triaging personas at real multi-tier,
+multi-repo scale.</p>
+<h2 id="where-all-3-options-already-agree-not-a-differentiator">Where all 3 options already agree (not a differentiator)</h2>
+<p>All 3 syntheses independently converged on the same base shape, which is
+itself informative — it means the 7-lens panel drove real consensus, not
+just noise:</p>
+<ul>
+<li>One panel, one merged live+draft table/list, no tabs, no route change, no
+two-pane master-detail (every lens that touched design-language-consistency
+ranked original Option 2's tab bar/inbox layout as this shell's biggest
+&quot;foreign island&quot; risk — none of the 3 syntheses repeat it).</li>
+<li>View/filter and group-by controls built from <code>.mode-toggle</code>'s existing
+<code>role=&quot;radiogroup&quot;</code> idiom or plain <code>&lt;select&gt;</code>, never invented chip/tab
+widgets.</li>
+<li>Row expansion via the real <code>hidden</code>-attribute toggle idiom
+<code>#graph-inspector-detail</code> already uses — never the nonexistent <code>&lt;details&gt;</code>
+precedent original Option 1 incorrectly cited (design-language-consistency's
+own catch).</li>
+<li>Status rendered as real cell text, never a bare glyph.</li>
+<li><code>{tier, scopeId}</code> / <code>{tier, repo, scopeId}</code> for <code>code-architect</code> as the row
+identity, <code>sourceSummary</code> shown verbatim under a plain-language &quot;Why the
+agent proposed this&quot; label, a current(live)-vs-proposed(draft) plain-text
+comparison for revision drafts, symmetric confirm-gating with
+identity-specific copy, <code>aria-expanded</code>/<code>aria-controls</code>/focus-management on
+expand, and a persistent post-approval provenance note.</li>
+<li>One review/approve surface absorbing pw-17's old create/edit form
+(design-discussion §9.4), never a second UI.</li>
+</ul>
+<p>None of this favors one synthesis over another — it's shared ground. The
+selection turns on where they diverge.</p>
+<h2 id="where-they-diverge-and-why-option-2-wins">Where they diverge, and why option 2 wins</h2>
+<p><strong>1. The core approve/discard gate — options 2 and 3 both correctly reject
+option 1's compromise; option 1 does not.</strong></p>
+<p>The single most severe finding across the whole critique set (named
+independently by both <code>accessibility.md</code> and <code>agent-provenance-trust.md</code>) was
+original Option 1's collapsed-row, icon-only, no-confirm approve — reachable
+without ever having opened the drawer. <code>agent-provenance-trust.md</code>'s own
+closing line states the fix explicitly: <em>&quot;a synthesis that took Option 2's
+non-editable first-look gate and grafted it onto Option 3's current-vs-
+proposed comparison plus persistent post-approval provenance note would beat
+either option standing alone.&quot;</em></p>
+<p>Synthesized options 2 and 3 both implement this literally: Approve/Discard
+controls do not exist in the DOM at all until a non-editable &quot;read the raw
+proposal first&quot; view has been shown at least once per session for that draft
+identity — never a <code>disabled</code> attribute (both correctly cite
+<code>accessibility.md</code>'s specific anti-pattern finding: <code>disabled</code> removes a
+control from the tab order, hiding both the control and the reason for its
+being inert from keyboard/AT users).</p>
+<p>Synthesized option 1 instead uses <code>aria-disabled</code> + <code>aria-describedby</code> on an
+always-rendered approve button, permanently un-gated the first time a row is
+expanded in-session. This is a real, honestly-reasoned fix (and a better one
+than a native <code>disabled</code> attribute) — but it is structurally weaker than
+options 2/3's approach in a way option 1's own writeup does not fully own: the
+gate is keyed to &quot;this row has been expanded once this session,&quot; not &quot;this
+draft's current content has been read.&quot; A human who edits and re-saves a
+draft, or an agent that re-proposes a revised draft after a human glanced at
+an earlier version, keeps the identity permanently un-gated — approve can fire
+on content that was never actually read. Given that lens 4
+(agent-provenance/trust-calibration) exists specifically because this
+interaction lets a human commit agent-authored content that will govern
+future agent behavior, and design-discussion.md frames this as one of only
+two deliverables this whole epic exists to build, a design that measurably
+weakens that exact gate is the wrong one to build the rest of the epic
+against, even though it is the fastest and least structurally invasive of
+the three. This also matches the letter of design-discussion.md §4's own
+tiebreaker framing for this surface: lenses 3/4 (accessibility,
+agent-provenance-trust) are called out as &quot;non-negotiable... not an
+afterthought bolt-on&quot; specifically because this interaction is new territory,
+where lens 6 (design-language-consistency) is explicitly framed as the
+weaker &quot;don't become a foreign island&quot; bar given there's no brand-system.yaml
+to hold this UI to a harder standard.</p>
+<p><strong>2. The deciding factor between options 2 and 3 — hierarchy-legibility
+completeness.</strong></p>
+<p>Both option 2 and option 3 build on original Option 3's backbone, which
+<code>hierarchy-legibility.md</code> named the outright winner &quot;by a clear margin.&quot; That
+same critique named exactly two concrete, unfixed gaps in original Option 3:</p>
+<ul>
+<li><em>&quot;When grouped by Repo, the three global tiers collapse into one
+undifferentiated 'global' bucket, which could obscure the [tier]
+hierarchy.&quot;</em></li>
+<li><em>&quot;The design doesn't address what happens when the default filter... hides
+the parent row entirely; the anchor could point at nothing visible without
+the operator realizing why.&quot;</em></li>
+</ul>
+<p>Checking each synthesis against these two specific, named gaps (not against
+their own self-description):</p>
+<ul>
+<li><strong>Synthesized option 2 fixes both, concretely.</strong> Repo-grouping keeps the 3
+global tiers as 3 separate, explicitly labeled sub-groups (&quot;global — not
+repo-scoped&quot;) rather than collapsing them (§1). The parent-ref anchor, when
+its target is hidden by the active filter, resets the status filter to
+<code>All</code> and announces the reset via the same <code>aria-live</code> region rather than
+silently pointing at nothing (§5).</li>
+<li><strong>Synthesized option 3 does not fix either.</strong> Its own §1 states the
+repo-grouping collapse is <em>&quot;kept because no critique found fault with the
+toggle-without-refetch mechanic itself&quot;</em> — which elides that the critique's
+fault was with the collapse, not the toggle mechanic. Its own §2 fixes only
+the <em>focus-vs-scroll</em> half of the parent-anchor finding (an
+<code>accessibility.md</code> point), not the filtered-out-target half
+(<code>hierarchy-legibility.md</code>'s actual finding). Option 3's own §4 claims to
+fix &quot;the two concrete gaps this critique found in initial Option 3,&quot; but
+the two things it actually fixes (canonical-tier-order sort, an
+always-visible Repo column) are gaps <code>hierarchy-legibility.md</code> raised
+against <em>original Option 1</em>, not against original Option 3 — the two real
+Option-3-specific gaps the critique named are the ones listed above, and
+they carry forward into synthesized option 3 unresolved.</li>
+</ul>
+<p>This matters more than it might look like on the surface: hierarchy
+legibility across tiers/repos/<code>parentRefs</code> is not a generic UI-polish lens
+here — design-discussion.md §4 frames it as testing &quot;whether the design
+scales and orients correctly... not just whether it looks fine for the
+3-persona demo case,&quot; i.e. it is a direct proxy for whether the redesign
+actually serves this tool's real, stated reason for existing (personas that
+orchestrate across projects/companies/repos) at real scale, for the
+technical operator who is this epic's primary user. Option 2 is the only one
+of the three that closes both of that lens's specific findings against the
+structure all three descend from.</p>
+<p><strong>3. Secondary point in option 3's favor, weighed and found non-decisive.</strong></p>
+<p>Option 3 is marginally more disciplined about control-surface economy: it
+narrows the group-by control to 2 axes (<code>View</code>/<code>Group by</code>), explicitly
+dropping &quot;Status&quot; as a third grouping mode because it overlaps with the
+<code>View</code> filter — a direct response to <code>design-language-consistency.md</code>'s
+complaint about original Option 3 stacking three simultaneous view-control
+axes. Option 2 keeps a 3-way <code>group by: Tier/Repo/Status</code> radiogroup
+alongside a separate <code>status:</code> filter <code>&lt;select&gt;</code>. This is a real, legitimate
+economy point for option 3 — but on inspection it's a smaller cost than it
+first appears: &quot;group by Status&quot; and &quot;filter by status&quot; are not fully
+redundant (grouping shows all 3 status buckets with headers at once; filtering
+hides everything but one), and design-language-consistency's own critique of
+the original was about a single <em>row</em> of three stacked axes, not about the
+mere existence of two separate, independently-labeled controls elsewhere in
+the panel. Weighed against option 2's concrete completeness advantage on
+hierarchy-legibility — a lens this pass's own framing treats as closer to the
+core of what this tool is for — this is a real but non-decisive difference in
+option 3's favor, not enough to overturn the finding in §2.</p>
+<h2 id="buildability-all-3-are-buildable-option-2-is-not-the-more-expensive-pick">Buildability (all 3 are buildable; option 2 is not the more expensive pick)</h2>
+<p>All 3 synthesized options are genuinely buildable with this repo's
+zero-dependency vanilla JS/HTML/CSS constraint — none introduces a build step,
+a framework, or a component library. Concretely for option 2:</p>
+<ul>
+<li>Merged <code>GET /persona</code> + <code>GET /persona/draft</code> fetch, identical shape to what
+<code>loadPersonas()</code> already does (<code>ui/app.js</code>).</li>
+<li><code>group by</code> (radiogroup) and <code>status</code> (native <code>&lt;select&gt;</code>) are both idioms
+already present in this file (<code>.mode-toggle</code>, <code>#reindex-lane</code>'s selects) —
+zero new CSS component families.</li>
+<li>The accordion reuses the real <code>hidden</code>-attribute toggle idiom
+<code>#graph-inspector-detail</code> already uses.</li>
+<li>The one genuinely new element, a <code>&lt;details&gt;&lt;summary&gt;</code> glossary block, is
+small, native, and honestly introduced as new (rather than option 1's
+original mistake of claiming false precedent for a similar mechanism) —
+the design-language-consistency critique's own stated preference between
+those two postures.</li>
+<li>Session-scoped &quot;has this draft been read yet&quot; tracking and the &quot;reviewed,
+ready to commit&quot; batch strip are both plain client-side JS state (a <code>Set</code>
+of read identities) — no new persistence, no new route beyond the 4 already
+specified in design-discussion.md §3b/§9.9 (<code>GET /persona/draft</code>,
+<code>GET /persona/draft/:tier/:scopeId</code>, the existing <code>POST .../approve</code>,
+<code>POST .../discard</code>).</li>
+<li>Batch approve issues the same approve calls the single-row path already
+uses, then reloads once — no new write path, matching this epic's own
+explicit non-negotiable (design-discussion.md's Risks table: never a
+second, divergent write path).</li>
+</ul>
+<p>This is comparable in real implementation cost to option 3 and only modestly
+more than option 1 — the marginal cost buys a materially stronger trust gate
+and a more complete hierarchy-legibility story, which is a good trade for a
+tool whose whole reason to exist is multi-tier/multi-repo persona
+orchestration reviewed by a human before it can govern future agent behavior.</p>
+<h2 id="bottom-line">Bottom line</h2>
+<p>Synthesized option 2 is the most complete answer to the two lenses this
+specific epic exists to get right (agent-provenance/trust-calibration,
+accessibility) — tied with option 3 there — and is strictly more complete
+than option 3 on the lens most tied to this tool's actual reason for
+existing (multi-tier/multi-repo hierarchy legibility), a difference verified
+by checking its claims against the underlying critique text rather than
+taking its own summary at face value. Option 1 is the most buildable and
+best serves raw operator click-count, but does so by measurably weakening the
+one interaction (human-approves-agent-output) this epic was explicitly
+commissioned to get right, which is disqualifying given design-discussion.md's
+own framing of that interaction as one of only two deliverables this epic
+exists to build. Option 3's control-surface economy is real but smaller than
+its own hierarchy-legibility shortfall.</p>
+<p><strong>pu-10, pu-11, and pu-12 build against synthesized option 2
+(<code>synthesized/option-2.md</code>, &quot;Trust-Gated Unified Queue&quot;).</strong></p>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Mnemosyne · MIT License</p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../../assets/motion.js"></script>
+</body>
+</html>

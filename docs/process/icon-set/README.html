@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The brief and the ten concepts — Mnemosyne Process</title>
+<meta name="description" content="Icon and mark design pass: The brief and the ten concepts.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/mnemosyne.css">
+<link rel="stylesheet" href="../../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.process-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: var(--space-3) 0; }
+.process-steps li { font-size: 0.85rem; padding: 0.2rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--sunk); }
+.process-steps li + li::before { content: "→ "; color: var(--accent); }
+.process-status { font-weight: 600; color: var(--accent); }
+.process-shots { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: var(--space-4) 0; }
+.process-shots figure { margin: 0; }
+.process-shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--sunk); }
+.process-shots figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.doc-content img { max-width: 100%; height: auto; }
+.source-note { font-size: 0.9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg> Mnemosyne</a>
+    <div class="links">
+      <a href="../../reference/index.html">Docs</a>
+      <a href="../../process/index.html" aria-current="page">Process</a>
+      <a href="../../quickstart.html">Quickstart</a>
+      <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="wrap">
+    <div>
+      <div class="breadcrumb"><a href="../../index.html">Home</a> / <a href="../index.html">Process</a> / <a href="../index.html#icon-set">Icon and mark</a> / The brief and the ten concepts</div>
+      <h1>The brief and the ten concepts</h1>
+    </div>
+  </div>
+</div>
+
+<div class="doc-content">
+
+<p class="source-note">Source: <a href="https://github.com/mdostal/mnemosyne/blob/main/.pHive/design/mnemosyne-icon-set/README.md"><code>.pHive/design/mnemosyne-icon-set/README.md</code></a> · part of the <a href="../index.html#icon-set">Icon and mark</a> design pass.</p>
+
+<p><strong>Purpose:</strong> favicon.ico + install/app icon, used across the board (standalone UI tab icon, any future packaged-app icon).</p>
+<p><strong>Generator:</strong> Gemini 3 Pro Image (&quot;Nano Banana Pro&quot;, model id <code>gemini-3-pro-image</code>), invoked via <code>portunus resolve --exec</code> — the API key was never read into this session's own context, only substituted directly into the <code>curl</code> subprocess's URL by the <code>portunus</code> CLI locally (see Portunus's own boundary-only injection convention). Key reference used: <code>personalsites-487021-google_generative_ai_api_key</code> (the only enabled Gemini-capable reference in the shared vault at generation time — reused for this one-time batch with the operator's explicit go-ahead, not a Mnemosyne-scoped key).</p>
+<p><strong>10 initial options</strong> (<code>options/</code>), 10 genuinely distinct visual concepts, not variations on one idea — warm amber-gold (#e0a952) line/flat art, dark-favicon-friendly, each independently prompted:</p>
+<ol>
+<li><code>icon-01-memory-spiral-brain.jpg</code> — continuous spiral line forming a brain silhouette</li>
+<li><code>icon-02-laurel-profile.jpg</code> — abstracted laurel-wreathed classical profile</li>
+<li><code>icon-03-neural-node-network.jpg</code> — small knowledge-graph / constellation of nodes</li>
+<li><code>icon-04-scroll-quill.jpg</code> — rolled scroll + quill mark</li>
+<li><code>icon-05-infinity-recall-loop.jpg</code> — bold infinity/figure-eight ribbon</li>
+<li><code>icon-06-hourglass-memory.jpg</code> — hourglass with falling memory-dots</li>
+<li><code>icon-07-owl-minimal.jpg</code> — reduced geometric owl face</li>
+<li><code>icon-08-ancient-urn-vessel.jpg</code> — two-handled amphora silhouette</li>
+<li><code>icon-09-monogram-m-thread.jpg</code> — an M built from one continuous thread</li>
+<li><code>icon-10-concentric-memory-rings.jpg</code> — concentric rings radiating from a center dot</li>
+</ol>
+<p>Saved as JPEG (the model renders &quot;transparent background&quot; as a literal drawn checkerboard rather than true alpha — confirmed via PIL, <code>mode: RGB</code>, no alpha channel). This is fine for the review pass below; whichever option is ultimately chosen gets background-keyed to a real transparent PNG (and rasterized to a proper multi-resolution <code>.ico</code>) as a separate finishing step, not part of this review.</p>
+<p><strong>Next step (queued, not run yet — operator: &quot;after the rest of the work tonight&quot;):</strong> a multi-swarm design-review pass mirroring <code>mnemosyne-persona-ux</code>'s own <code>pu-01</code> process exactly — multiple named-persona/lens reviewers independently judge all 10 options, their combined feedback synthesizes down to 3 refined finalists, and the operator makes the final pick from those 3 (not from all 10). See <code>.pHive/epics/mnemosyne-icon-set-review/</code> once filed for the concrete ticket breakdown.</p>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Mnemosyne · MIT License</p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../../assets/motion.js"></script>
+</body>
+</html>

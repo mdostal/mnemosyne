@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round 2: glanceable-monitoring critique (the deciding lens) — Mnemosyne Process</title>
+<meta name="description" content="Dashboard redesign design pass: Round 2: glanceable-monitoring critique (the deciding lens).">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/mnemosyne.css">
+<link rel="stylesheet" href="../../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.process-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: var(--space-3) 0; }
+.process-steps li { font-size: 0.85rem; padding: 0.2rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--sunk); }
+.process-steps li + li::before { content: "→ "; color: var(--accent); }
+.process-status { font-weight: 600; color: var(--accent); }
+.process-shots { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: var(--space-4) 0; }
+.process-shots figure { margin: 0; }
+.process-shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--sunk); }
+.process-shots figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.doc-content img { max-width: 100%; height: auto; }
+.source-note { font-size: 0.9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg> Mnemosyne</a>
+    <div class="links">
+      <a href="../../reference/index.html">Docs</a>
+      <a href="../../process/index.html" aria-current="page">Process</a>
+      <a href="../../quickstart.html">Quickstart</a>
+      <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="wrap">
+    <div>
+      <div class="breadcrumb"><a href="../../index.html">Home</a> / <a href="../index.html">Process</a> / <a href="../index.html#ui-redesign">Dashboard redesign</a> / Round 2: glanceable-monitoring critique (the deciding lens)</div>
+      <h1>Round 2: glanceable-monitoring critique (the deciding lens)</h1>
+    </div>
+  </div>
+</div>
+
+<div class="doc-content">
+
+<p class="source-note">Source: <a href="https://github.com/mdostal/mnemosyne/blob/main/.pHive/design/mnemosyne-ui-redesign/round2/critiques/glanceable-monitoring.md"><code>.pHive/design/mnemosyne-ui-redesign/round2/critiques/glanceable-monitoring.md</code></a> · part of the <a href="../index.html#ui-redesign">Dashboard redesign</a> design pass.</p>
+
+<p><strong>Question asked of every candidate:</strong> while an operator's attention is elsewhere on the
+page (or off it), how much real state from Liveliness / Settings / Operations (and, by
+extension, the other monitoring surfaces) stays passively visible, versus how much is
+fully hidden and requires a click before <em>any</em> information is available? Where a
+round-1 fix added a status signal specifically to close that gap, does the signal
+actually work — correct at rest, correct under collapse, and semantically honest (no
+color reused across different severities)?</p>
+<p>Read directly from the four current HTML files; no screenshots, no reliance on the
+round-1 writeups.</p>
+<hr>
+<h2 id="1-collapsible-clusters-hardened">1. Collapsible Clusters (hardened)</h2>
+<p><code>collapsible-clusters-hardened.html</code></p>
+<p><strong>Structure.</strong> Three <code>&lt;details class=&quot;cluster&quot; open&gt;</code> accordions — System (Liveliness,
+Settings, Operations), Memory (Lanes, Search, Graph, Memory Levels), Personas
+(Personas) — each with a sticky jump-nav (<code>#cluster-nav</code>, lines 59–106) above them.
+All three ship <code>open</code> in this mockup (lines 533, 610, 719), so in the <em>default</em> state
+every panel's full detail is on-screen exactly like a flat document.</p>
+<p><strong>Round-1 fix check — &quot;missing status signal on collapse.&quot;</strong> Confirmed fixed at the
+mechanism level: each <code>&lt;summary&gt;</code> now carries a <code>.cluster-status-dot</code> (lines 533–534,
+610–611, 719–720), e.g.:</p>
+<pre><code>&lt;summary&gt;&lt;span class=&quot;cluster-status-dot pass&quot; title=&quot;All System panels passing&quot;&gt;&lt;/span&gt;System …&lt;/summary&gt;</code></pre>
+<p>Because a <code>&lt;summary&gt;</code> is the only part of a closed <code>&lt;details&gt;</code> that stays rendered, this
+dot <strong>does</strong> survive collapse — collapsing &quot;System&quot; no longer blacks out its status the
+way round 1 flagged. That gap is genuinely closed.</p>
+<p><strong>But the fix only buys 3 bits of resolution for 8 panels.</strong> The clusters bundle 3, 4,
+and 1 panels respectively. A single dot on &quot;Memory&quot; cannot tell you <em>which</em> of Lanes /
+Search / Graph / Memory Levels is the problem — you still have to expand and
+visually re-scan all four. Compare this to a per-panel signal (sidebar-glanceable):
+this candidate trades resolution for simplicity of the nav.</p>
+<p><strong>A found inconsistency that undercuts the fix's trustworthiness.</strong> The Personas
+cluster dot is styled <code>review</code> (amber, &quot;2 persona drafts need review,&quot; line 720), but
+the panel underneath it uses the <code>pass</code> (green) status class with text that undersells
+the same fact:</p>
+<pre><code>&lt;p class=&quot;panel-status pass&quot;&gt;9 personas (2 pending review)&lt;/p&gt;   &lt;!-- line 725 --&gt;</code></pre>
+<p>An operator who glances at the amber dot, expects a problem, expands the cluster, and
+is met with a green &quot;pass&quot; line has just learned the dot oversells severity relative to
+the content it summarizes — exactly the kind of mismatch that erodes trust in a passive
+glance over time. It's a smaller version of the same &quot;signal says one thing, content
+says another&quot; defect round 1 found in sidebar-glanceable's persona badge, just moved to
+a different pair of elements.</p>
+<p><strong>Other note.</strong> Operations (bundled inside &quot;System&quot;) has no <code>panel-status</code> line at all
+(lines 566–602) — no candidate models a health signal for it, so this isn't a
+differentiator, just a shared blind spot worth flagging once.</p>
+<hr>
+<h2 id="2-sidebar-glanceable-hardened">2. Sidebar Glanceable (hardened)</h2>
+<p><code>sidebar-glanceable-hardened.html</code></p>
+<p><strong>Structure.</strong> A persistent left <code>nav#panel-nav</code> (<code>role=&quot;tablist&quot;</code>, line 467) lists all
+8 panels as buttons, each carrying its own <code>.status-badge</code> (lines 471, 475, 479, 483,
+487, 491, 495, 499). Only one <code>section.panel</code> is <code>display: block</code> at a time (<code>.panel {
+display: none }</code> / <code>.panel.active { display: block }</code>, lines 159–168); the rest are
+fully hidden from the DOM's rendered output regardless of scroll position.</p>
+<p><strong>Round-1 fix check — ARIA tab semantics.</strong> Confirmed fixed: real <code>role=&quot;tablist&quot;</code> /
+<code>role=&quot;tab&quot;</code> / <code>role=&quot;tabpanel&quot;</code>, <code>aria-selected</code>, <code>aria-controls</code>, <code>aria-labelledby</code>,
+<code>tabindex=&quot;0&quot;</code> are all present and correctly paired (lines 467–499 ↔ 506–920). This is
+an accessibility fix, not directly a glanceable-monitoring one, but it doesn't
+regress anything here.</p>
+<p><strong>Round-1 fix check — no-JS fallback.</strong> Confirmed fixed, and it happens to matter for
+this lens: <code>&lt;noscript&gt;&lt;style&gt;.panel { display: block !important; }&lt;/style&gt;&lt;/noscript&gt;</code>
+(line 938) means that <em>without JS</em> every panel renders simultaneously, converging on
+the same &quot;everything visible&quot; pattern as minimal-jump-chips/hybrid. With JS running
+(the expected case), the tab behavior (lines 923–936) is back to single-panel-visible.</p>
+<p><strong>Round-1 fix check — review/fail badge color.</strong> Confirmed fixed at the nav-badge
+layer: <code>.status-badge.review</code> uses <code>--accent</code> (amber) and is visually distinct from
+<code>.status-badge.fail</code> (red) — see lines 146–148, and the Personas nav badge correctly
+reads <code>&lt;span class=&quot;status-badge review&quot;&gt;review&lt;/span&gt;</code> (line 495).</p>
+<p><strong>But the fix is incomplete — it wasn't applied to the panel's own status line.</strong>
+Inside the Personas panel itself, the equivalent status text still uses the <em>old</em>,
+unfixed wording and color:</p>
+<pre><code>&lt;p class=&quot;panel-status fail&quot;&gt;fail — 2 drafts need review&lt;/p&gt;   &lt;!-- line 712 --&gt;</code></pre>
+<p>So the sidebar badge (glanceable surface) now correctly says &quot;review&quot; in amber, but
+clicking into that same panel shows a red &quot;fail&quot; line describing the identical
+condition. This is a real, still-live half-fix: the exact color-semantics bug round 1
+cited was patched in one component and left in the other. For <em>this</em> lens specifically
+it matters less than it would for visual-identity-cohesion, because the glanceable
+surface (the badge) is the one that got fixed — but it does mean an operator's glance
+and their subsequent click tell contradictory stories, which is its own kind of
+glanceability failure (you can no longer trust that opening a panel confirms what the
+badge implied).</p>
+<p><strong>Structural ceiling for this lens.</strong> Even fully fixed, this is a single-active-panel
+pattern: at any moment 7 of 8 panels have zero content rendered — not just collapsed,
+literally <code>display:none</code> (line 160) — and every one of Liveliness/Settings/Search/
+Graph/Operations/Personas/Memory Levels' actual detail (the six-line health checklist,
+the config <code>dl</code>, the search result table, the graph inspector, the reindex form) is
+fully invisible and gated behind a click except for the one active tab. The sidebar
+gives you a good one-line-per-panel <em>status summary</em> — best resolution of the four
+candidates — but it is a summary, not the underlying state. This is the largest amount
+of real state rendered click-gated of the four candidates, by construction of the tab
+pattern itself; no amount of ARIA/badge-color fixing changes that trade-off.</p>
+<hr>
+<h2 id="3-minimal-jump-chips-unchanged-base">3. Minimal Jump Chips (unchanged base)</h2>
+<p><code>minimal-jump-chips-unchanged.html</code></p>
+<p><strong>Structure.</strong> No collapsing, no tabs, no <code>display:none</code> anywhere for panel content.
+<code>nav#jump-chips</code> (lines 496–504) is a sticky set of anchor links into one continuous
+document; every one of the 8 <code>&lt;section class=&quot;panel&quot;&gt;</code> blocks renders its full content
+unconditionally, all the time. Nothing is behind a click — the only &quot;cost&quot; to see any
+given panel is scroll position, not an interaction.</p>
+<p><strong>Round 1 assessment holds up on rereading</strong>: this genuinely is maximal glanceability
+by construction. Liveliness's full 6-line checklist, Settings' full <code>dl</code>, the Search
+result table, the Graph node inspector, the persona table with Live/Needs-review/
+History rows — all simultaneously present in the DOM with no gating.</p>
+<p><strong>What's still missing (a nav-level gap, not a content-hiding one).</strong> The chips
+themselves carry no status information — <code>&lt;a href=&quot;#liveliness&quot;&gt;&lt;span
+class=&quot;chip-dot&quot;&gt;&lt;/span&gt;Liveliness&lt;/a&gt;</code> (line 497) and identically for all 8 — just a
+uniform amber dot. So you cannot tell from the sticky nav alone, without scrolling,
+whether anything is currently degraded. This was called out in round 1 as a
+nav-wayfinding gap; it's real, but it's a lesser defect for <em>this specific lens</em> than
+for sidebar/collapsible-clusters, because nothing here requires a click to reveal — a
+scroll (not an interaction, no state change) still surfaces it.</p>
+<p><strong>An unfixed color-semantics wrinkle that does bear on this lens.</strong> The Memory Levels
+table reuses the &quot;needs review&quot; pill class to also mean &quot;degraded&quot;:</p>
+<pre><code>&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;File doc store&lt;/td&gt;&lt;td class=&quot;mono-col&quot;&gt;flat files&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;status-pill needs-review&quot;&gt;Degraded&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;   &lt;!-- line 929 --&gt;</code></pre>
+<p><code>.status-pill.needs-review</code> is amber (line 434) — the same amber used for a persona
+draft awaiting review (lines 799, 824). At a glance, color alone can no longer
+distinguish &quot;an actual store outage&quot; from &quot;a routine draft waiting on a human.&quot; The
+text still says &quot;Degraded&quot; so the information isn't literally hidden, but the
+glance-by-color heuristic this whole lens cares about is compromised — an operator
+scanning for amber-vs-red severity will misjudge this row every time.</p>
+<hr>
+<h2 id="4-hybrid-finalist-3-rings-finalist-2-graph-colors">4. Hybrid (finalist-3 rings + finalist-2 graph colors)</h2>
+<p><code>hybrid-rings-original-graph-colors.html</code></p>
+<p><strong>Structure.</strong> This is minimal-jump-chips' base, explicitly preserved unchanged per
+its own header comment (lines 1–9): same flat, always-rendered <code>main</code>, same
+<code>.panel-status</code> idiom, same panel order. Nothing added here removes visibility from
+Liveliness/Settings/Operations or any other panel — confirmed by inspection: <code>main &gt;
+.panel</code> has no <code>display:none</code> rule anywhere in the stylesheet, and the only
+<code>&lt;details&gt;</code> in the whole document besides the pre-existing <code>personas-glossary</code> is
+<code>#persona-tools</code> (line 947), which wraps only the <em>write</em>-oriented draft-editing form
+and the retrieval-stack sub-content — the real, read-oriented persona status table
+(Live/Needs-review/History rows, lines 866–936) sits above it, fully visible,
+untouched. It also defaults <code>open</code> (line 947), so even that one collapse point starts
+expanded.</p>
+<p><strong>Round-1-gap fix — nav status rings.</strong> <code>nav#jump-chips</code> chips now carry
+<code>chip-pass</code>/<code>chip-fail</code> classes with a colored ring around the dot (lines 186–187):</p>
+<pre><code>nav#jump-chips a.chip-pass .chip-dot { box-shadow: 0 0 0 3px rgba(79, 209, 122, 0.45); }
+nav#jump-chips a.chip-fail .chip-dot { box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.55); }</code></pre>
+<p>Checked every chip against its panel's real <code>.panel-status</code> text for faithfulness
+(not fabricated at the nav level, per the file's own comment at lines 181-184):
+Liveliness/Settings/Lanes/Personas → <code>panel-status pass</code> → <code>chip-pass</code> (lines 612, 622,
+634, 828 ↔ 601–604, 608); Memory Levels → <code>panel-status fail</code> (&quot;1 store degraded,&quot; line</p>
+<ol start="1028">
+<li>→ <code>chip-fail</code> (line 609); Search/Graph/Operations have no status text at all in
+any candidate, and correctly get <strong>no</strong> ring rather than a fabricated one (line
+606–608). This closes minimal-jump-chips' one real nav-glance gap without touching the
+full-visibility guarantee: you now get real per-panel severity at a glance from the
+sticky nav <em>and</em> full detail is still one scroll (not a click) away for anything the
+ring flags.</li>
+</ol>
+<p><strong>Round-1-gap fix — the amber-ambiguity color bug.</strong> The Memory Levels &quot;Degraded&quot; row
+now uses a dedicated, distinct class:</p>
+<pre><code>.status-pill.degraded { background: rgba(255, 107, 107, 0.15); color: var(--fail); }   &lt;!-- line 499 --&gt;
+…
+&lt;span class=&quot;status-pill degraded&quot;&gt;Degraded&lt;/span&gt;   &lt;!-- line 1047 --&gt;</code></pre>
+<p>red, separate from <code>.status-pill.needs-review</code> (amber, line 493) used for persona
+drafts. This is the exact defect flagged in minimal-jump-chips above, fixed here —
+color now reliably tracks severity across both persona-review and store-health states.</p>
+<p><strong>Net effect for this lens.</strong> Same zero-click, fully-flat visibility as
+minimal-jump-chips (nothing hidden behind an interaction, ever), plus a working,
+verified, panel-sourced ring signal in the nav, plus the one color-semantics bug that
+survived in minimal-jump-chips is fixed here. The optional IntersectionObserver
+scroll-spy (lines 1058–1084) is explicitly guarded (<code>if (!('IntersectionObserver' in
+window)) return;</code>) and every chip degrades to a plain anchor if it never runs — so
+glanceability doesn't regress even with JS off, unlike sidebar-glanceable where the
+base (non-noscript) experience is single-panel.</p>
+<hr>
+<h2 id="ranking-for-this-lens">Ranking for this lens</h2>
+<ol>
+<li><p><strong>Hybrid (finalist-3 rings + finalist-2 graph colors)</strong> — strictly dominates
+minimal-jump-chips for this lens: identical zero-click, always-rendered full detail
+for every panel, plus a verified, non-fabricated per-panel status ring in the sticky
+nav, plus the amber-severity-ambiguity bug fixed. No content is ever gated behind a
+click; the one collapse point (<code>#persona-tools</code>) never touches monitoring content
+and defaults open.</p></li>
+<li><p><strong>Minimal Jump Chips (unchanged base)</strong> — still nothing is behind a click; full
+detail for all 8 panels is simultaneously on-page. Loses to Hybrid only on two
+points: no status-at-a-glance in the nav itself (must scroll to learn anything), and
+the unfixed amber/&quot;needs-review&quot;-doubles-as-&quot;degraded&quot; ambiguity in the Memory
+Levels table.</p></li>
+<li><p><strong>Collapsible Clusters (hardened)</strong> — the round-1 fix genuinely works (the cluster
+summary dot survives collapse, closing the literal &quot;went invisible&quot; bug), so this
+is no longer disqualified the way round 1's critique implied. But it caps out at 3
+status bits for 8 panels (much coarser than sidebar's 8 badges or hybrid's per-panel
+rings), and a real, newly-observed mismatch between the Personas cluster's <code>review</code>
+dot and its own panel's <code>pass</code>-styled status line undercuts confidence in the signal
+when you act on it.</p></li>
+<li><p><strong>Sidebar Glanceable (hardened)</strong> — ironically has the <em>best</em> per-panel status
+resolution of the four (a dedicated, now-correctly-colored badge for all 8 panels,
+always visible regardless of which tab is active) but the <em>worst</em> underlying
+structure for this lens: it is a single-active-panel tab view, so at any given
+moment 7 of 8 panels' full content is not merely collapsed but <code>display:none</code> —
+the largest amount of real state made click-gated of any candidate. The round-1
+fixes (ARIA, no-JS fallback, badge color) are all real and confirmed, but they
+patch the summary layer; they don't and can't change the fact that the detail layer
+is hidden by design. Worse, the round-1 review/fail color fix was applied only to
+the nav badge and not to the matching in-panel status line (still reads &quot;fail —2
+drafts need review&quot; in red at line 712), so the one place this candidate is
+supposed to <em>win</em> — trustworthy at-a-glance severity — has an internal
+contradiction the moment you act on it.</p></li>
+</ol>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Mnemosyne · MIT License</p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../../assets/motion.js"></script>
+</body>
+</html>

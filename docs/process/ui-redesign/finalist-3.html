@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finalist 3: rationale — Mnemosyne Process</title>
+<meta name="description" content="Dashboard redesign design pass: Finalist 3: rationale.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/mnemosyne.css">
+<link rel="stylesheet" href="../../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.process-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: var(--space-3) 0; }
+.process-steps li { font-size: 0.85rem; padding: 0.2rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--sunk); }
+.process-steps li + li::before { content: "→ "; color: var(--accent); }
+.process-status { font-weight: 600; color: var(--accent); }
+.process-shots { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: var(--space-4) 0; }
+.process-shots figure { margin: 0; }
+.process-shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--sunk); }
+.process-shots figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.doc-content img { max-width: 100%; height: auto; }
+.source-note { font-size: 0.9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg> Mnemosyne</a>
+    <div class="links">
+      <a href="../../reference/index.html">Docs</a>
+      <a href="../../process/index.html" aria-current="page">Process</a>
+      <a href="../../quickstart.html">Quickstart</a>
+      <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="wrap">
+    <div>
+      <div class="breadcrumb"><a href="../../index.html">Home</a> / <a href="../index.html">Process</a> / <a href="../index.html#ui-redesign">Dashboard redesign</a> / Finalist 3: rationale</div>
+      <h1>Finalist 3: rationale</h1>
+    </div>
+  </div>
+</div>
+
+<div class="doc-content">
+
+<p class="source-note">Source: <a href="https://github.com/mdostal/mnemosyne/blob/main/.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-3.md"><code>.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-3.md</code></a> · part of the <a href="../index.html#ui-redesign">Dashboard redesign</a> design pass.</p>
+
+<p><strong>File:</strong> <code>synthesized/finalist-3.html</code>
+<strong>Base:</strong> <code>minimal-jump-chips</code> (structure, order, and idioms preserved almost unchanged)
+<strong>Nature of the change:</strong> refinement, not a hybrid of structural patterns — no JS single-active-panel switching (sidebar-glanceable) or cluster-bundling (collapsible-clusters) was imported. Five targeted, critique-cited fixes are layered on top of the minimal-jump-chips base.</p>
+<h2 id="why-minimal-jump-chips-as-the-base">Why minimal-jump-chips as the base</h2>
+<p>Tallying the seven lens critiques by which option each ranked <strong>first</strong>:</p>
+<table>
+<thead><tr><th>Option</th><th>#1 rankings</th><th>Lenses</th></tr></thead>
+<tbody>
+<tr><td>minimal-jump-chips</td><td>3</td><td>glanceable-monitoring, accessibility, consistency-with-existing-conventions</td></tr>
+<tr><td>collapsible-clusters</td><td>2</td><td>visual-identity-cohesion, build-feasibility</td></tr>
+<tr><td>sidebar-glanceable</td><td>2</td><td>navigation-wayfinding, scale-realism</td></tr>
+</tbody>
+</table>
+<p>minimal-jump-chips is the only option that wins outright on the three lenses most directly about whether the redesign is <em>sound</em> rather than merely <em>fast to navigate</em>: it never hides real content, it's the most accessible, and it's the most faithful to the app's own existing conventions. Specifically:</p>
+<ul>
+<li><strong>glanceable-monitoring</strong>: &quot;minimal-jump-chips.html: No collapsing, no active-panel JS anywhere (verified: no <code>display:none</code> panel rule, no script tag at all) — all 8 panels' full real content render simultaneously, always. ... Nothing is ever gated behind a click; the only cost is scroll distance.&quot; Ranked it <strong>strongest</strong> of the three, ahead of collapsible-clusters and sidebar-glanceable.</li>
+<li><strong>accessibility</strong>: &quot;minimal-jump-chips.html — No JavaScript at all; every panel stays in one flat document so DOM order, tab order, and visual order always match. ... the only option with fully correct label/<code>&lt;form&gt;</code> hygiene everywhere.&quot; Ranked it <strong>first</strong>, ahead of collapsible-clusters (&quot;a close second ... let down by unlabeled forms&quot;) and sidebar-glanceable (&quot;last ... its core interaction model ... means screen-reader users can't tell which sidebar item is active&quot;).</li>
+<li><strong>consistency-with-existing-conventions</strong>: &quot;minimal-jump-chips: leaves every load-bearing convention untouched — same panel IDs, same <code>&lt;h2&gt;</code> (undemoted), same <code>.panel-status</code>, same flat always-visible document order, same lone <code>&lt;details&gt;</code> glossary. Its only addition (a jump-chip bar) is small, additive, and reversible.&quot; Ranked it <strong>strongest</strong>, versus sidebar-glanceable's container being &quot;the biggest invention ... most likely to read as a different product ... than Mnemosyne.&quot;</li>
+</ul>
+<p>It also placed <strong>second</strong> (not last) on two more lenses — navigation-wayfinding (&quot;a close second ... it matches sidebar-glanceable on raw click-to-target precision&quot;) and visual-identity-cohesion (&quot;most complete/systematic amber application&quot;). Its only clear &quot;weakest of three&quot; placements are scale-realism and (on source-level defects, not pattern choice) build-feasibility — both addressed below rather than left as-is.</p>
+<h2 id="the-five-fixes-each-tied-to-a-specific-critique-finding">The five fixes, each tied to a specific critique finding</h2>
+<p><strong>1. Document wrapper + button types (build-feasibility).</strong>
+The original file &quot;has no <code>&lt;!doctype&gt;</code>/<code>&lt;html&gt;</code>/<code>&lt;head&gt;</code>/<code>&lt;body&gt;</code> wrapper — it's an unclosed fragment,&quot; and three buttons (&quot;Add lane,&quot; &quot;Search,&quot; &quot;Save draft&quot;) &quot;use <code>&lt;button type=&quot;submit&quot;&gt;</code> inside bare, action-less <code>&lt;form&gt;</code>s — a landmine where incomplete JS wiring causes a full page reload that silently discards form state, inconsistent with every other button in the same file which correctly uses <code>type=&quot;button&quot;</code>.&quot; Finalist 3 adds the full document wrapper and changes all three buttons to <code>type=&quot;button&quot;</code>, matching every other button already in the file.</p>
+<p><strong>2. Per-chip status rings (navigation-wayfinding).</strong>
+&quot;[minimal-jump-chips] doesn't shrink or isolate the page — it's fast travel over the same 'ungodly long list,' with no status-at-a-glance in the nav.&quot; Finalist 3 adds a thin pass/fail ring around each chip's existing dot, sourced only from that panel's own real status text (Liveliness/Settings/Lanes/Personas = pass, Memory Levels = fail because one store is genuinely degraded). The dot itself stays amber-filled, preserving the trait visual-identity-cohesion praised in this option (&quot;most complete/systematic amber application ... always-lit chip dots&quot;).</p>
+<p><strong>3. Optional scroll-spy (scale-realism + build-feasibility, together).</strong>
+Scale-realism noted the &quot;sticky chip bar has no active/current-section indication, so once a real-sized Personas panel makes the page much longer, there's no relief valve and weak wayfinding once scrolled deep inside it.&quot; A small <code>IntersectionObserver</code> now highlights the current chip as you scroll. Per build-feasibility's warning about the <em>other</em> option — &quot;sidebar-glanceable.html ... is the only option whose basic navigability is load-bearing on that script executing without error — since inactive panels are <code>display: none</code>, a JS failure hides 7 of 8 panels entirely&quot; — this addition is deliberately non-load-bearing: every chip is still a plain working <code>#anchor</code> and every panel stays visible with the script absent, so finalist 3 does not inherit that risk.</p>
+<p><strong>4. Persona draft-tools <code>&lt;details&gt;</code> (scale-realism, addressed without collapsible-clusters' mistake).</strong>
+Scale-realism's core complaint about minimal-jump-chips was &quot;most conservative — all panels always visible, no collapse mechanism anywhere ... no relief valve.&quot; The fix reuses the one collapse idiom that's actually native to the app — the same <code>&lt;details&gt;</code> element already used for <code>#personas-glossary</code>, which accessibility-lens called &quot;the most robust HTML-native pattern available.&quot; A second <code>&lt;details id=&quot;persona-tools&quot;&gt;</code> now wraps the write-oriented draft form plus the read-only Retrieval Layer Stack / Level 0 pointer — the least frequently needed, bulkiest part of the single densest panel. Critically, this collapses <em>only</em> Personas' own tail content. It deliberately does <strong>not</strong> copy collapsible-clusters' mistake, per glanceable-monitoring: &quot;the 'System' cluster bundles Liveliness + Settings + Operations behind a single collapse toggle — exactly the three panels flagged as needing to stay visible ... collapsing hides all three with zero passive fallback.&quot; Those three panels are never touched here. Nor does it copy collapsible-clusters' nav-wayfinding failure mode (&quot;all three <code>&lt;details&gt;</code> clusters ship <code>open</code> by default, so there's no length reduction out of the box ... the collapse affordance ... isn't actually being used to solve the stated complaint as shipped&quot;) — the affordance in finalist 3 targets exactly the panel scale-realism identified as oversized, not an arbitrary grouping.</p>
+<p><strong>5. Graph node + Memory Levels color fixes (visual-identity-cohesion).</strong>
+Two distinct color-semantics bugs were flagged and fixed:</p>
+<ul>
+<li>&quot;All three files also reuse <code>--fail</code> (red) and <code>--pass</code> (green) for unrelated graph node interaction states (selected/focus) in their inline SVG graphs (sidebar-glanceable and minimal-jump-chips only ...).&quot; Finalist 3 introduces dedicated <code>--node-selected</code> / <code>--node-focus</code> tokens so the graph's selection/focus states no longer borrow the same reds/greens that mean &quot;failing&quot;/&quot;passing&quot; everywhere else in the UI.</li>
+<li>&quot;[minimal-jump-chips] is the only option that stretches amber into health-status meaning — the Memory Levels table uses the same amber 'needs-review' pill class to label a store as 'Degraded,' directly under three green 'Active' rows ... it borrows a job <code>--fail</code> (red) should be doing.&quot; Finalist 3 adds a distinct <code>.status-pill.degraded</code> (red, <code>--fail</code>) separate from <code>.status-pill.needs-review</code> (amber), so a genuine store failure is never rendered in the same color as a pending human-review draft. This also lets the new Memory Levels nav chip legitimately carry a fail-ring (fix #2) without reintroducing the exact defect visual-identity-cohesion found in sidebar-glanceable — &quot;a permanent red <code>fail</code> badge on the Personas nav item for '2 drafts need review' (not an actual failure).&quot; The Personas chip in finalist 3 stays pass/green precisely because pending drafts are a workflow count, not a failure; only Memory Levels, which has a real degraded store, gets the red ring.</li>
+</ul>
+<h2 id="what-was-deliberately-not-imported">What was deliberately <em>not</em> imported</h2>
+<ul>
+<li><strong>sidebar-glanceable's single-active-panel JS pattern</strong> — rejected on accessibility (&quot;no <code>role=&quot;tab&quot;</code>/<code>aria-selected</code> ... focus-order detour&quot;), consistency (&quot;no precedent&quot; for hide/show panel switching or pill badges in the live app, &quot;most likely to read as a different product&quot;), glanceable-monitoring (hides 7 of 8 panels at any moment), and build-feasibility (navigability load-bearing on JS).</li>
+<li><strong>collapsible-clusters' cluster-bundling</strong> — rejected on navigation-wayfinding (only 3 nav targets for 8 panels, ships open by default so provides no actual reduction) and glanceable-monitoring (bundles the three panels that most need to stay passively visible under one toggle). Its one strongest trait — genuinely disciplined color use, e.g. &quot;keeps per-row status as plain uncolored text&quot; and the amber/red Approve-Discard pairing being &quot;the best-judged use of the three colors together in the whole set&quot; — was judged not worth restructuring the whole table/pill system to import, given the two concrete color bugs it actually has (fix #5) were cheaper and more targeted to resolve directly.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>Rendered <code>file:///tmp/mnemosyne-worktrees/ui-redesign-review/.pHive/design/mnemosyne-ui-redesign/synthesized/finalist-3.html</code> in the Playwright browser — all 8 panels render with full realistic density (9-column Search table, real inline SVG impact graph, dense Personas identity table + open draft-tools disclosure), jump chips show status rings, and a full-page screenshot was saved to <code>synthesized/finalist-3.png</code>.</p>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Mnemosyne · MIT License</p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../../assets/motion.js"></script>
+</body>
+</html>
