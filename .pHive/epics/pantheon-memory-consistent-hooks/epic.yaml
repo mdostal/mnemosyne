@@ -1,6 +1,6 @@
 name: pantheon-memory-consistent-hooks
 title: Consistent Memory + Auto-loading Recall Hooks
-target_codebase: /Users/dostal/.minerva/runs/d0aee757-47fc-4df8-98dc-c61b726bf01f/workspace
+target_codebase: /Users/example/.minerva/runs/d0aee757-47fc-4df8-98dc-c61b726bf01f/workspace
 methodology: tdd
 version_bump: minor
 sidecar_retention: committed

@@ -51,7 +51,7 @@ ambiguous).
 verified to exist.** `research-brief.md` §4/`design-discussion.md` §2.1
 step 5 assert a new Python function will "create the Qdrant collection via
 swarm-memory's own collection-create path" — but `swarm-memory` lives in a
-sibling repo (`~/Documents/work/dostal/code/swarm-memory`, per
+sibling repo (`~/code/swarm-memory`, per
 `m-08`'s own `key_files`), never read by this research pass. This is an
 assumption, not a confirmed fact. Does a `swarm-memory` collection-create
 CLI verb actually exist, or does the new Python module need to talk to the

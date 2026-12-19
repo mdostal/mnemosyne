@@ -76,7 +76,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: skills/mnemosyne-standalone/SKILL.md
       purpose: "The one existing skill in this repo -- explicitly stateless/table-driven, the contrast this new skill's multi-turn nature departs from deliberately."

@@ -49,7 +49,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/persona-store-global.ts
       purpose: "globalPersonaPath's <root>/<tier>/<scopeId>.yaml convention (lines 61-67) -- listGlobalPersonas readdirs over <root>/<tier>/*.yaml for each of the 3 global tiers."

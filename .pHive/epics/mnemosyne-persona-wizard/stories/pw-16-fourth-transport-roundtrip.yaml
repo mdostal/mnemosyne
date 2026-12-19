@@ -64,7 +64,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: test/persona-cross-transport.mjs
       purpose: "pw-08's existing 3-transport round-trip matrix -- extended here to 4."

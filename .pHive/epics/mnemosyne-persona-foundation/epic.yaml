@@ -1,6 +1,6 @@
 name: mnemosyne-persona-foundation
 title: Data-driven, two-tier persona storage for Layer 1 + a safe sync-invocation mechanism
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: tdd
 version_bump: minor
 

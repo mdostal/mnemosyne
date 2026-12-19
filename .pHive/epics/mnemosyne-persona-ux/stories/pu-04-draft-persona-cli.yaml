@@ -89,7 +89,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-persona.mjs
       purpose: "The canonical CLI implementation layer -- existing create/sync/seed/show/resolve-remember-scope subcommands' exact dispatch and lib/mnemosyne/layer1/*.ts import shape this ticket's new draft subcommand group follows identically."

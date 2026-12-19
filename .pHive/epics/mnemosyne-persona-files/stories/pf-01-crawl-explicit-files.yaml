@@ -64,7 +64,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: skills/mnemosyne-persona-interview/crawl-context.mjs
       purpose: "capExcerpt()/assembleSourceSummary() (the exact truncation/assembly logic this story reuses) and crawlBoundedContext()'s own parent-ref CLI-subprocess mechanism (the pattern this story's parentRef handling mirrors)."

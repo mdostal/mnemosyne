@@ -65,7 +65,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-reindex.mjs
       purpose: "An existing, real precedent for an operator-triggered '(re)build an index' CLI verb in this exact repo — the closest shape to mirror, even though it targets a different store (vector, not the file layer)."

@@ -49,7 +49,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/dostal/.minerva/runs/d0aee757-47fc-4df8-98dc-c61b726bf01f/workspace
+  codebase: /Users/example/.minerva/runs/d0aee757-47fc-4df8-98dc-c61b726bf01f/workspace
   tech_stack:
     runtime: Node.js
     testing: Custom (no framework)

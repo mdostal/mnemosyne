@@ -69,7 +69,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/level0.ts
       purpose: "DEFAULT_LEVEL0_PATH — the exact '~/.mnemosyne/<file>' operator-global convention this story's registry path mirrors."

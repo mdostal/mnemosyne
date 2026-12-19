@@ -12,7 +12,7 @@ here per its acceptance criterion #1, never left as an assumption):
    ``~/.local/pipx/venvs/swarm-memory``; confirmed by running the actual
    binary, not by reading the sibling repo's source, which is not checked
    out on this machine at the path the story guessed --
-   ``~/Documents/work/dostal/code/swarm-memory`` does not exist here; the
+   ``~/code/swarm-memory`` does not exist here; the
    real, currently-installed swarm-memory package is the actual dependency
    ``VectorLayerAdapter.ts`` shells out to, so it is the authoritative
    source, not a stale guessed path) has these subcommands, confirmed via

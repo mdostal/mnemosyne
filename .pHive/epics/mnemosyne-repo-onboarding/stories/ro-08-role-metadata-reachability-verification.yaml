@@ -68,7 +68,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-persona.mjs
       purpose: "Existing `persona show` CLI verb — the independent read path this story verifies onboarding's persona seed is actually compatible with."

@@ -59,7 +59,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-persona.mjs
       purpose: "Existing sync/seed/show dispatcher (run(), lines 354-378) and show's exact import pattern for a store function (line 123) -- create follows the identical shape."

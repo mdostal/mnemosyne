@@ -111,7 +111,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: src/server.mjs
       purpose: "The exact, unmodified file this story's sidecar spawns — port 8477 default (line 86), serves /ui and the JSON/health routes; zero changes made to it by this story."

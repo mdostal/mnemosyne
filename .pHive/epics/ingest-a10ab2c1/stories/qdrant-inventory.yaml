@@ -51,14 +51,14 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/dostal/.minerva/runs/92f04492-2084-44e0-a2ad-efa1b5024b25/workspace
+  codebase: /Users/example/.minerva/runs/92f04492-2084-44e0-a2ad-efa1b5024b25/workspace
   tech_stack:
     languages: [python]
     frameworks: [qdrant-client]
   key_files:
     - path: ~/.config/swarm-memory/qdrant.key
       purpose: Qdrant Cloud API authentication key
-    - path: ~/Documents/work/dostal/code/swarm-memory/
+    - path: ~/code/swarm-memory/
       purpose: Reference implementation for Qdrant connection patterns
 
 files_to_modify:

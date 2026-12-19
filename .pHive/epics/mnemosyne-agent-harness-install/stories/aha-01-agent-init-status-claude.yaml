@@ -217,7 +217,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-install-hooks
       purpose: "The real, established idempotency/settings-merge pattern for modifying an operator's Claude Code environment -- reuse its conventions."

@@ -27,7 +27,7 @@ collections:
 - name: clients_memory
   entry_count: 34
   created_date: null
-- name: dostal_content
+- name: example_content
   entry_count: 378
   created_date: null
 - name: ffe_knowledge

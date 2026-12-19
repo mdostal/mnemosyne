@@ -54,7 +54,7 @@ steps:
   - id: research
     description: >
       Read the real swarm-memory CLI's --help output and its config file
-      schema (the sibling repo at ~/Documents/work/dostal/code/
+      schema (the sibling repo at ~/code/
       swarm-memory, per m-08's own key_files) to confirm: does a
       collection-create verb exist? Where does the scopes map actually
       live on disk (confirm the real path/format, not assumed to be
@@ -100,7 +100,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: mnemosyne/inventory/qdrant_inventory.py
       purpose: "Existing read-only HttpQdrantClient (list_collections, collection_info) — the base this story extends only if the swarm-memory-native path doesn't exist; never converted to read-write wholesale."

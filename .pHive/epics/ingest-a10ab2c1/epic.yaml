@@ -4,7 +4,7 @@ description: |
   Systematically ingest all scattered context (Qdrant collections, repos across FFE + mdostal,
   client deliverables, house/compound decisions, artifacts, future Gemini history) into
   Mnemosyne memory + org-tree through a staged pipeline.
-target_codebase: /Users/dostal/.minerva/runs/92f04492-2084-44e0-a2ad-efa1b5024b25/workspace
+target_codebase: /Users/example/.minerva/runs/92f04492-2084-44e0-a2ad-efa1b5024b25/workspace
 methodology: tdd
 version_bump: minor
 sidecar_retention: committed

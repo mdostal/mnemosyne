@@ -69,7 +69,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "#persona-form's existing markup -- the exact fields this story's new file input sits alongside."

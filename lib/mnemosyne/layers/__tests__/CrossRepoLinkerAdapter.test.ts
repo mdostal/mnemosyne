@@ -8,8 +8,8 @@ import { CrossRepoLinkerAdapter } from '../CrossRepoLinkerAdapter.js';
 //
 // Reproduces the STRUCTURAL shape of the real, validated finding this story
 // is built on (see .pHive/epics/mnemosyne-crossrepo-defaults/epic.yaml and
-// cr-02's story yaml): mdostal/personal-site defines a Sanity 'tool' document
-// type in sanity/schemas/tool.ts; mdostal/mdostal-tools-hub queries it via a
+// cr-02's story yaml): example-org/personal-site defines a Sanity 'tool' document
+// type in sanity/schemas/tool.ts; example-org/example-tools-hub queries it via a
 // GROQ template string (`_type == "tool"`) in src/lib/sanity.ts. Graphify's
 // AST-based cross-repo merge finds zero edges for this pairing (confirmed
 // real, 3-for-3 across repo pairs) because there is no import/package tie —
@@ -51,7 +51,7 @@ async function makeDefinerRepo(): Promise<string> {
   return root;
 }
 
-/** The consumer repo (shape of mdostal-tools-hub/src/lib/sanity.ts). */
+/** The consumer repo (shape of example-tools-hub/src/lib/sanity.ts). */
 async function makeConsumerRepo(): Promise<string> {
   const root = await makeTempRepo('consumer');
   await mkdir(path.join(root, 'src', 'lib'), { recursive: true });
@@ -149,7 +149,7 @@ describe('CrossRepoLinkerAdapter', () => {
       const adapter = new CrossRepoLinkerAdapter({
         repos: [
           { path: definerRoot, name: 'personal-site' },
-          { path: consumerRoot, name: 'mdostal-tools-hub' },
+          { path: consumerRoot, name: 'example-tools-hub' },
         ],
       });
 
@@ -168,7 +168,7 @@ describe('CrossRepoLinkerAdapter', () => {
 
       expect(usageHit).toBeDefined();
       expect(usageHit!.provenance.source).toBe(`${path.join(consumerRoot, 'src', 'lib', 'sanity.ts')}:1`);
-      expect(usageHit!.content).toContain('mdostal-tools-hub');
+      expect(usageHit!.content).toContain('example-tools-hub');
       expect(usageHit!.content).toContain('personal-site');
     });
 

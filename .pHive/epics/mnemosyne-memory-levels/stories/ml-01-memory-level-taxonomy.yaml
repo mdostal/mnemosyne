@@ -88,7 +88,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/tiers.ts
       purpose: "The 4-tier orchestration hierarchy this module must never relabel or number — read to confirm the exact tier vocabulary to explicitly exclude from this module's own language."

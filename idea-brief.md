@@ -70,7 +70,7 @@ with provenance; a write routes to the correct layer(s). Layers, top (meta) to b
 
 ## Build ON what exists (do not reinvent)
 
-- **Qdrant Cloud + `swarm-memory`** (`~/Documents/work/dostal/code/swarm-memory`) — the existing
+- **Qdrant Cloud + `swarm-memory`** (`~/code/swarm-memory`) — the existing
   vector engine (semantic search, scopes→collections, escalation ladder, code/docs impact graph,
   provenance, loud failure). Mnemosyne **adopts/wraps this as its vector + code-graph layers**,
   not a rewrite. Remote Qdrant Cloud key: `~/.config/swarm-memory/qdrant.key` (**do not wipe**).

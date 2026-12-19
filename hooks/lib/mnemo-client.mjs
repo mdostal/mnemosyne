@@ -162,7 +162,7 @@ export async function grep(query, scope, opts = {}) {
 //   PANTHEON_API_URL                 core-api; unset = the direct path below.
 //   MNEMOSYNE_HOOK_CALLER_TOKEN_TAGS selector; default the runtime-agent token.
 //   PANTHEON_SECRETS_SHARED_DIR      the runtime's own secrets dir (compose:
-//                                    /pantheon-secrets/multica-runtime[-dostal]).
+//                                    /pantheon-secrets/multica-runtime[-example]).
 
 /** pantheon-v2 config/pantheon-callers.yaml `runtime-agent` token selector. */
 export const RUNTIME_AGENT_TOKEN_TAGS = "provider=pantheon,kind=caller-token,caller=runtime-agent";

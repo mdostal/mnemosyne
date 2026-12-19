@@ -261,7 +261,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "Real current <header>/<nav id=\"jump-chips\"> structure (post v0.12.0) -- the exact insertion point for this ticket's new banner."

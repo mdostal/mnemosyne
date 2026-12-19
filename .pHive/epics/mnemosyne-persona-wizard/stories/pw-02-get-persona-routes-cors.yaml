@@ -73,7 +73,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/server.ts
       purpose: "Route table (lines 131-211), sendJson/badRequest convention (lines 69-80). This story's routes are this file's first import of persona.ts/persona-store-*.ts."

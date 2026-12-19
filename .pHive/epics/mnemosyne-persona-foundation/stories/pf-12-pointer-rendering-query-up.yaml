@@ -78,7 +78,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: docs/layer-architecture-v2-plan.md
       purpose: "The already-settled 'query up, never hold locally' principle (confirmed at line 35) this story enforces in code for the first time."

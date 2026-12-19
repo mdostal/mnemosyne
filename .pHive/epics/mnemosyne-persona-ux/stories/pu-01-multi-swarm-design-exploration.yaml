@@ -124,7 +124,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "The current Personas panel markup (lines 195-266, pw-03/pw-04/pw-17) -- what the redesign replaces. Option-generation dispatches must be briefed against this real current state."

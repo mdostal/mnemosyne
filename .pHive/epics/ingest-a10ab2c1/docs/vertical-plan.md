@@ -123,7 +123,7 @@
 
 ### Scope
 - **Inventory:** Artifacts (file-scan), client deliverables
-- **Scaffold:** Dostal/work/dostal-technology + Dostal/work/clients paths
+- **Scaffold:** Dostal/work/example-technology + Dostal/work/clients paths
 - **Ingest:** Artifacts → company KB, client work → enterprise/project layers
 - **Continuous Index:** File watchers on artifact dirs
 - **Verify:** Recall tests on artifacts + client metadata
@@ -147,7 +147,7 @@
    - Write inventory manifest
 
 2. **Artifact & Client Org-Tree Placement** (complexity: low)
-   - Define paths: Dostal/work/dostal-technology/{type}
+   - Define paths: Dostal/work/example-technology/{type}
    - Define paths: Dostal/work/clients/{client-name}
    - Implement placement rules
 

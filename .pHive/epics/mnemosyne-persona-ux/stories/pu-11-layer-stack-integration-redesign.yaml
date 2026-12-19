@@ -85,7 +85,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "#persona-layer-stack's existing markup (lines 276-307, pw-04) -- what this ticket re-homes into the new shell."

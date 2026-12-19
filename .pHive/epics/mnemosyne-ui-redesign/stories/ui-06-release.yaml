@@ -76,7 +76,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: .pHive/epics/mnemosyne-persona-files/stories/pf-08-full-suite-regression-release.yaml
       purpose: "Direct template for this closing ticket's rigor level -- this epic touches shared shell files at least as broadly as pf-08's, so it gets the same full regression treatment, not is-03's lighter scope."

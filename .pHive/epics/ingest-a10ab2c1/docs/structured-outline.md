@@ -32,7 +32,7 @@ Connect to Qdrant Cloud and inventory all existing collections. This is the disc
 - **Tech Stack:** Qdrant Cloud API, Python `qdrant-client` library
 - **Key Files:**
   - `~/.config/swarm-memory/qdrant.key` — Qdrant API key
-  - `~/Documents/work/dostal/code/swarm-memory/` — existing swarm-memory CLI (reference implementation)
+  - `~/code/swarm-memory/` — existing swarm-memory CLI (reference implementation)
 
 **Files to Modify:**
 - `file`: `.pHive/epics/ingest-a10ab2c1/inventory/qdrant-collections.yaml`
@@ -363,8 +363,8 @@ Inventory published artifacts (marketing, financial, positioning) and client del
 
 **Context:**
 - **Scan Candidates:**
-  - `~/Documents/work/dostal-technology/marketing/`
-  - `~/Documents/work/dostal-technology/financial/`
+  - `~/Documents/work/example-technology/marketing/`
+  - `~/Documents/work/example-technology/financial/`
   - `~/Documents/work/clients/`
   - `~/Dropbox/work/` (if Dropbox synced)
 
@@ -386,7 +386,7 @@ Inventory published artifacts (marketing, financial, positioning) and client del
 Define org-tree placement for artifacts and client deliverables.
 
 **Acceptance Criteria:**
-- [ ] Artifact paths defined: `Dostal/work/dostal-technology/{marketing|financial|positioning}`
+- [ ] Artifact paths defined: `Dostal/work/example-technology/{marketing|financial|positioning}`
 - [ ] Client paths defined: `Dostal/work/clients/{client-name}`
 - [ ] Placement rules documented + tested
 

@@ -1,6 +1,6 @@
 name: mnemosyne-ui-redesign
 title: Full look-and-feel/UX redesign of the standalone UI shell
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: classic
 version_bump: minor
 

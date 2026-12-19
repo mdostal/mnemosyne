@@ -156,7 +156,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "Confirmed via research-brief.md to have zero existing icon-related <link> tags -- this ticket's addition is purely additive."

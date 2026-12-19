@@ -188,7 +188,7 @@ note_on_completion: >
   bin/mnemosyne had no `agent` subcommand. The real
   `feat/mnemosyne-agent-harness-install` branch at 6679665 was confirmed to
   exist both locally (checked out in this repo's own primary working
-  directory, /Users/mdostal/Documents/work/pantheon/mnemosyne) and on
+  directory, /path/to/mnemosyne) and on
   origin, with the expected aha-01+aha-02 content. Rather than proceeding
   against the wrong base or touching the primary working directory's
   already-checked-out branch (the sandbox's own worktree-isolation
@@ -240,7 +240,7 @@ note_on_completion: >
       exactly.
   This operator's real machine state -- ~/.local/bin/, ~/.local/share/, real
   Claude Code / Codex CLI harness config, and the primary
-  /Users/mdostal/Documents/work/pantheon/mnemosyne checkout -- is genuinely
+  /path/to/mnemosyne checkout -- is genuinely
   untouched by this ticket's work.
 
   Independent verification (orchestrating session, before merge): found a
@@ -325,7 +325,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: README.md
       purpose: "Real current Quickstart section (gh-repo-clone-based) -- this ticket adds the curl line above it, doesn't replace it."

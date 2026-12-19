@@ -1,6 +1,6 @@
 name: mnemosyne-persona-files
 title: Create personas from explicit files -- an agent-side CLI path and a UI-side attachment path
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: tdd
 version_bump: minor
 

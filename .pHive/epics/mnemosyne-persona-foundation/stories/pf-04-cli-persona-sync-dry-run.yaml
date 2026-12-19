@@ -67,7 +67,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne
       purpose: "Existing dispatcher (bin/mnemosyne:9-15) currently only branches on reindex — this story adds the persona branch following the same pattern."

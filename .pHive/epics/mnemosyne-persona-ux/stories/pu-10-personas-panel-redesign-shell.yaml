@@ -105,7 +105,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "The current #personas section markup (lines 195-266) this ticket replaces the structure of, and the other 6 panels' markup (Liveliness/Settings/Lanes/Search/Graph/Operations) as the design-language-consistency baseline (lens 6)."

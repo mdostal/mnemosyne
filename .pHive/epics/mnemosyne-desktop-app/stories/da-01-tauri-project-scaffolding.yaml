@@ -89,7 +89,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: package.json
       purpose: "engines.node: >=22, confirms the Node baseline the desktop build environment must satisfy; no `bin`/`scripts` entries added by this story — the Tauri project lives entirely under src-tauri/, a sibling build surface, not an npm-published artifact of this package."

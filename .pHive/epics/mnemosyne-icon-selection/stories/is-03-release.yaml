@@ -60,7 +60,7 @@ steps:
     depends_on: [implement]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: .pHive/epics/mnemosyne-persona-files/stories/pf-08-full-suite-regression-release.yaml
       purpose: "Direct template for the closing-ticket convention (version bump + CHANGELOG entry), scaled down per this epic's own proportionality decision (design-discussion.md §1 Ticket 3)."

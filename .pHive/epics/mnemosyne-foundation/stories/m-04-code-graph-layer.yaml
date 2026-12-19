@@ -86,7 +86,7 @@ risks:
     mitigation: Continuous indexing story (m-06) keeps graph fresh
 
 references:
-  - path: ~/Documents/work/dostal/code/swarm-memory
+  - path: ~/code/swarm-memory
     relevant_excerpt: "SQLite impact graph schema, edge types, query patterns"
 
 metric:

@@ -110,7 +110,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: test/persona-draft-cross-transport.mjs
       purpose: "pu-06's already-proven cross-transport coverage -- this ticket composes with it, does not duplicate it."

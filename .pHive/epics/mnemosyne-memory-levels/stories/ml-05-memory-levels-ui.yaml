@@ -76,7 +76,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "Lines 268-299: the existing persona-layer-stack section this story renames, and the exact structural pattern (panel/table/status-element convention) the new Memory Levels section must match."

@@ -301,7 +301,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-agent.mjs
       purpose: "Built by aha-01 -- this ticket extends it with the Codex harness path, not a separate file."

@@ -51,7 +51,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/persona.ts
       purpose: "Persona type's parentRefs field (reserved in pf-01) — this story implements real validation for it."

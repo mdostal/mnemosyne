@@ -20,7 +20,7 @@ claude_md_summary: |
   - Do NOT wipe existing Qdrant collections or Obsidian vault
   - Multica-native scheduling only (no localized cron)
   - Loud failure is a hard requirement
-  - Build ON what exists (swarm-memory at ~/Documents/work/dostal/code/swarm-memory)
+  - Build ON what exists (swarm-memory at ~/code/swarm-memory)
 
 tech_stack:
   languages: [javascript]
@@ -113,7 +113,7 @@ integrations:
   cli_tools:
     swarm-memory:
       detected: true
-      path: "~/Documents/work/dostal/code/swarm-memory"
+      path: "~/code/swarm-memory"
       qdrant_key_configured: true
     codex:
       detected: true

@@ -98,7 +98,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-agent.mjs
       purpose: "Existing agent init/status CLI — this story adds --build as a new, additive flag."

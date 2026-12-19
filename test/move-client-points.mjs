@@ -145,7 +145,7 @@ ok(parseArgs(["--apply"]).apply === true, "--apply turns the move on");
 }
 
 {
-  // dragon's config.toml mentions "[qdrant]" in a comment above the real table.
+  // example-host's config.toml mentions "[qdrant]" in a comment above the real table.
   const toml = [
     "# [qdrant]/[embedder] here are documentation/defaults only",
     "",

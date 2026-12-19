@@ -35,7 +35,7 @@ Mnemosyne is live (:8477, recall returns hits with provenance) but memory is spr
 
 **The consistency gap:** Writing via `POST /remember` updates both file and Qdrant, but there's no verification they stay in sync. If the Qdrant upsert fails after the file write succeeds, the layers diverge silently.
 
-**The hook gap:** Pre/post hooks exist as prototypes (`hooks/pre-recall.mjs`, `hooks/post-remember.mjs`) but aren't auto-wired into the harness. The dostal-orchestrator qdrant-hooks pattern (auto-inject high-level first, persist after) isn't replicated.
+**The hook gap:** Pre/post hooks exist as prototypes (`hooks/pre-recall.mjs`, `hooks/post-remember.mjs`) but aren't auto-wired into the harness. The example-orchestrator qdrant-hooks pattern (auto-inject high-level first, persist after) isn't replicated.
 
 ### Scale Assessment
 
@@ -86,7 +86,7 @@ Called by:
 
 ### 2.3 Pre/Post Hook Auto-Loading
 
-**Goal:** Replicate dostal-orchestrator qdrant-hooks pattern - pre-recall auto-injects high-level context, post-remember persists learnings.
+**Goal:** Replicate example-orchestrator qdrant-hooks pattern - pre-recall auto-injects high-level context, post-remember persists learnings.
 
 **Approach:**
 Add hook installer: `bin/mnemosyne-install-hooks`
@@ -169,7 +169,7 @@ God-card reads:
 **Search locations:**
 - `~/.multica/` (if exists)
 - `~/bin/` (user scripts)
-- `~/Documents/work/dostal/code/` (project scripts)
+- `~/code/` (project scripts)
 - Cron jobs (`crontab -l`)
 
 **Criteria for reduction:**
@@ -269,7 +269,7 @@ God-card reads:
 2. **What bespoke ~/.multica scripts exist?** Discovery pass required.  
    → Assign to story: "Audit and inventory bespoke layers"
 
-3. **Does dostal-orchestrator qdrant-hooks reference implementation still exist?** Where is it?  
+3. **Does example-orchestrator qdrant-hooks reference implementation still exist?** Where is it?  
    → Search for repo, extract hook wiring pattern if found
 
 4. **Should reconciliation run on every startup or on-demand only?**  
