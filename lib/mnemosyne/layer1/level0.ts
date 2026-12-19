@@ -15,10 +15,10 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
+import { mnemosyneHome } from '../home.js';
 
-export const DEFAULT_LEVEL0_PATH = path.join(homedir(), '.mnemosyne', 'level0-rules.md');
+export const DEFAULT_LEVEL0_PATH = path.join(mnemosyneHome(), 'level0-rules.md');
 
 /** Reads Level 0 content from disk fresh -- no caching, ever. */
 export function readLevel0Content(level0Path: string = DEFAULT_LEVEL0_PATH): string {

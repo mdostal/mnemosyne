@@ -92,6 +92,98 @@ function persistConnectBannerCollapsed(collapsed) {
 })();
 // ==================== end aha-04-ui-connect-banner ====================
 
+// --- API token for every route (PANT-1398) ----------------------------------
+// The service answers only GET /health, /healthz and this /ui shell without a
+// Bearer token. Every same-origin fetch() below goes through this wrapper:
+// it sends the admin token when the tab has one (it passes the read gate too),
+// else the API token, and on a 401 `api_token_required` asks once for
+// MNEMOSYNE_API_TOKEN, keeps it in sessionStorage for this tab (never in the
+// page) and retries once. The client API and persona routes are same-origin
+// too since PANT-2174 (/client/* on this port), so they get the token as well.
+const API_TOKEN_STORAGE_KEY = "mnemosyne.apiToken";
+const ADMIN_TOKEN_KEY_FOR_READS = "mnemosyne.adminToken";
+
+(function installApiTokenFetch() {
+  const nativeFetch = typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : null;
+  if (!nativeFetch) return;
+
+  function stored(key) {
+    try {
+      return window.sessionStorage.getItem(key) || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function isSameOrigin(input) {
+    try {
+      const raw = typeof input === "string" ? input : input && input.url;
+      if (!raw) return false;
+      const here = globalThis.location && globalThis.location.origin;
+      if (!here || here === "null") return raw.startsWith("/") && !raw.startsWith("//");
+      return new URL(raw, globalThis.location.href).origin === here;
+    } catch {
+      return false;
+    }
+  }
+
+  function withToken(init) {
+    const headers = new Headers((init && init.headers) || {});
+    if (!headers.has("authorization")) {
+      const token = stored(ADMIN_TOKEN_KEY_FOR_READS) || stored(API_TOKEN_STORAGE_KEY);
+      if (token) headers.set("authorization", `Bearer ${token}`);
+    }
+    return { ...(init || {}), headers };
+  }
+
+  // One prompt at a time: the shell fires several loads at once on open.
+  let pendingPrompt = null;
+  function askForApiToken() {
+    if (!pendingPrompt) {
+      pendingPrompt = Promise.resolve().then(() => {
+        const token = window.prompt("Mnemosyne needs its API token (MNEMOSYNE_API_TOKEN):", "");
+        if (!token || !token.trim()) return false;
+        try {
+          window.sessionStorage.setItem(API_TOKEN_STORAGE_KEY, token.trim());
+        } catch {
+          return false;
+        }
+        return true;
+      });
+      pendingPrompt.finally(() => {
+        setTimeout(() => {
+          pendingPrompt = null;
+        }, 0);
+      });
+    }
+    return pendingPrompt;
+  }
+
+  async function needsApiToken(res) {
+    if (res.status !== 401) return false;
+    try {
+      const body = await res.clone().json();
+      return body && body.code === "api_token_required";
+    } catch {
+      return false;
+    }
+  }
+
+  globalThis.fetch = async function apiTokenFetch(input, init) {
+    if (!isSameOrigin(input)) return nativeFetch(input, init);
+    const res = await nativeFetch(input, withToken(init));
+    if (!(await needsApiToken(res))) return res;
+    // A stored token that is now wrong: drop it before asking again.
+    try {
+      window.sessionStorage.removeItem(API_TOKEN_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    if (!(await askForApiToken())) return res;
+    return nativeFetch(input, withToken(init));
+  };
+})();
+
 const livelinessStatusEl = document.getElementById("liveliness-status");
 const livelinessDetailEl = document.getElementById("liveliness-detail");
 const settingsStatusEl = document.getElementById("settings-status");
@@ -101,6 +193,36 @@ const lastRefreshedEl = document.getElementById("last-refreshed");
 const lanesStatusEl = document.getElementById("lanes-status");
 const lanesTbodyEl = document.getElementById("lanes-tbody");
 const addLaneForm = document.getElementById("add-lane-form");
+
+// --- Admin token for write routes (first-cut-trust t1k) ---------------------
+// POST /lanes and POST /index need MNEMOSYNE_ADMIN_TOKEN as a Bearer token
+// when the service has one. The operator pastes it once per tab when a write
+// answers 401; it lives in sessionStorage only (gone when the tab closes) and
+// is never written into the page.
+const ADMIN_TOKEN_STORAGE_KEY = "mnemosyne.adminToken";
+
+function adminHeaders(headers) {
+  let token = "";
+  try {
+    token = window.sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || "";
+  } catch {
+    // sessionStorage unavailable -- send no token.
+  }
+  return token ? { ...headers, authorization: `Bearer ${token}` } : headers;
+}
+
+// After a 401: ask for the token and keep it for this tab. Returns true when
+// one was entered, so the caller can tell the operator to submit again.
+function askForAdminToken() {
+  const token = window.prompt("This action needs Mnemosyne's admin token (MNEMOSYNE_ADMIN_TOKEN):", "");
+  if (!token || !token.trim()) return false;
+  try {
+    window.sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token.trim());
+  } catch {
+    return false;
+  }
+  return true;
+}
 const addLaneStatusEl = document.getElementById("add-lane-status");
 const personasStatusEl = document.getElementById("personas-status");
 const personasTbodyEl = document.getElementById("personas-tbody");
@@ -123,8 +245,13 @@ function renderDetailLines(container, text) {
     const line = raw.trim();
     if (!line) continue;
     const span = document.createElement("div");
-    if (/[✗x]|fail|error/i.test(line) && !/^✓/.test(line)) {
+    // A line is a failure only when it says so: a leading ✗, or the words
+    // fail/error. (The old /[✗x]/ test turned any line containing the letter
+    // "x" -- e.g. "lexical" -- red.)
+    if ((/^✗/.test(line) || /\b(fail(ed|ure)?|error)\b/i.test(line)) && !/^✓/.test(line)) {
       span.className = "line-fail";
+    } else if (/no embedding provider|not configured|degraded|fall(s|ing)? back/i.test(line)) {
+      span.className = "line-warn";
     } else if (/^✓|pass/i.test(line)) {
       span.className = "line-pass";
     } else {
@@ -142,9 +269,9 @@ async function loadLiveliness() {
     const res = await fetch("/health");
     const body = await res.json();
     if (body.ok) {
-      setStatus(livelinessStatusEl, "pass", "PASS — engine reachable");
+      setStatus(livelinessStatusEl, "pass", "Engine reachable");
     } else {
-      setStatus(livelinessStatusEl, "fail", "FAIL — engine self-test failed");
+      setStatus(livelinessStatusEl, "fail", "Engine self-test failed");
     }
     if (body.detail) {
       renderDetailLines(livelinessDetailEl, body.detail);
@@ -163,7 +290,8 @@ function field(dl, label, value) {
   const dt = document.createElement("dt");
   dt.textContent = label;
   const dd = document.createElement("dd");
-  dd.textContent = value == null || value === "" ? "(unset)" : String(value);
+  dd.textContent = value == null || value === "" ? "not set" : String(value);
+  if (value == null || value === "") dd.className = "unset";
   dl.appendChild(dt);
   dl.appendChild(dd);
 }
@@ -248,10 +376,14 @@ addLaneForm.addEventListener("submit", async (evt) => {
   try {
     const res = await fetch("/lanes", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: adminHeaders({ "content-type": "application/json" }),
       body: JSON.stringify({ name, collection, ladder }),
     });
     const body = await res.json();
+    if (res.status === 401 && askForAdminToken()) {
+      setStatus(addLaneStatusEl, "", "admin token saved for this tab — submit again");
+      return;
+    }
     if (!res.ok) {
       setStatus(addLaneStatusEl, "fail", `FAIL — ${body.error || `HTTP ${res.status}`}`);
       return;
@@ -273,8 +405,8 @@ addLaneForm.addEventListener("submit", async (evt) => {
 const searchForm = document.getElementById("search-form");
 const searchScopeSelect = document.getElementById("search-scope");
 const searchStatusEl = document.getElementById("search-status");
-const searchTableEl = document.getElementById("search-table");
-const searchTbodyEl = document.getElementById("search-tbody");
+const searchListEl = document.getElementById("search-list");
+const searchIntroEl = document.getElementById("search-intro");
 const searchEmptyStateEl = document.getElementById("search-empty-state");
 
 // Populates the scope <select> from GET /scopes so it always reflects the
@@ -304,39 +436,32 @@ async function loadSearchScopes() {
   }
 }
 
-function searchCell(text) {
-  const td = document.createElement("td");
-  td.textContent = text == null || text === "" ? "—" : String(text);
-  return td;
+// Search hits render as cards, not a 9-column table: the matched text leads
+// (it is what the user asked for), with lane, match type, score and source
+// file on one meta line, and every provenance key the engine returned kept
+// in a collapsed <details>, so no field is ever silently dropped (recall and
+// grep return differently shaped provenance; this renders whichever arrives).
+function hitMetaItem(label, value) {
+  if (value == null || value === "") return null;
+  const span = document.createElement("span");
+  span.className = "hit-meta-item";
+  const k = document.createElement("span");
+  k.className = "sr-only";
+  k.textContent = `${label}: `;
+  span.appendChild(k);
+  span.appendChild(document.createTextNode(String(value)));
+  return span;
 }
 
-// Renders the hit's top-level `text` (the actual matched chunk content) —
-// truncated for the row, full text available via the title tooltip, so the
-// most important field for a search result is never silently dropped.
-function snippetCell(text) {
-  const td = document.createElement("td");
-  td.className = "snippet-cell";
-  if (text == null || text === "") {
-    td.textContent = "—";
-    return td;
-  }
-  const full = String(text);
-  td.textContent = full.length > 200 ? full.slice(0, 200) + "…" : full;
-  td.title = full;
-  return td;
-}
-
-// Renders EVERY key/value in a hit's provenance object, so no field the
-// engine returns is ever silently dropped (schema differs between
-// recall's and grep's provenance shape — this renders whichever is present).
-function provenanceCell(provenance) {
-  const td = document.createElement("td");
-  td.className = "provenance-cell";
-  if (!provenance || typeof provenance !== "object") {
-    td.textContent = "—";
-    return td;
-  }
+function provenanceDetails(provenance) {
+  if (!provenance || typeof provenance !== "object") return null;
+  const details = document.createElement("details");
+  details.className = "hit-provenance";
+  const summary = document.createElement("summary");
+  summary.textContent = "Provenance";
+  details.appendChild(summary);
   const dl = document.createElement("dl");
+  dl.className = "fields fields-compact";
   for (const [key, value] of Object.entries(provenance)) {
     const dt = document.createElement("dt");
     dt.textContent = key;
@@ -345,38 +470,73 @@ function provenanceCell(provenance) {
     dl.appendChild(dt);
     dl.appendChild(dd);
   }
-  td.appendChild(dl);
-  return td;
+  details.appendChild(dl);
+  return details;
+}
+
+function fileName(fullPath) {
+  const s = String(fullPath || "");
+  const i = s.lastIndexOf("/");
+  return i >= 0 ? s.slice(i + 1) : s;
+}
+
+function hitCard(h, index) {
+  const li = document.createElement("li");
+  li.className = "hit";
+  li.style.setProperty("--i", String(Math.min(index, 8)));
+  const text = document.createElement("p");
+  text.className = "hit-text";
+  const full = h.text == null ? "" : String(h.text).replace(/<!--[\s\S]*?-->/g, "").trim();
+  text.textContent = full ? (full.length > 320 ? full.slice(0, 320) + "…" : full) : "(no text returned)";
+  if (full.length > 320) text.title = full;
+  li.appendChild(text);
+
+  const meta = document.createElement("p");
+  meta.className = "hit-meta";
+  const layer = h.collection || (h.provenance && h.provenance.collection);
+  const score = h.score == null ? null : h.score.toFixed ? h.score.toFixed(3) : h.score;
+  const source = h.full_path || h.location || h.source;
+  const span = Array.isArray(h.chunk_span) ? `lines ${h.chunk_span.join("–")}` : h.chunk_span;
+  for (const item of [
+    hitMetaItem("Lane", layer),
+    hitMetaItem("Match", h.match_type),
+    hitMetaItem("Score", score == null ? null : `score ${score}`),
+    hitMetaItem("Chunk", span),
+  ]) if (item) meta.appendChild(item);
+  li.appendChild(meta);
+
+  if (source) {
+    const src = document.createElement("p");
+    src.className = "hit-source";
+    const code = document.createElement("code");
+    code.textContent = fileName(source);
+    code.title = String(source);
+    src.appendChild(document.createTextNode("Source "));
+    src.appendChild(code);
+    li.appendChild(src);
+  }
+  const prov = provenanceDetails(h.provenance);
+  if (prov) li.appendChild(prov);
+  return li;
 }
 
 function renderSearchResults(body) {
-  searchTbodyEl.textContent = "";
+  searchListEl.textContent = "";
+  if (searchIntroEl) searchIntroEl.hidden = true;
   const scopesArr = Array.isArray(body.scopes) ? body.scopes : [];
   const hits = scopesArr.flatMap((s) => (Array.isArray(s.hits) ? s.hits : []));
 
   if (hits.length === 0) {
-    searchTableEl.hidden = true;
+    searchListEl.hidden = true;
     searchEmptyStateEl.hidden = false;
-    searchEmptyStateEl.textContent = `No hits for this query${body.mode ? ` (${body.mode} mode)` : ""}.`;
+    const other = body.mode === "grep" ? "Semantic" : "Keyword";
+    searchEmptyStateEl.textContent = `Nothing matched${body.mode ? ` in ${body.mode === "grep" ? "keyword" : "semantic"} mode` : ""}. Try fewer words, another lane, or ${other} mode.`;
     return;
   }
 
   searchEmptyStateEl.hidden = true;
-  searchTableEl.hidden = false;
-  for (const h of hits) {
-    const tr = document.createElement("tr");
-    const layer = h.collection || (h.provenance && h.provenance.collection);
-    tr.appendChild(searchCell(layer));
-    tr.appendChild(searchCell(h.match_type));
-    tr.appendChild(searchCell(h.score == null ? null : h.score.toFixed ? h.score.toFixed(4) : h.score));
-    tr.appendChild(searchCell(h.full_path || h.location || h.source));
-    tr.appendChild(searchCell(Array.isArray(h.chunk_span) ? h.chunk_span.join(" – ") : h.chunk_span));
-    tr.appendChild(searchCell(h.provenance && h.provenance.embed_model));
-    tr.appendChild(searchCell(h.provenance && h.provenance.retrieved_at));
-    tr.appendChild(snippetCell(h.text));
-    tr.appendChild(provenanceCell(h.provenance));
-    searchTbodyEl.appendChild(tr);
-  }
+  searchListEl.hidden = false;
+  hits.forEach((h, i) => searchListEl.appendChild(hitCard(h, i)));
 }
 
 searchForm.addEventListener("submit", async (evt) => {
@@ -388,8 +548,9 @@ searchForm.addEventListener("submit", async (evt) => {
   const mode = String(formData.get("mode") || "recall");
 
   setStatus(searchStatusEl, "loading", "searching…");
-  searchTableEl.hidden = true;
+  searchListEl.hidden = true;
   searchEmptyStateEl.hidden = true;
+  syncSearchQueryToUrl(q);
   submitBtn.disabled = true;
   try {
     const params = new URLSearchParams({ q, mode });
@@ -398,12 +559,12 @@ searchForm.addEventListener("submit", async (evt) => {
     const body = await res.json();
     if (!res.ok) {
       setStatus(searchStatusEl, "fail", `FAIL — ${body.error || `HTTP ${res.status}`}`);
-      searchTableEl.hidden = true;
+      searchListEl.hidden = true;
       searchEmptyStateEl.hidden = true;
       return;
     }
     renderSearchResults(body);
-    setStatus(searchStatusEl, "pass", `${body.total_hits} hit(s) — ${body.mode} mode`);
+    setStatus(searchStatusEl, "pass", `${body.total_hits} ${body.total_hits === 1 ? "hit" : "hits"} · ${body.mode === "grep" ? "keyword" : "semantic"} mode`);
   } catch (err) {
     setStatus(searchStatusEl, "fail", `FAIL — ${err && err.message ? err.message : err}`);
   } finally {
@@ -814,6 +975,36 @@ function drawGraphElements(nodeIds, edges, positions) {
   }
   graphSvgEl.appendChild(edgesGroup);
 
+  // Label placement: each label tries right, left, above and below its
+  // node and takes the first spot that collides with no label placed so far
+  // (the focus node goes first). A label with no free spot is "crowded": it
+  // shows on hover or keyboard focus only; the node keeps its aria-label and
+  // tooltip either way. Text width is estimated from the 13px mono font.
+  // Every node dot is an obstacle too, and a label must stay inside the
+  // drawing (the default viewBox is 0 0 GRAPH_WIDTH GRAPH_HEIGHT).
+  const placed = nodeIds.map((nid) => {
+    const q = positions.get(nid);
+    return [q.x - 8, q.y - 8, 16, 16];
+  });
+  const inBounds = ([x, y, bw, bh]) => x >= 2 && y >= 2 && x + bw <= GRAPH_WIDTH - 2 && y + bh <= GRAPH_HEIGHT - 2;
+  const order = [...nodeIds].sort((a, b) => (b === currentFocusNode) - (a === currentFocusNode));
+  const labelSpot = new Map();
+  for (const id of order) {
+    const p = positions.get(id);
+    const w = displayLabel(id).length * 7.9;
+    const h = 15;
+    const spots = [
+      { x: p.x + 10, y: p.y + 4, anchor: "start", box: [p.x + 9, p.y - 9, w, h] },
+      { x: p.x - 10, y: p.y + 4, anchor: "end", box: [p.x - 11 - w, p.y - 9, w, h] },
+      { x: p.x, y: p.y - 12, anchor: "middle", box: [p.x - w / 2, p.y - 24, w, h] },
+      { x: p.x, y: p.y + 21, anchor: "middle", box: [p.x - w / 2, p.y + 9, w, h] },
+    ];
+    const clear = (bx) => placed.every(([x, y, bw, bh]) => bx[0] + bx[2] <= x || x + bw <= bx[0] || bx[1] + bx[3] <= y || y + bh <= bx[1]);
+    const spot = spots.find((sp) => inBounds(sp.box) && clear(sp.box));
+    if (spot) placed.push(spot.box);
+    labelSpot.set(id, spot ? { ...spot, crowded: false } : { ...spots[0], crowded: true });
+  }
+
   const nodesGroup = svgEl("g", { class: "graph-nodes" });
   for (const id of nodeIds) {
     const p = positions.get(id);
@@ -821,7 +1012,13 @@ function drawGraphElements(nodeIds, edges, positions) {
     g.dataset.node = id;
     if (id === currentFocusNode) g.classList.add("focus");
     const circle = svgEl("circle", { cx: p.x, cy: p.y, r: id === currentFocusNode ? 10 : 7 });
-    const label = svgEl("text", { x: p.x + 10, y: p.y + 4, class: "graph-node-label" });
+    const spot = labelSpot.get(id);
+    const label = svgEl("text", {
+      x: spot.x,
+      y: spot.y,
+      "text-anchor": spot.anchor,
+      class: spot.crowded ? "graph-node-label crowded" : "graph-node-label",
+    });
     label.textContent = displayLabel(id);
     const title = svgEl("title");
     title.textContent = id;
@@ -1198,10 +1395,14 @@ reindexForm.addEventListener("submit", async (evt) => {
   try {
     const res = await fetch("/index", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: adminHeaders({ "content-type": "application/json" }),
       body: JSON.stringify({ collection, paths }),
     });
     const body = await res.json();
+    if (res.status === 401 && askForAdminToken()) {
+      setStatus(reindexStatusEl, "", "admin token saved for this tab — submit again");
+      return;
+    }
     if (!res.ok) {
       setStatus(reindexStatusEl, "fail", `FAIL — ${body.error || `HTTP ${res.status}`}`);
       return;
@@ -1210,7 +1411,8 @@ reindexForm.addEventListener("submit", async (evt) => {
       reindexStatusEl,
       "pass",
       `done — ${body.files_indexed ?? "?"} file(s) indexed, ${body.chunks_upserted ?? "?"} chunk(s) upserted, ` +
-        `${body.embed_failures ?? 0} embed failure(s), ${body.total_points ?? "?"} total point(s) in ${body.collection}`
+        `${body.embed_failures ?? 0} embed failure(s), ${body.total_points ?? "?"} total point(s) in ${body.collection}` +
+        (body.skipped && body.skipped.length ? ` — ${body.skipped.length} path(s) skipped (symlinks, dotfiles, hidden dirs)` : "")
     );
     if (body.engine_output) {
       reindexResultEl.textContent = body.engine_output;
@@ -1249,19 +1451,15 @@ refreshCacheBtn.addEventListener("click", async () => {
 // table/tbody convention (laneCell/loadLanes above) and setStatus() for
 // pass/fail/loading states, same as every other panel.
 //
-// Cross-server fetch: the persona routes live on lib/mnemosyne/server.ts, a
-// DIFFERENT server/port (3141 default) than this UI's own server (8477,
-// src/server.mjs -- see that file's doc comment and server.ts's matching
-// one). A relative fetch("/persona") would hit THIS server, not the persona
-// service, and 404 -- every persona fetch below therefore uses an absolute
-// URL built from the page's own hostname (whichever of 127.0.0.1/localhost
-// this UI is actually being served from) plus the persona service's port,
-// matching one of the two origins server.ts's CORS allow-list (UI_ORIGINS)
-// actually grants: http://127.0.0.1:8477 / http://localhost:8477.
-const MNEMOSYNE_PERSONA_PORT = 3141;
+// The persona routes live on lib/mnemosyne/server.ts, which this UI's own
+// server (src/server.mjs) mounts under /client/* on the same port since
+// PANT-2174 (resolves #61): one instance, one port, so the UI works on
+// whatever --port the instance was started with. Same-origin, so the
+// API-token fetch wrapper above covers these calls too.
+const MNEMOSYNE_CLIENT_API_PREFIX = "/client";
 
 function personaServiceOrigin() {
-  return `${window.location.protocol}//${window.location.hostname}:${MNEMOSYNE_PERSONA_PORT}`;
+  return MNEMOSYNE_CLIENT_API_PREFIX;
 }
 
 function personaCell(text) {
@@ -1301,11 +1499,8 @@ function personaOriginNote(origin) {
 // #personas, ui/index.html) -- the element ids below, and everything in
 // loadPersonaLayerStack() itself, are UNCHANGED by that move. It fetches
 // the ALREADY-SHIPPED GET /layers route on lib/mnemosyne/server.ts -- no
-// new backend route. That service runs on a different origin/port (3141,
-// MNEMOSYNE_PORT) than this UI's own server (src/server.mjs, port 8477),
-// so this is a genuine cross-origin fetch -- same pattern
-// pw-02-get-persona-routes-cors's CORS fix already covers for /persona/*,
-// extended by this story to /layers (see server.ts).
+// new backend route. Served on this UI's own port under /client/* since
+// PANT-2174 (see personaServiceOrigin() above).
 //
 // The Level 0 pointer rendered alongside it is a STATIC path display only
 // (no fetch, no form) -- intentionally view-only, matching Epic 1's own
@@ -1313,15 +1508,8 @@ function personaOriginNote(origin) {
 // unchanged through the pu-11 re-home. There is no edit affordance for it
 // anywhere in this file.
 // ============================================================================
-const MNEMOSYNE_CLIENT_API_LOOPBACK = "http://127.0.0.1:3141";
-const MNEMOSYNE_CLIENT_API_LOCALHOST = "http://localhost:3141";
-
-// Mirrors the hostname the page itself was loaded with (server.ts's
-// UI_ORIGINS allow-lists both 127.0.0.1:8477 and localhost:8477) so the
-// cross-origin request's Origin header matches one of the two origins
-// server.ts's applyPersonaCors() actually allow-lists.
 function mnemosyneClientApiBase() {
-  return location.hostname === "localhost" ? MNEMOSYNE_CLIENT_API_LOCALHOST : MNEMOSYNE_CLIENT_API_LOOPBACK;
+  return MNEMOSYNE_CLIENT_API_PREFIX;
 }
 
 const personaLayerStackStatusEl = document.getElementById("persona-layer-stack-status");
@@ -2784,6 +2972,14 @@ function assembleSourceSummary(sourcesRead, sourcesMissing) {
 //     mapping either would fabricate a ring where no real, refresh-time
 //     status exists, so Search and Operations are left out on purpose --
 //     their chips get neither chip-pass nor chip-fail.
+// A chip's href is /ui/<view>#<panel> (or #<panel>): the panel id is the
+// fragment, read the same way for real links and the test's fake chips.
+function chipPanelId(chip) {
+  const href = chip.getAttribute("href") || "";
+  const i = href.indexOf("#");
+  return i >= 0 ? href.slice(i + 1) : "";
+}
+
 const CHIP_STATUS_SOURCE = {
   liveliness: "liveliness-status",
   settings: "settings-status",
@@ -2795,7 +2991,7 @@ const CHIP_STATUS_SOURCE = {
 
 function syncJumpChips() {
   document.querySelectorAll("#jump-chips a").forEach((chip) => {
-    const panelId = (chip.getAttribute("href") || "").slice(1);
+    const panelId = chipPanelId(chip);
     const statusId = CHIP_STATUS_SOURCE[panelId];
     const statusEl = statusId ? document.getElementById(statusId) : null;
     // No mapped status element (Search/Operations, by design -- see the
@@ -2806,6 +3002,10 @@ function syncJumpChips() {
     const isFail = !!statusEl && statusEl.classList.contains("fail");
     chip.classList.toggle("chip-pass", isPass);
     chip.classList.toggle("chip-fail", isFail);
+    // Views with no automatic check (Search, Operations) show no dot at all,
+    // and every dot explains itself on hover.
+    chip.classList.toggle("chip-nostatus", !statusId);
+    chip.title = isPass ? "Loaded" : isFail ? "Failed to load: open it to see why" : statusId ? "Checking…" : "";
     // ui-05-accessibility-hardening: mirror the SAME isPass/isFail values
     // just computed onto the chip's visually-hidden text alternative
     // (index.html's #chip-status-<panelId> span) -- a real screen-reader
@@ -2820,10 +3020,328 @@ function syncJumpChips() {
     // reads e.g. "Liveliness: pass" (never fabricated for Search/
     // Operations, which have no statusId and so always get "" here).
     const statusTextEl = document.getElementById(`chip-status-${panelId}`);
-    if (statusTextEl) statusTextEl.textContent = isPass ? ": pass" : isFail ? ": fail" : "";
+    if (statusTextEl) statusTextEl.textContent = isPass ? ", loaded" : isFail ? ", failed to load" : "";
   });
 }
 // ==================== end ui-03-jump-chip-nav-and-status-wiring (part 1) ====================
+
+// ==================== view router (ui-overhaul-1218) ====================
+// Progressive enhancement over the one-long-page shell. Each view has a real
+// URL (/ui, /ui/search, /ui/graph, ...; the server answers every one with
+// this same index.html). With JS, only the current view's panel is shown;
+// without JS (or if anything here throws) every panel stays visible and every
+// chip still works as a plain link, because nothing in the static markup or
+// stylesheet hides a panel -- only this code sets `hidden`, and only after
+// it has read the route successfully.
+const VIEW_IDS = ["liveliness", "search", "graph", "personas", "memory-levels", "lanes", "operations", "settings"];
+const VIEW_TITLES = {
+  liveliness: "Overview",
+  search: "Search",
+  graph: "Graph",
+  personas: "Personas",
+  "memory-levels": "Memory levels",
+  lanes: "Lanes",
+  operations: "Operations",
+  settings: "Settings",
+};
+// g + letter shortcuts, shown in the footer and each link's title.
+const VIEW_KEYS = { o: "liveliness", s: "search", g: "graph", p: "personas", m: "memory-levels", l: "lanes", x: "operations", c: "settings" };
+
+function viewFromLocation() {
+  const m = window.location.pathname.match(/^\/ui\/([a-z-]+)\/?$/);
+  const fromPath = m && VIEW_IDS.includes(m[1]) ? m[1] : null;
+  if (fromPath) return fromPath;
+  const hash = window.location.hash.slice(1);
+  return VIEW_IDS.includes(hash) ? hash : "liveliness";
+}
+
+function viewUrl(view) {
+  return view === "liveliness" ? "/ui" : `/ui/${view}`;
+}
+
+function showView(view, { focus = false } = {}) {
+  const root = document.documentElement;
+  for (const id of VIEW_IDS) {
+    const panel = document.getElementById(id);
+    if (panel) panel.hidden = id !== view;
+  }
+  const banner = document.getElementById("connect-banner");
+  if (banner) banner.hidden = view !== "liveliness";
+  document.querySelectorAll("#jump-chips a").forEach((a) => {
+    const current = chipPanelId(a) === view;
+    a.classList.toggle("current", current);
+    if (current) {
+      a.setAttribute("aria-current", "page");
+      if (a.scrollIntoView && a.parentElement.scrollWidth > a.parentElement.clientWidth) {
+        a.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+    else a.removeAttribute("aria-current");
+  });
+  document.title = `${VIEW_TITLES[view] || "Overview"} · Mnemosyne`;
+  root.classList.add("has-views");
+  root.dataset.view = view;
+  const panel = document.getElementById(view);
+  if (panel && focus) {
+    const heading = panel.querySelector("h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    window.scrollTo({ top: 0 });
+  }
+  if (panel) {
+    panel.classList.remove("view-enter");
+    // Restart the enter animation (motion is 0ms under reduced motion).
+    void panel.offsetWidth;
+    panel.classList.add("view-enter");
+  }
+  if (view === "graph" && typeof window.__mnemosyneGraphShown === "function") window.__mnemosyneGraphShown();
+}
+
+function goToView(view, { replace = false, search = "" } = {}) {
+  const url = viewUrl(view) + search;
+  if (replace) window.history.replaceState({ view }, "", url);
+  else window.history.pushState({ view }, "", url);
+  showView(view, { focus: true });
+}
+
+// Keeps ?q= in the Search view's URL so a search can be shared or reloaded.
+function syncSearchQueryToUrl(q) {
+  if (!document.documentElement.classList.contains("has-views")) return;
+  const url = new URL(window.location.href);
+  if (q) url.searchParams.set("q", q);
+  else url.searchParams.delete("q");
+  window.history.replaceState(window.history.state, "", url.pathname + url.search);
+}
+
+(function initViewRouter() {
+  try {
+    showView(viewFromLocation());
+    document.addEventListener("click", (evt) => {
+      if (evt.defaultPrevented || evt.button !== 0 || evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
+      const a = evt.target.closest && evt.target.closest("a[href]");
+      if (!a || a.target === "_blank") return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || !/^\/ui(\/|$)/.test(url.pathname)) return;
+      const m = url.pathname.match(/^\/ui\/([a-z-]+)\/?$/);
+      const view = m && VIEW_IDS.includes(m[1]) ? m[1] : url.pathname.replace(/\/$/, "") === "/ui" ? "liveliness" : null;
+      if (!view) return;
+      evt.preventDefault();
+      goToView(view);
+    });
+    window.addEventListener("popstate", () => {
+      showView(viewFromLocation(), { focus: true });
+      runSearchFromUrl();
+    });
+
+    // Overview's quick search: hand the query to the Search view.
+    const quick = document.getElementById("overview-search");
+    if (quick) {
+      quick.addEventListener("submit", (evt) => {
+        evt.preventDefault();
+        const q = String(new FormData(quick).get("q") || "").trim();
+        goToView("search", { search: q ? `?q=${encodeURIComponent(q)}` : "" });
+        runSearchFromUrl();
+      });
+    }
+
+    // Keyboard: "/" focuses search, "g" then a letter switches view, "r" refreshes.
+    let pendingG = 0;
+    document.addEventListener("keydown", (evt) => {
+      if (evt.metaKey || evt.ctrlKey || evt.altKey) return;
+      const t = evt.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const now = Date.now();
+      if (pendingG && now - pendingG < 1200 && VIEW_KEYS[evt.key]) {
+        pendingG = 0;
+        evt.preventDefault();
+        goToView(VIEW_KEYS[evt.key]);
+        return;
+      }
+      pendingG = 0;
+      if (evt.key === "g") {
+        pendingG = now;
+      } else if (evt.key === "/") {
+        evt.preventDefault();
+        if (viewFromLocation() !== "search") goToView("search");
+        document.getElementById("search-query").focus();
+      } else if (evt.key === "r") {
+        refreshAll();
+      }
+    });
+  } catch {
+    // Leave every panel visible: the no-JS layout still works.
+    for (const id of VIEW_IDS) {
+      const panel = document.getElementById(id);
+      if (panel) panel.hidden = false;
+    }
+    document.documentElement.classList.remove("has-views");
+  }
+})();
+
+// Runs the search named in ?q= (from the Overview box, a shared link or Back).
+function runSearchFromUrl() {
+  if (viewFromLocation() !== "search") return;
+  const q = new URL(window.location.href).searchParams.get("q");
+  const input = document.getElementById("search-query");
+  if (!q || !input) return;
+  if (input.value === q && !searchListEl.hidden) return;
+  input.value = q;
+  searchForm.requestSubmit();
+}
+
+// Overview: health in the header pill and four tiles, all from data the
+// other views already loaded (no extra requests).
+function renderOverview() {
+  const pill = document.getElementById("health-pill");
+  const pillText = document.getElementById("health-pill-text");
+  const ok = livelinessStatusEl.classList.contains("pass");
+  const bad = livelinessStatusEl.classList.contains("fail");
+  if (pill && pillText) {
+    pill.className = `health-pill ${ok ? "pass" : bad ? "fail" : ""}`;
+    pillText.textContent = ok ? "Healthy" : bad ? "Unhealthy" : "Checking…";
+  }
+  // Plain-language note when recall is running without an embedder.
+  // The self-test detail (local paths, engine names) stays folded unless
+  // something failed, when it opens so the reason is in view.
+  const selftest = document.getElementById("selftest-disclosure");
+  if (selftest && bad) selftest.open = true;
+  const callout = document.getElementById("overview-callout");
+  if (callout) {
+    const detail = livelinessDetailEl.textContent || "";
+    callout.hidden = !/no embedding provider/i.test(detail);
+  }
+  const set = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+  const passed = (el) => el && el.classList.contains("pass");
+  const stat = countUpStat;
+  stat("stat-lanes", passed(lanesStatusEl) ? String(lanesTbodyEl.children.length) : "—");
+  const live = loadedPersonas.length;
+  const drafts = loadedDrafts.length;
+  stat("stat-personas", passed(personasStatusEl) ? String(live) : "—");
+  set("stat-personas-label", drafts ? `Personas · ${drafts} to review` : "Personas");
+  stat("stat-graph", passed(graphStatusEl) ? String(allNodeIds.length) : "—");
+  const levelsOk = memoryLevelsTbodyEl ? memoryLevelsTbodyEl.querySelectorAll(".status-pill.live").length : 0;
+  const levelsAll = memoryLevelsTbodyEl ? memoryLevelsTbodyEl.children.length : 0;
+  stat("stat-levels", passed(memoryLevelsStatusEl) && levelsAll ? `${levelsOk}/${levelsAll}` : "—");
+}
+
+// The Overview's one motion moment: the first time a stat's number arrives
+// it counts up from zero (480ms, ease-out). Later refreshes, reduced motion
+// and non-numbers set the value at once. Screen readers get the final value
+// straight away from a visually hidden copy; the counting digits are hidden
+// from them and replaced by plain text when the count ends.
+const countedStats = new Set();
+function countUpStat(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const m = /^(\d+)(.*)$/.exec(value);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!m || countedStats.has(id) || reduce || Number(m[1]) < 2) {
+    if (m) countedStats.add(id);
+    if (el.dataset.counting === "1") {
+      // A refresh landed mid-count: finish on the newest value.
+      el.dataset.final = value;
+      const sr = el.querySelector(".sr-only");
+      if (sr) sr.textContent = value;
+    } else {
+      el.textContent = value;
+    }
+    return;
+  }
+  countedStats.add(id);
+  const target = Number(m[1]);
+  const rest = m[2];
+  el.dataset.counting = "1";
+  el.dataset.final = value;
+  el.textContent = "";
+  const sr = document.createElement("span");
+  sr.className = "sr-only";
+  sr.textContent = value;
+  const shown = document.createElement("span");
+  shown.setAttribute("aria-hidden", "true");
+  el.append(sr, shown);
+  const start = performance.now();
+  const DURATION = 480;
+  (function frame(now) {
+    const t = Math.min(1, (now - start) / DURATION);
+    const eased = 1 - Math.pow(1 - t, 3);
+    shown.textContent = `${Math.round(target * eased)}${rest}`;
+    if (t < 1) requestAnimationFrame(frame);
+    else {
+      el.textContent = el.dataset.final || value;
+      delete el.dataset.counting;
+      delete el.dataset.final;
+    }
+  })(start);
+}
+// ==================== end view router ====================
+
+// Small screens show table rows as stacked cards; each cell carries its
+// column name in data-label (read by style.css) so a stacked value still
+// says what it is. Rows are built by several renderers, so one observer per
+// table labels whatever they add, instead of touching each renderer.
+(function initStackedTableLabels() {
+  if (!("MutationObserver" in window)) return;
+  function label(table) {
+    const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+    table.querySelectorAll("tbody tr").forEach((tr) => {
+      const cells = [...tr.children];
+      if (cells.length !== heads.length) return; // group headers, detail rows
+      cells.forEach((td, i) => {
+        if (heads[i]) td.setAttribute("data-label", heads[i]);
+      });
+    });
+  }
+  document.querySelectorAll("table").forEach((table) => {
+    const tbody = table.querySelector("tbody");
+    if (!tbody) return;
+    new MutationObserver(() => label(table)).observe(tbody, { childList: true });
+  });
+})();
+
+// Copy buttons for the banner's commands.
+(function initCopyButtons() {
+  if (!navigator.clipboard) return;
+  // The buttons are labelled with their command, so "Copied" is announced
+  // through one shared status region rather than the button text.
+  const announce = document.createElement("span");
+  announce.className = "sr-only";
+  announce.setAttribute("role", "status");
+  const body = document.getElementById("connect-banner-body");
+  if (body) body.appendChild(announce);
+  document.querySelectorAll("#connect-banner-body pre").forEach((pre) => {
+    const code = pre.querySelector("code");
+    if (!code) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn btn-quiet";
+    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", `Copy: ${code.textContent}`);
+    let reset = 0;
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        announce.textContent = "Copied to clipboard";
+        clearTimeout(reset); // repeated clicks restart the timer instead of racing it
+        reset = setTimeout(() => {
+          announce.textContent = "";
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 1600);
+      } catch {
+        btn.textContent = "Select and copy";
+      }
+    });
+    pre.classList.add("has-copy");
+    pre.appendChild(btn);
+  });
+})();
 
 async function refreshAll() {
   refreshBtn.disabled = true;
@@ -2841,7 +3359,8 @@ async function refreshAll() {
       loadMemoryLevels(),
     ]);
     syncJumpChips();
-    lastRefreshedEl.textContent = `last refreshed ${new Date().toLocaleTimeString()}`;
+    renderOverview();
+    lastRefreshedEl.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
   } finally {
     refreshBtn.disabled = false;
   }
@@ -2863,11 +3382,14 @@ refreshBtn.addEventListener("click", refreshAll);
   if (!("IntersectionObserver" in window)) return;
   const chipsById = {};
   document.querySelectorAll("#jump-chips a").forEach((a) => {
-    const id = (a.getAttribute("href") || "").slice(1);
+    const id = chipPanelId(a);
     if (id) chipsById[id] = a;
   });
   const io = new IntersectionObserver(
     (entries) => {
+      // With the view router active only one panel is shown, and the
+      // router marks the current chip itself.
+      if (document.documentElement.classList.contains("has-views")) return;
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const chip = chipsById[entry.target.id];
@@ -2883,4 +3405,4 @@ refreshBtn.addEventListener("click", refreshAll);
 // ==================== end ui-03-jump-chip-nav-and-status-wiring (part 2) ====================
 
 // Initial load on open. No auto-polling after this — manual refresh only.
-refreshAll();
+refreshAll().then(runSearchFromUrl);

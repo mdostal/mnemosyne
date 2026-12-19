@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // mnemosyne-ingest — CLI wrapper around POST /ingest on the running
-// MnemosyneClient HTTP API (lib/mnemosyne/server.ts, default port 3141).
+// MnemosyneClient HTTP API (lib/mnemosyne/server.ts), served under /client on the instance's port (PANT-2174).
 //
 // ro-10-document-ingestion-primitive (epic: mnemosyne-repo-onboarding).
 // Mirrors bin/mnemosyne-reindex.mjs's thin-HTTP-client shape (parse argv,
@@ -9,8 +9,8 @@
 // (lib/mnemosyne/ingest/ingestDocument.ts) is built on MnemosyneClient
 // (client.ts), not the swarm-memory engine reindex.mjs's POST /reindex
 // (src/server.mjs, :8477) talks to -- so this verb's default URL/env var
-// intentionally differ (MNEMOSYNE_CLIENT_API_URL / :3141, the same port
-// bin/mnemosyne-client-api starts). This file does not auto-start that
+// intentionally differ (MNEMOSYNE_CLIENT_API_URL, else the /client mount on
+// the instance port -- PANT-2174 folded the old :3141 service into src/server.mjs). This file does not auto-start that
 // service (same posture as reindex.mjs toward its own target) -- an
 // unreachable client API fails loudly with a clear "is it running" hint,
 // never a silent no-op.
@@ -26,13 +26,15 @@
 //   --filename NAME  optional filename hint when using --text (must be .txt/.md if given)
 //   --scope SCOPE    scope to write into (defaults to 'project')
 //   --tag TAG        optional tag carried into each chunk's metadata
-//   --url URL        MnemosyneClient HTTP API base URL (default: $MNEMOSYNE_CLIENT_API_URL or http://127.0.0.1:3141)
+//   --url URL        MnemosyneClient HTTP API base URL (default: $MNEMOSYNE_CLIENT_API_URL, else <$MNEMOSYNE_URL or http://127.0.0.1:$MNEMOSYNE_PORT>/client; PANT-2174)
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { clientAuthHeader } from "../src/api-auth.mjs";
+import { defaultClientApiUrl } from "../src/instance.mjs";
 
-const DEFAULT_URL = process.env.MNEMOSYNE_CLIENT_API_URL || "http://127.0.0.1:3141";
+const DEFAULT_URL = defaultClientApiUrl();
 
 export function parseArgs(argv) {
   const args = {
@@ -87,12 +89,12 @@ export async function run(argv, { log = console.log, warn = console.error } = {}
   try {
     res = await fetch(`${args.url}/ingest`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...clientAuthHeader() },
       body: JSON.stringify({ content, filename, tag: args.tag, scope: args.scope }),
     });
   } catch (e) {
     warn(
-      `mnemosyne ingest: could not reach ${args.url} (${e.message}). Is the MnemosyneClient HTTP API running (bin/mnemosyne-client-api)?`,
+      `mnemosyne ingest: could not reach ${args.url} (${e.message}). Is the Mnemosyne server running (bin/mnemosyne serve; the client API is under /client)?`,
     );
     return { ok: false };
   }

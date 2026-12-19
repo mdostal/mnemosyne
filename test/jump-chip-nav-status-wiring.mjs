@@ -42,11 +42,22 @@ async function waitForServer(url, timeoutMs = 8000) {
   return false;
 }
 
-// The 8 real top-level panels, in real document order (research-brief.md §1).
+// The 8 real top-level panels, in real document order (research-brief.md §1;
+// reordered task-first by the ui-overhaul-1218 view router).
 const REAL_PANELS = [
-  "liveliness", "settings", "lanes", "search",
-  "graph", "operations", "personas", "memory-levels",
+  "liveliness", "search", "graph", "personas",
+  "memory-levels", "lanes", "operations", "settings",
 ];
+
+// Each chip links to its own view URL with the panel as the fragment
+// (/ui/<view>#<panel>, or /ui#liveliness for the Overview), so it is a
+// plain, working link with no JS: it loads the page and jumps to the panel.
+const CHIP_HREF_RE = /<a href="\/ui(?:\/([a-z-]+))?#([a-z-]+)">/g;
+function chipTargets(html) {
+  return [...html.matchAll(CHIP_HREF_RE)]
+    .filter((m) => (m[1] === undefined ? m[2] === "liveliness" : m[1] === m[2]))
+    .map((m) => m[2]);
+}
 
 // Panels whose chip IS expected to be ring-eligible after a real refreshAll()
 // -- see ui/app.js's CHIP_STATUS_SOURCE comment for exactly why each of
@@ -86,8 +97,8 @@ try {
   const mainOpenIdx = indexBody.indexOf("<main>");
   ok(mainOpenIdx > -1 && navIdx < mainOpenIdx, "#jump-chips comes before <main> (it's a nav bar, not inside the panel grid)");
 
-  const chipMatches = [...navHtml.matchAll(/<a href="#([a-z-]+)">/g)].map((m) => m[1]);
-  ok(chipMatches.length === 8, `#jump-chips has exactly 8 <a href="#..."> chips (found ${chipMatches.length})`);
+  const chipMatches = chipTargets(navHtml);
+  ok(chipMatches.length === 8, `#jump-chips has exactly 8 <a href="/ui/<view>#<panel>"> chips (found ${chipMatches.length})`);
   ok(
     JSON.stringify(chipMatches) === JSON.stringify(REAL_PANELS),
     `#jump-chips chips are the 8 real panels in real document order (got ${JSON.stringify(chipMatches)})`,
@@ -118,10 +129,10 @@ try {
     ok(hasSection, `with <script> stripped, <section id="${panelId}"> is still present and visible (no JS created/unhid it)`);
   }
   const chipsAfterStrip = htmlWithScriptStripped.match(/<nav id="jump-chips"[\s\S]*?<\/nav>/)[0];
-  const chipHrefsAfterStrip = [...chipsAfterStrip.matchAll(/<a href="#([a-z-]+)">/g)].map((m) => m[1]);
+  const chipHrefsAfterStrip = chipTargets(chipsAfterStrip);
   ok(
     JSON.stringify(chipHrefsAfterStrip) === JSON.stringify(REAL_PANELS),
-    "with <script> stripped, all 8 chips are still plain, working #anchor links",
+    "with <script> stripped, all 8 chips are still plain, working links to their panel",
   );
   // None of the chips rely on an onclick/JS handler to function as a link.
   ok(!/onclick=/.test(navHtml), "chips have no onclick attribute -- navigation is plain <a href> only");
@@ -204,6 +215,7 @@ try {
 
   const setStatusSrc = extractFn("setStatus", appJsOnDisk);
   const syncJumpChipsSrc = extractFn("syncJumpChips", appJsOnDisk);
+  const chipPanelIdSrc = extractFn("chipPanelId", appJsOnDisk);
   const chipMapSrc = (appJsOnDisk.match(/const CHIP_STATUS_SOURCE = \{[\s\S]*?\};/) || [""])[0];
 
   // --- minimal fake DOM ----------------------------------------------------
@@ -238,7 +250,8 @@ try {
   statusEls["reindex-status"] = new FakeStatusEl();
   statusEls["refresh-cache-status"] = new FakeStatusEl();
 
-  const chips = REAL_PANELS.map((id) => new FakeChip(`#${id}`));
+  // The real hrefs: /ui#liveliness for the Overview, /ui/<view>#<panel> otherwise.
+  const chips = REAL_PANELS.map((id) => new FakeChip(id === "liveliness" ? "/ui#liveliness" : `/ui/${id}#${id}`));
 
   const fakeDocument = {
     getElementById: (id) => statusEls[id] || null,
@@ -250,7 +263,7 @@ try {
 
   const buildFns = new Function(
     "document",
-    `${setStatusSrc}\n${chipMapSrc}\n${syncJumpChipsSrc}\nreturn { setStatus, syncJumpChips, CHIP_STATUS_SOURCE };`,
+    `${setStatusSrc}\n${chipMapSrc}\n${chipPanelIdSrc}\n${syncJumpChipsSrc}\nreturn { setStatus, syncJumpChips, CHIP_STATUS_SOURCE };`,
   );
   const { setStatus: fakeSetStatus, syncJumpChips: fakeSyncJumpChips, CHIP_STATUS_SOURCE: extractedMap } =
     buildFns(fakeDocument);
@@ -279,7 +292,7 @@ try {
 
   fakeSyncJumpChips();
 
-  const chipByHref = Object.fromEntries(chips.map((c) => [c._href.slice(1), c]));
+  const chipByHref = Object.fromEntries(chips.map((c) => [c._href.slice(c._href.indexOf("#") + 1), c]));
 
   ok(chipByHref.liveliness.classList.contains("chip-pass") && !chipByHref.liveliness.classList.contains("chip-fail"),
     "liveliness-status=pass -> #liveliness chip gets chip-pass, not chip-fail");

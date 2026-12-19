@@ -28,15 +28,15 @@
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
+import { mnemosyneHome } from '../home.js';
 import { parse, stringify } from 'yaml';
 import { withLock } from './lock.js';
 import { PERSONA_STORE_BY_TIER, assertValidPersona, type Persona } from './persona.js';
 import type { Tier } from './tiers.js';
 
 /** `~/.mnemosyne/personas` -- sibling to Level 0's `DEFAULT_LEVEL0_PATH` (level0.ts:21), not repo-scoped. */
-export const DEFAULT_GLOBAL_PERSONA_ROOT = path.join(homedir(), '.mnemosyne', 'personas');
+export const DEFAULT_GLOBAL_PERSONA_ROOT = path.join(mnemosyneHome(), 'personas');
 
 /**
  * Guards that `tier` is one `PERSONA_STORE_BY_TIER` actually routes to the

@@ -204,8 +204,8 @@ try {
     "ui/app.js's loader fetches GET /layers (the already-shipped route), not a re-implemented endpoint",
   );
   ok(
-    /:3141/.test(appJs),
-    "ui/app.js's layer-stack loader targets the client API's real port (3141, MNEMOSYNE_PORT default) as a genuine cross-origin fetch",
+    /const MNEMOSYNE_CLIENT_API_PREFIX = "\/client";/.test(appJs) && !/:3141/.test(appJs),
+    "ui/app.js's layer-stack loader targets the client API on this same port under /client (PANT-2174), never a hardcoded :3141",
   );
   ok(
     !/\/layer-stack\b|\/persona-layers\b|\/layers\/config\b/.test(appJs),

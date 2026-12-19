@@ -7,11 +7,12 @@
  *
  * Story: s2-03-http-service (epic: mnemosyne-operational-slice-2)
  *
- * Distinct from `src/server.mjs` (the production `:8477` service wrapping
- * the swarm-memory/Qdrant engine): this service wraps the newer
- * `MnemosyneClient` (code-graph/vector/file routing, see client.ts), runs on
- * its own port (`MNEMOSYNE_PORT`, default 3141), and does not share routes or
- * process with it.
+ * Wraps the newer `MnemosyneClient` (code-graph/vector/file routing, see
+ * client.ts). PANT-2174 (mnemosyne#75, resolves #61): `src/server.mjs` mounts
+ * `handleClientApiRequest` under `/client/*` on its single port, behind its
+ * API-token gate, so one instance is one port. Running this file directly
+ * (`bin/mnemosyne-client-api`) still starts the old standalone listener on
+ * `MNEMOSYNE_PORT` (default 3141); that mode is deprecated.
  *
  *   GET  /health            -> layer availability status
  *   GET  /layers            -> the resolved layer stack (pl-03-layer-ab-testing):
@@ -140,8 +141,11 @@
  */
 
 import http from 'node:http';
+import { realpathSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { MnemosyneClient } from './client.js';
+import { mnemosyneAuthHeader } from './service-auth.js';
 import type { Layer, Scope } from './interfaces.js';
 import { ingestDocument } from './ingest/ingestDocument.js';
 import { crawlAndIngest, type CrawlAndIngestOptions } from './ingest/crawlAndIngest.js';
@@ -164,7 +168,6 @@ import {
 import { TIERS, type Tier } from './layer1/tiers.js';
 import { computeMemoryLevels } from './memory-levels/computeMemoryLevels.js';
 
-const PORT = Number(process.env.MNEMOSYNE_PORT || 3141);
 const ROOT_DIRECTORY = process.env.MNEMOSYNE_ROOT_DIR || process.cwd();
 
 const SCOPES: ReadonlySet<Scope> = new Set(['project', 'enterprise', 'meta']);
@@ -232,7 +235,14 @@ function applyPersonaCors(req: http.IncomingMessage, res: http.ServerResponse): 
 // bin/mnemosyne-skill-helper.mjs's own DEFAULT_PORT and src/server.mjs
 // already use (default 8477) -- not a new env var -- so a test (or an
 // operator) can redirect this call the exact same way those already do.
-const REMEMBER_SERVICE_PORT = Number(process.env.PORT || 8477);
+//
+// PANT-2174: read per call. When this module is mounted in src/server.mjs,
+// that server sets MNEMOSYNE_REMEMBER_URL to its own bound address after
+// listen() (the port may be OS-assigned via --port 0).
+function rememberServiceUrl(): string {
+  const explicit = (process.env.MNEMOSYNE_REMEMBER_URL || '').trim().replace(/\/+$/, '');
+  return explicit || `http://127.0.0.1:${Number(process.env.PORT || 8477)}`;
+}
 
 interface RememberCallResult {
   ok: boolean;
@@ -278,9 +288,11 @@ async function fireDraftApprovalRemember(
     `. Source material (pu-07 bounded crawl): ${sourceSummary}`;
 
   try {
-    const res = await fetch(`http://127.0.0.1:${REMEMBER_SERVICE_PORT}/remember`, {
+    const res = await fetch(`${rememberServiceUrl()}/remember`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      // POST /remember needs MNEMOSYNE_ADMIN_TOKEN as a Bearer token when the
+      // service has one, and the API token otherwise (PANT-1398).
+      headers: { 'content-type': 'application/json', ...mnemosyneAuthHeader() },
       body: JSON.stringify({ text, scope, tag }),
     });
     const data = (await res.json()) as {
@@ -392,8 +404,14 @@ async function fileLayerHealth(): Promise<{ layer: 'file'; available: boolean; r
   }
 }
 
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
+/**
+ * PANT-2174 (mnemosyne#75, resolves #61): the request handler, exported so
+ * src/server.mjs serves these routes under `/client/*` on its own single
+ * port, behind its API-token gate. Running this file directly still starts
+ * the deprecated standalone listener at the bottom of the file.
+ */
+export async function handleClientApiRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<unknown> {
+  const url = new URL(req.url ?? '/', 'http://localhost');
   const route = `${req.method} ${url.pathname}`;
 
   try {
@@ -1033,9 +1051,34 @@ const server = http.createServer(async (req, res) => {
       },
     });
   }
-});
+}
 
-server.listen(PORT, () => {
-  // eslint-disable-next-line no-console
-  console.log(`[mnemosyne] client HTTP API listening on http://127.0.0.1:${PORT} (root=${ROOT_DIRECTORY})`);
-});
+// PANT-1398: loopback only by default, like src/server.mjs. This API has no
+// auth of its own, so MNEMOSYNE_CLIENT_API_HOST should stay a loopback address.
+//
+// PANT-2174: standalone mode is deprecated -- `bin/mnemosyne` serves these
+// routes under /client/* on the main port. It only runs when this file is the
+// entry point, never when src/server.mjs imports the handler.
+function isDirectRun(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectRun()) {
+  const PORT = Number(process.env.MNEMOSYNE_PORT || 3141);
+  const HOST = (process.env.MNEMOSYNE_CLIENT_API_HOST || '').trim() || '127.0.0.1';
+  const server = http.createServer((req, res) => {
+    void handleClientApiRequest(req, res);
+  });
+  server.listen(PORT, HOST, () => {
+    // eslint-disable-next-line no-console
+    console.log(
+      `[mnemosyne] client HTTP API listening on http://${HOST}:${PORT} (root=${ROOT_DIRECTORY}); ` +
+        'standalone mode is deprecated, use `mnemosyne --port <n>` and /client/* instead',
+    );
+  });
+}

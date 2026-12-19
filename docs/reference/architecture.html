@@ -5,19 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Architecture — Mnemosyne Docs</title>
 <meta name="description" content="Mnemosyne architecture: the layer stack, component diagram, and recall() request flow.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/mnemosyne.css">
 </head>
 <body>
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="../index.html"><span class="mark">◈</span> Mnemosyne</a>
+    <a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg> Mnemosyne</a>
     <div class="links">
-      <a href="architecture.html" style="color:var(--amber-bright)">Architecture</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
       <a href="http-api.html">HTTP API</a>
       <a href="observability.html">Observability</a>
       <a href="vision.html">Vision</a>
+      <a href="../quickstart.html">Quickstart</a>
       <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
     </div>
   </div>
@@ -189,17 +192,38 @@ sequenceDiagram
 
 <script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  // Follows the reader's colour scheme; edge labels sit on a solid
+  // background with at least 7:1 contrast in both themes.
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   mermaid.initialize({
     startOnLoad: true,
-    theme: "dark",
-    themeVariables: {
-      background: "#161310",
-      primaryColor: "#1c1814",
-      primaryTextColor: "#ede6d8",
-      primaryBorderColor: "#e0a72e",
-      lineColor: "#a89c87",
-      secondaryColor: "#161310",
-      tertiaryColor: "#0d0b08"
+    theme: "base",
+    themeVariables: dark ? {
+      background: "#13252C",
+      primaryColor: "#13252C",
+      primaryTextColor: "#ECE6D8",
+      primaryBorderColor: "#E2B865",
+      lineColor: "#A3AFB1",
+      secondaryColor: "#0D1A1F",
+      tertiaryColor: "#0A1418",
+      tertiaryTextColor: "#ECE6D8",
+      edgeLabelBackground: "#0D1A1F",
+      clusterBkg: "#0D1A1F",
+      clusterBorder: "#28414A",
+      fontFamily: "system-ui, sans-serif"
+    } : {
+      background: "#FFFDF8",
+      primaryColor: "#FFFDF8",
+      primaryTextColor: "#13252C",
+      primaryBorderColor: "#7A4A06",
+      lineColor: "#4D5A5F",
+      secondaryColor: "#F7F4EC",
+      tertiaryColor: "#EFEADF",
+      tertiaryTextColor: "#13252C",
+      edgeLabelBackground: "#FFFDF8",
+      clusterBkg: "#F7F4EC",
+      clusterBorder: "#DCD4C2",
+      fontFamily: "system-ui, sans-serif"
     }
   });
 </script>

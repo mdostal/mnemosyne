@@ -1,5 +1,12 @@
 // engine.mjs — thin wrapper around the proven `swarm-memory` CLI (Qdrant SSOT).
 //
+// PANT-2175 (mnemosyne#45): when the instance's vector backend resolves to
+// `embedded` (see embedded/config.mjs resolveVectorBackend), the store-facing
+// functions below dispatch to embedded/engine.mjs instead — a local SQLite
+// store under <MNEMOSYNE_HOME>/vectors with no swarm-memory, Qdrant or
+// daemon. Response shapes are identical, so the HTTP, /search and MCP layers
+// are unaware of which backend answered.
+//
 // Mnemosyne does NOT own a store. It shells out to the already-working
 // `swarm-memory` binary (--json) exactly like the Hermes MemoryProvider does,
 // so recall/remember run over the live remote Qdrant Cloud corpus. This file is
@@ -7,13 +14,25 @@
 
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { writeFile, mkdir, readFile, rename, unlink, readdir } from "node:fs/promises";
+import { writeFile, mkdir, readFile, rename, stat, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { autoDetectWriteContext, detectGitContext, GitContextDetectionError, STATUSES } from "./flight-status.mjs";
+import {
+  autoDetectWriteContext,
+  detectGitContext,
+  GitContextDetectionError,
+  NO_COMMIT,
+  normalizeSourceRef,
+  STATUSES,
+} from "./flight-status.mjs";
 import { filterHitsByStatus } from "./status-filter.mjs";
+import { decorateRefs } from "./refs.mjs";
+import { walkIndexable } from "./index-guard.mjs";
+import { prefixCollection } from "./instance.mjs";
+import { isEmbeddedBackend, parseConfigToml } from "./embedded/config.mjs";
+import * as embedded from "./embedded/engine.mjs";
 
 const execFileP = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,9 +54,11 @@ function defaultConfigPath() {
 
 // Where `remember` writes note files before they are indexed. Append-only;
 // the Qdrant collections themselves are never wiped or re-embedded wholesale.
-const NOTES_DIR =
-  process.env.MNEMOSYNE_NOTES_DIR ||
-  path.join(homedir(), ".local", "share", "mnemosyne", "notes");
+// Read per call, not at import: src/instance.mjs sets MNEMOSYNE_NOTES_DIR to
+// <home>/notes after this module may already be loaded (PANT-2174).
+function notesDirPath() {
+  return process.env.MNEMOSYNE_NOTES_DIR || path.join(homedir(), ".local", "share", "mnemosyne", "notes");
+}
 
 const CLI_TIMEOUT_MS = Number(process.env.MNEMOSYNE_CLI_TIMEOUT_MS || 90_000);
 const HEALTH_TIMEOUT_MS = Number(process.env.MNEMOSYNE_HEALTH_TIMEOUT_MS || 30_000);
@@ -146,6 +167,7 @@ async function reconcileDrift() {
 // rest (qdrant_url, embedder) read-only without a second shell-out.
 let _scopeMap = null;
 export async function scopeMap() {
+  if (isEmbeddedBackend()) return embedded.scopeMap();
   if (_scopeMap) return _scopeMap;
   const { stdout } = await run(["config"]);
   const cfg = JSON.parse(stdout);
@@ -177,6 +199,7 @@ export function resetScopeMapCache() {
 
 // health — run the engine self-test (Qdrant + embedder + graph reachability).
 export async function health() {
+  if (isEmbeddedBackend()) return embedded.health();
   const last_check = new Date().toISOString();
   const drift = await reconcileDrift();
   try {
@@ -275,6 +298,14 @@ export async function recall(query, scope, opts = {}) {
     const err = new Error("query is required");
     err.status = 400;
     throw err;
+  }
+  if (isEmbeddedBackend()) {
+    // Hybrid BM25 + vector with RRF fusion happens inside the embedded store;
+    // there is no swarm-memory graph to merge, so the code-graph layer is not
+    // attempted. Status filtering and refs are applied exactly as below.
+    const result = await embedded.recall(query, scope, opts);
+    result.layers_attempted = result.retrieval.mode === "hybrid" ? ["vector", "lexical"] : ["lexical"];
+    return decorateRefs(await applyStatusFilter(result, opts));
   }
   const args = ["recall", String(query), "--json", "--hits", String(opts.hits || 5)];
   if (scope) args.push("--scope", String(scope));
@@ -376,7 +407,8 @@ export async function recall(query, scope, opts = {}) {
   const graphHits = await graphLayer.recall(String(query));
   const withGraph = mergeLayerResults(recallResult, graphHits);
   withGraph.layers_attempted = [...recallResult.layers_attempted, "code-graph"];
-  return applyStatusFilter(withGraph, opts);
+  // PANT-838: host-independent `ref` per hit (see refs.mjs).
+  return decorateRefs(await applyStatusFilter(withGraph, opts));
 }
 
 // applyStatusFilter — la-05-recall-status-filtering. Resolves the caller's
@@ -421,11 +453,31 @@ async function applyStatusFilter(result, opts) {
 // la-04-flight-status-schema: every write also carries a flight `status`
 // (provisional|confirmed|superseded) + `source_ref` ({branch, commit_sha,
 // pr_url}), auto-detected from real cwd git state unless the caller passes
-// both explicitly. Auto-detection failing on an ambiguous repo state
+// both explicitly. An explicit sourceRef may omit commit_sha (PANT-977: a
+// client-level note has no commit); the header then reads `commit=none`.
+// Auto-detection failing on an ambiguous repo state
 // (detached HEAD, no repo, `git` missing) fails the whole write loudly —
 // same "never write with guessed data" contract as this function's existing
 // swarm-memory failure handling, and this story's explicit risk mitigation.
 // Recall-side filtering on `status` is la-05 — not implemented here.
+// Note files are named `<timestamp>-<tag>-<random>.md` and created with the
+// `wx` flag, so two same-tag writes in the same millisecond can never
+// overwrite each other: the random suffix makes a clash vanishingly
+// unlikely, and `wx` turns the rare clash that does happen into an EEXIST we
+// retry with a fresh suffix instead of a silent overwrite.
+async function writeNewNoteFile(base, content) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const file = path.join(notesDirPath(), `${base}-${randomBytes(4).toString("hex")}.md`);
+    try {
+      await writeFile(file, content, { encoding: "utf8", flag: "wx" });
+      return file;
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+    }
+  }
+  throw new Error(`could not allocate a unique note file name for ${base}`);
+}
+
 export async function remember(text, scope, opts = {}) {
   if (!text || !String(text).trim()) {
     const err = new Error("text is required");
@@ -460,8 +512,14 @@ export async function remember(text, scope, opts = {}) {
       err.status = 400;
       throw err;
     }
+    try {
+      sourceRef = normalizeSourceRef(explicitSourceRef);
+    } catch (e) {
+      const err = new Error(`invalid source_ref: ${e.message}`);
+      err.status = 400;
+      throw err;
+    }
     status = explicitStatus;
-    sourceRef = explicitSourceRef;
   } else {
     try {
       const detected = await autoDetectWriteContext({ cwd: opts.cwd, defaultBranch: opts.defaultBranch });
@@ -470,7 +528,8 @@ export async function remember(text, scope, opts = {}) {
     } catch (e) {
       if (e instanceof GitContextDetectionError) {
         const err = new Error(
-          `write-through rejected: flight-status auto-detection failed: ${e.message}. Pass opts.status and opts.sourceRef explicitly to write anyway.`
+          `write-through rejected: flight-status auto-detection failed: ${e.message}. Pass opts.status and opts.sourceRef explicitly ` +
+            `(HTTP/MCP: \`status\` + \`source_ref\` in the body) to write anyway.`
         );
         err.status = 422;
         throw err;
@@ -479,14 +538,47 @@ export async function remember(text, scope, opts = {}) {
     }
   }
 
-  await mkdir(NOTES_DIR, { recursive: true });
+  await mkdir(notesDirPath(), { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const tag = (opts.tag || "note").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40);
-  const file = path.join(NOTES_DIR, `${stamp}-${tag}.md`);
   const header =
     `<!-- remembered via Mnemosyne @ ${new Date().toISOString()} scope=${useScope} ` +
-    `status=${status} branch=${sourceRef.branch} commit=${sourceRef.commit_sha} -->\n`;
-  await writeFile(file, header + String(text) + "\n", "utf8");
+    `status=${status} branch=${sourceRef.branch} commit=${sourceRef.commit_sha ?? NO_COMMIT} -->\n`;
+  const file = await writeNewNoteFile(`${stamp}-${tag}`, header + String(text) + "\n");
+
+  if (isEmbeddedBackend()) {
+    let res;
+    try {
+      res = await embedded.indexFiles(collection, [file], { prune: false });
+    } catch (e) {
+      console.error(`[mnemosyne] ERROR remember: embedded index failed for scope=${useScope} file=${file}: ${e.message}`);
+      const err = new Error(`write-through failed: embedded index errored, file kept at ${file} for recovery: ${e.message}`);
+      err.status = 500;
+      err.file = file;
+      throw err;
+    }
+    if (!(res.chunks_upserted > 0)) {
+      const err = new Error(
+        `write-through failed: embedded store did not confirm chunks_upserted, file kept at ${file} for recovery`
+      );
+      err.status = 500;
+      err.file = file;
+      throw err;
+    }
+    return {
+      remembered: true,
+      scope: useScope,
+      collection,
+      file,
+      chunks_upserted: res.chunks_upserted,
+      engine_output:
+        `embedded: upserted ${res.chunks_upserted} chunks into ${collection}` +
+        (res.embed_failures ? ` (${res.embed_failures} embed failures: stored lexical-only, backfilled on recall)` : ""),
+      embed_failures: res.embed_failures,
+      status,
+      source_ref: sourceRef,
+    };
+  }
 
   // Direct-mapped scope -> collection; index appends this one new file. The
   // file above is already on disk and is kept regardless of what happens
@@ -575,6 +667,33 @@ export async function reindexPaths(collection, paths) {
   // can genuinely take a while against the live embedder + Qdrant Cloud —
   // give it a generous floor well above the default CLI_TIMEOUT_MS, which is
   // sized for single-call recall/remember/grep, not bulk indexing.
+  if (isEmbeddedBackend()) {
+    // Same file walk the CLI does for a directory argument, through the
+    // index guard (no symlinks, no dotfiles, stays under the given root).
+    const files = [];
+    for (const p of pathList) {
+      const st = await stat(p).catch(() => null);
+      if (st && st.isDirectory()) {
+        for await (const f of walkReindexable(p)) files.push(f);
+      } else {
+        files.push(p);
+      }
+    }
+    const res = await embedded.indexFiles(String(collection), files, { prune: true });
+    return {
+      reindexed: true,
+      collection: String(collection),
+      paths: pathList,
+      files_indexed: res.files_indexed,
+      chunks_upserted: res.chunks_upserted,
+      embed_failures: res.embed_failures,
+      total_points: res.total_points,
+      engine_output:
+        `embedded: ${res.files_indexed} files indexed, ${res.chunks_upserted} chunks upserted, ` +
+        `${res.embed_failures} embed failures -> ${res.total_points} total points` +
+        (res.errors.length ? `; ${res.errors.length} unreadable: ${res.errors.map((e) => e.file).join(", ")}` : ""),
+    };
+  }
   const timeout = Math.max(CLI_TIMEOUT_MS, 10 * 60_000);
   const args = ["index", String(collection), ...pathList];
   const { stdout, stderr } = await run(args, { timeout });
@@ -606,6 +725,7 @@ export async function grep(query, scope, opts = {}) {
     err.status = 400;
     throw err;
   }
+  if (isEmbeddedBackend()) return decorateRefs(await embedded.grep(query, scope, opts));
   const args = ["grep", String(query), "--json", "--hits", String(opts.hits || 5)];
   if (scope) args.push("--scope", String(scope));
   if (opts.escalate) args.push("--escalate");
@@ -626,7 +746,7 @@ export async function grep(query, scope, opts = {}) {
   }
   
   const total = scopesArr.reduce((n, s) => n + (s.hits ? s.hits.length : 0), 0);
-  return { query: String(query), total_hits: total, scopes: scopesArr, match_mode: "keyword" };
+  return decorateRefs({ query: String(query), total_hits: total, scopes: scopesArr, match_mode: "keyword" });
 }
 
 // --- graph: READ-ONLY impact-graph exploration ------------------------------
@@ -754,6 +874,17 @@ function insertIntoTable(text, tableName, newLine) {
   return lines.join("\n");
 }
 
+// In-process async mutex for config.toml writes: each caller chains onto the
+// previous one's promise, so waiters sleep on the event loop (no busy-wait)
+// and run strictly one at a time in arrival order. A failed write releases
+// the lock just like a successful one.
+let _configLock = Promise.resolve();
+function withConfigLock(fn) {
+  const result = _configLock.then(fn);
+  _configLock = result.catch(() => {});
+  return result;
+}
+
 export async function addLane(name, collection, ladder) {
   if (!name || !SCOPE_NAME_RE.test(String(name))) {
     const err = new Error(
@@ -779,6 +910,19 @@ export async function addLane(name, collection, ladder) {
     ladderArr = ladder.map(String);
   }
 
+  // PANT-2174: an instance started with --collection-prefix /
+  // MNEMOSYNE_COLLECTION_PREFIX gets every new lane's collection namespaced
+  // under it, so two instances sharing one Qdrant never collide. A name that
+  // already carries the prefix is left alone.
+  collection = prefixCollection(String(collection), process.env.MNEMOSYNE_COLLECTION_PREFIX || "");
+
+  // Serialized: the read / duplicate-check / rename below is a
+  // read-modify-write of one shared file, so two concurrent adds must not
+  // interleave or the second rename silently drops the first lane.
+  return withConfigLock(() => writeLane(name, collection, ladderArr));
+}
+
+async function writeLane(name, collection, ladderArr) {
   const configPath = defaultConfigPath();
   const original = await readFile(configPath, "utf8");
 
@@ -810,8 +954,11 @@ export async function addLane(name, collection, ladder) {
   // Step 5: validate by pointing the real CLI at the temp file. `config`
   // already loads+dumps JSON with no Qdrant/network I/O.
   try {
-    const { stdout } = await run(["--config", tmpPath, "config"], { timeout: 30_000 });
-    const parsed = JSON.parse(stdout);
+    // Embedded instances have no swarm-memory CLI: parse the temp file with
+    // the same TOML reader the embedded backend loads config.toml with.
+    const parsed = isEmbeddedBackend()
+      ? parseConfigToml(await readFile(tmpPath, "utf8"))
+      : JSON.parse((await run(["--config", tmpPath, "config"], { timeout: 30_000 })).stdout);
     if (!parsed.scopes || parsed.scopes[name] !== String(collection)) {
       throw new Error("new scope did not round-trip through `swarm-memory config`");
     }
@@ -845,24 +992,14 @@ export async function addLane(name, collection, ladder) {
 // Distinct from reindexPaths(collection, paths) above (POST /index, the
 // operator-targeted action) — see SERVICE.md's "Two reindex paths". This is
 // the bulk action: for initial index builds or recovering a stale index
-// across a whole directory. Extensions + ignored directories to scan.
-const REINDEX_EXTENSIONS = new Set([".ts", ".md", ".yaml", ".yml"]);
-const REINDEX_IGNORED_DIRECTORIES = new Set([".git", "node_modules", "dist", "build", "coverage"]);
+// across a whole directory. Extensions to scan; the walk itself is
+// index-guard.mjs's (first-cut-trust t1k): symlinks are never followed,
+// dotfiles (.env, .env.*) and hidden directories are skipped, and every file
+// must stay under `directory`.
+export const REINDEX_EXTENSIONS = new Set([".ts", ".md", ".yaml", ".yml"]);
 
-async function* walkReindexable(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  for (const entry of entries) {
-    const entryPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      if (!REINDEX_IGNORED_DIRECTORIES.has(entry.name)) {
-        yield* walkReindexable(entryPath);
-      }
-      continue;
-    }
-    if (entry.isFile() && REINDEX_EXTENSIONS.has(path.extname(entry.name))) {
-      yield entryPath;
-    }
-  }
+export function walkReindexable(directory, opts = {}) {
+  return walkIndexable(directory, { extensions: REINDEX_EXTENSIONS, ...opts });
 }
 
 // reindex(scope, {directory}) — scans `directory` (default cwd) for
@@ -889,6 +1026,19 @@ export async function reindex(scope, opts = {}) {
   const files = [];
   for await (const file of walkReindexable(directory)) {
     files.push(file);
+  }
+
+  if (isEmbeddedBackend()) {
+    const res = await embedded.indexFiles(collection, files, { prune: true });
+    return {
+      scope: useScope,
+      collection,
+      directory,
+      files_scanned: files.length,
+      files_indexed: res.files_indexed,
+      embed_failures: res.embed_failures,
+      errors: res.errors,
+    };
   }
 
   const errors = [];

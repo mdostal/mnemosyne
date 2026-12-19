@@ -1,0 +1,4 @@
+#!/bin/sh
+# Shell shim for fake-qdrant-swarm-memory.mjs (same reason as
+# fake-swarm-memory: never rely on `env node` PATH resolution).
+exec "${MNEMO_TEST_NODE:-node}" "$(dirname "$0")/fake-qdrant-swarm-memory.mjs" "$@"
