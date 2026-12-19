@@ -23,7 +23,7 @@ function makeTempOrgTreePath(): string {
 
 function makeEntry(overrides: Partial<OrgTreeEntry> = {}): OrgTreeEntry {
   return {
-    repo_path: '/Users/mdostal/Documents/work/pantheon/mnemosyne',
+    repo_path: '/path/to/mnemosyne',
     collection: 'project-mnemosyne',
     scope: 'project',
     org_tree_path: 'org/project/mnemosyne',
@@ -57,7 +57,7 @@ describe('appendOrgTreeEntry / listOrgTreeEntries', () => {
     const raw = readFileSync(orgTreePath, 'utf8');
     expect(raw.trim().startsWith('{')).toBe(false);
     expect(raw).toContain('entries:');
-    expect(raw).toContain('repo_path: /Users/mdostal/Documents/work/pantheon/mnemosyne');
+    expect(raw).toContain('repo_path: /path/to/mnemosyne');
   });
 
   it('replaces the existing entry for the SAME repo_path in place (not duplicated) on re-onboard with different fields', () => {

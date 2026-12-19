@@ -139,7 +139,7 @@ optional `scope`, `role`, `status`, `ticket`.
 4. explicit target repo: stdin `target_repo`/`repo`/`repository`, then env
    `MNEMOSYNE_TARGET_REPO`. Accepts `owner/name`, a GitHub URL or an SSH remote.
    Mapped through `REPO_SCOPE` when listed there, otherwise the repo name *is*
-   the scope (`mdostal/janus` → `janus`, matching the per-repo live scopes).
+   the scope (`example-org/janus` → `janus`, matching the per-repo live scopes).
 5. cwd basename, **only** when it's listed in `REPO_SCOPE`
 6. `top`
 
@@ -187,7 +187,7 @@ ordering, and budget capping without network dependencies. `test/hooks.mjs`
 also runs the verbatim Multica runner prompt
 (`test/fixtures/pre-recall/multica-runner-prompt.txt`) through the hook
 against a stub service. With no env it injects no hits and marks
-`ticket=<uuid>`, and with `MNEMOSYNE_TARGET_REPO=mdostal/janus` it resolves
+`ticket=<uuid>`, and with `MNEMOSYNE_TARGET_REPO=example-org/janus` it resolves
 `scope=janus`. `test/hooks.mjs` stores a unique token via `post-remember`,
 then recalls it via `pre-recall` and asserts the token + line-range provenance
 land in the injected context — over the **live Qdrant corpus**, in both service

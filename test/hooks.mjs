@@ -307,12 +307,12 @@ async function testRunnerBoilerplatePrompt() {
     stub.requests.length = 0;
     const scoped = await runPreRecallRaw(
       { hook_event_name: "UserPromptSubmit", prompt },
-      withoutScopeEnv({ MNEMOSYNE_URL: stub.base, MNEMOSYNE_TARGET_REPO: "mdostal/janus" })
+      withoutScopeEnv({ MNEMOSYNE_URL: stub.base, MNEMOSYNE_TARGET_REPO: "example-org/janus" })
     );
     const scopedJson = parseJson(scoped.out);
     const scopedCtx = scopedJson.hookSpecificOutput?.additionalContext || "";
     ok(scoped.code === 0, "runner prompt + MNEMOSYNE_TARGET_REPO: pre-recall exits 0");
-    ok(/mnemosyne-cache-prefix-v1 scope=janus /.test(scopedCtx), "runner prompt + MNEMOSYNE_TARGET_REPO=mdostal/janus resolves scope=janus");
+    ok(/mnemosyne-cache-prefix-v1 scope=janus /.test(scopedCtx), "runner prompt + MNEMOSYNE_TARGET_REPO=example-org/janus resolves scope=janus");
     ok(
       stub.requests.some((r) => r.url === "/grep" && r.input.scope === "janus"),
       "runner prompt + MNEMOSYNE_TARGET_REPO: keyword recall queries the janus scope"

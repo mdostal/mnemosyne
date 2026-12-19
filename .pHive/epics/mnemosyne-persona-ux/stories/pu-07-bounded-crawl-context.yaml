@@ -89,7 +89,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: skills/mnemosyne-persona-interview/SKILL.md
       purpose: "Step 2's current prose ('Load context BEFORE asking anything') -- what this ticket replaces with an explicit, named, capped crawl. Every other step (3-9) is unchanged by this ticket."

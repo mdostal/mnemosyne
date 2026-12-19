@@ -198,7 +198,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/app.js
       purpose: "refreshAll() (~line 2359) is the single orchestration point every panel's load*() runs through -- the real integration point for chip status propagation."

@@ -329,7 +329,7 @@ curl -sX POST localhost:8477/ingest -H 'content-type: application/json' -d '{
 ## Run
 
 ```bash
-cd ~/Documents/work/dostal/code/mnemosyne
+cd ~/code/mnemosyne
 PORT=8477 bin/mnemosyne            # foreground
 # supervised (survives the session):
 nohup env PORT=8477 node src/server.mjs > ~/.local/share/mnemosyne/mnemosyne.log 2>&1 &
@@ -795,7 +795,7 @@ npm run test:e2e
 
 - Local: `http://127.0.0.1:8477` (bound to loopback only by default; `MNEMOSYNE_HOST` / `--host` overrides; `--port` / `MNEMOSYNE_PORT` changes the port, see "Instances")
 - MnemosyneClient API: `http://127.0.0.1:8477/client/*` on the same port (no separate `:3141` listener)
-- Tailnet (if served): `https://hive.tail9a130d.ts.net:8448` → `127.0.0.1:8477`
+- Tailnet (if served): `https://example-host.example.ts.net:8448` → `127.0.0.1:8477`
 
 ## Guardrails honored
 

@@ -1,6 +1,6 @@
 name: mnemosyne-memory-levels
 title: Correct the 5-level memory-store-type model (0-4) and build its three real gaps — mnemosyne.md, memory-levels UI/route, file-store sub-index
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: tdd
 version_bump: minor
 

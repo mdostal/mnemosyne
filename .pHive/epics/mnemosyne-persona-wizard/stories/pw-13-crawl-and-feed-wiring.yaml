@@ -65,7 +65,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: src/engine.mjs
       purpose: "remember(text, scope, opts) -- one of two real call targets, per pw-09's resolved decision."

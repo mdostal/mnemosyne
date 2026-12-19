@@ -50,7 +50,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-skill-helper.mjs
       purpose: "personaCliRun() (lines 239-282) and the existing 3 persona-* actions (lines 286-298) -- personaCreateAction mirrors this shape exactly."

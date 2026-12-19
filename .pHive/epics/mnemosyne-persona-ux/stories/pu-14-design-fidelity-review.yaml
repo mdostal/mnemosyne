@@ -78,7 +78,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: .pHive/design/mnemosyne-persona-ux/synthesized/
       purpose: "pu-01's chosen synthesized option -- the source of truth this ticket checks the shipped UI against."

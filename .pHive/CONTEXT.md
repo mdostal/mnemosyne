@@ -18,7 +18,7 @@
 ## Key Paths
 
 - `~/.config/swarm-memory/qdrant.key` — Remote Qdrant Cloud credential (do not wipe)
-- `~/Documents/work/dostal/code/swarm-memory` — Existing vector engine repo
+- `~/code/swarm-memory` — Existing vector engine repo
 - `~/.claude/hive/kg.sqlite` — Knowledge graph SQLite database
 - `.pHive/` — Project-local Hive state directory
 

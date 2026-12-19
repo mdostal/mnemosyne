@@ -21,7 +21,7 @@ The operator's own words, verbatim, describing Portunus's shipped feature:
 > this machine's 11 configured servers. Switched to `claude mcp get portunus`, a
 > targeted lookup.
 
-**Local Portunus checkout does not have this yet** (`/Users/mdostal/Documents/work/pantheon/portunus`,
+**Local Portunus checkout does not have this yet** (`/path/to/portunus`,
 `main` branch, `v0.25.2`, git log shows no `agent`-subcommand commits, `cli.py` has no
 `agent` subcommand — only `mcp`). The build described above is real (the operator
 directly reported it, with specifics like the `claude mcp list` vs `claude mcp get`

@@ -94,7 +94,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "The real dashboard this story's own final acceptance check confirms loads and is interactive inside the packaged app's own window — unchanged by this entire epic."

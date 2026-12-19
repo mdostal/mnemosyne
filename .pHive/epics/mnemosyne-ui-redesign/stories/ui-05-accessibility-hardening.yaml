@@ -250,7 +250,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: .pHive/design/mnemosyne-ui-redesign/round2/critiques/accessibility.md
       purpose: "The exact defects this story closes, and the verification standard (re-read real markup, don't trust a fix's own description) it must be held to."

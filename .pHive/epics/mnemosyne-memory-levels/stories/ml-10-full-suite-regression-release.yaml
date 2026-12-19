@@ -104,7 +104,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: package.json
       purpose: "test script (full suite composition) and version field this story runs/bumps."

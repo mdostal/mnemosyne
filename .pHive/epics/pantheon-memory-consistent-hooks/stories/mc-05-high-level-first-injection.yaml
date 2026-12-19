@@ -14,7 +14,7 @@ description: |
   crowded out by low-level noise.
 
   This implements the "inject the high level first" pattern from the
-  dostal-orchestrator qdrant-hooks era.
+  example-orchestrator qdrant-hooks era.
 
 acceptance_criteria:
   - "Given recall hits from multiple layers, when buildMemoryBundle sorts them, then meta layer hits appear before enterprise, enterprise before project, etc."
@@ -52,7 +52,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/dostal/.minerva/runs/d0aee757-47fc-4df8-98dc-c61b726bf01f/workspace
+  codebase: /Users/example/.minerva/runs/d0aee757-47fc-4df8-98dc-c61b726bf01f/workspace
   tech_stack:
     runtime: Node.js
     modules: ESM

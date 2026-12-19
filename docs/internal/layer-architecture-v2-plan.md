@@ -80,7 +80,7 @@ wrong altitude for this tier; don't adopt it as company-director's data source.*
 **What was actually run** (real CLI, confirmed via `graphify --help` first — the CBA's
 paraphrase of the command surface was accurate): `graphify update .` against this repo
 (mnemosyne, at commit `a0e957a`) and against a second real Pantheon repo on this machine
-(`/Users/mdostal/Documents/work/pantheon/minerva`, branch `feat/fix-startrun-heimdall-routing`)
+(`/path/to/minerva`, branch `feat/fix-startrun-heimdall-routing`)
 to produce two real per-repo `graph.json` files (mnemosyne: 1467 nodes/2480 edges/104
 communities; minerva: 849 nodes/1526 edges/57 communities). Then both real cross-repo paths:
 `graphify global add <graph.json> --as <tag>` for each repo (writes/accumulates
@@ -226,7 +226,7 @@ side by side (`registry.ts`) — this story does not remove either.
 
 **Root cause found (not assumed):** directly inspected `code-graph`'s actual backing store,
 `~/.local/share/swarm-memory/graph.sqlite` — 22 nodes total, and **zero of them are from this repo**
-(`mnemosyne`); all 22 are from two unrelated repos (`dostal-swarm/...`, `swarm-memory/...`). Confirmed
+(`mnemosyne`); all 22 are from two unrelated repos (`example-swarm/...`, `swarm-memory/...`). Confirmed
 in `CodeGraphLayerAdapter.ts` too: it takes no `repoRoot`/per-repo scoping at all — it always shells to
 one global `swarm-memory graph impact <query>` (or reads the one shared `graph.sqlite`), so it is
 architecturally unable to reflect this repo's own code structure, regardless of query. `graphify`, by
@@ -265,6 +265,6 @@ finding above means this isn't a close call that might flip with more queries �
 structurally produce a relevant hit for this repo's own code no matter what's asked, since this repo
 was never indexed into its shared dataset. One pre-removal check for that later story: confirm no other
 consumer depends on the shared `swarm-memory` `graph.sqlite` for a *different* repo's data before
-deleting the wiring — its 22 nodes span `dostal-swarm`/`swarm-memory` themselves, so removing
+deleting the wiring — its 22 nodes span `example-swarm`/`swarm-memory` themselves, so removing
 `CodeGraphLayerAdapter.ts` from Mnemosyne is not the same decision as decommissioning `swarm-memory`
 itself, which may still serve other consumers.

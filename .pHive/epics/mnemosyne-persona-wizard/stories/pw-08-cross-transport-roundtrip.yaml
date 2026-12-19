@@ -69,7 +69,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/__tests__/lock.test.ts
       purpose: "Epic 1's pf-03 same-transport concurrency proof -- this story's cross-transport test extends that same rigor across a genuinely different axis (transport, not just process)."

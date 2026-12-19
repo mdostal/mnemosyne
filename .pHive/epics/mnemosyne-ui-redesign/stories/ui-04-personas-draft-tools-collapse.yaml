@@ -248,7 +248,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "Personas' real markup, lines ~196-455 including the nested Retrieval Layer Stack sub-section -- the only real target."

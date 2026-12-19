@@ -65,7 +65,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: .pHive/epics/mnemosyne-ui-redesign/stories/ui-06-release.yaml
       purpose: "Direct template for this closing ticket's rigor and shape."

@@ -100,7 +100,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: .pHive/epics/mnemosyne-persona-ux/stories/pu-15-full-suite-regression-release.yaml
       purpose: "Direct template for this story's expected verification rigor, completion-note detail level, and the exact fresh-worktree-artifact investigation pattern to reuse if the same class of remember()/swarm-memory-backed noise reappears."

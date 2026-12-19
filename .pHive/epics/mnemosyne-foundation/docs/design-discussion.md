@@ -46,7 +46,7 @@ Build Mnemosyne, the Pantheon's memory god — a unified recall/write API that c
 
 **Integration Strategy:**
 
-- **Adopt, don't rewrite:** Wrap existing `swarm-memory` (~/Documents/work/dostal/code/swarm-memory) for vector + code-graph layers
+- **Adopt, don't rewrite:** Wrap existing `swarm-memory` (~/code/swarm-memory) for vector + code-graph layers
 - **Preserve existing data:** Do NOT wipe Qdrant collections (`~/.config/swarm-memory/qdrant.key`) or Obsidian vault
 - **Pluggable backends:** Qdrant/Obsidian are defaults; layer contracts allow swapping
 
@@ -121,7 +121,7 @@ Build Mnemosyne, the Pantheon's memory god — a unified recall/write API that c
 ### Dependencies
 
 - **Existing:** Qdrant Cloud account + key at `~/.config/swarm-memory/qdrant.key`
-- **Existing:** swarm-memory repo at `~/Documents/work/dostal/code/swarm-memory`
+- **Existing:** swarm-memory repo at `~/code/swarm-memory`
 - **Missing:** Obsidian vault (integrations show `detected: false`)
 - **Missing:** Multica scheduler (referenced but not detected)
 - **External:** Consus/Janus for viewability surface

@@ -88,7 +88,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: src/server.mjs
       purpose: "Lines 1-56 (route table doc comment), line 86 (PORT default 8477), lines 102-121 (serveUiAsset — /ui, /ui/* static serving) — the exact real URL/route contract this story's window navigates to, unmodified."

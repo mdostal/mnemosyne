@@ -91,7 +91,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/server.ts
       purpose: "Contains the exact inline computation (GET /memory-levels handler, ~lines 415-460) to extract, parameterized, into a standalone function."

@@ -1,6 +1,6 @@
 name: mnemosyne-agent-harness-install
 title: "mnemosyne agent init/status -- harness detection, MCP registration, skill install, and a top-and-forefront UI banner"
-target_codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+target_codebase: /path/to/mnemosyne
 methodology: classic
 version_bump: minor
 

@@ -97,7 +97,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: test/persona-cross-transport.mjs
       purpose: "The wizard epic's own real-subprocess, fake-$HOME, multi-transport-pairing test convention this ticket extends for the draft mechanism, not reinvents."

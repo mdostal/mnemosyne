@@ -3,6 +3,7 @@
   "version": "0.16.0",
   "private": true,
   "description": "Pantheon's Memory god — thin HTTP service wrapping the swarm-memory engine over the Qdrant SSOT (recall / remember / scopes / health).",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"

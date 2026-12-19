@@ -82,7 +82,7 @@ different `mode: 'tree' | 'standalone'` option and the same shared steps:
    stops failing with `unknown_scope` on the very next call. **`[grill
    2.1]`** Whether `swarm-memory` itself exposes a collection-create CLI
    verb was never confirmed — `swarm-memory` lives in a sibling repo
-   (`~/Documents/work/dostal/code/swarm-memory`) outside this research
+   (`~/code/swarm-memory`) outside this research
    pass's scope. This is now an explicit research spike inside story
    `ro-06`, not an assumed implementation detail: prefer a
    `swarm-memory`-native create path if the real CLI has one; fall back to

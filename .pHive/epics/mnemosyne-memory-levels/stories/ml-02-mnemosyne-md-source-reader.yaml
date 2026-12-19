@@ -83,7 +83,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/level0.ts
       purpose: "The exact structural pattern this story's reader mirrors (default-path constant, fresh-read-every-call) — deviates only in the required-vs-optional missing-file behavior, which must be a deliberate, documented divergence, not an accidental one."

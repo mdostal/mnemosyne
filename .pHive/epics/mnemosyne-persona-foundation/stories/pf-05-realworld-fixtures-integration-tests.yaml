@@ -67,7 +67,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/block.ts
       purpose: "spliceManagedBlock (block.ts:37-57), specifically the startIdx !== -1 && endIdx !== -1 guard (block.ts:44-51) — the exact code path the partial-marker fixture exercises."

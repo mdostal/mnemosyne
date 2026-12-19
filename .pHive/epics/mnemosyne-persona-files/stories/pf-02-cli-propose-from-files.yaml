@@ -70,7 +70,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-persona.mjs
       purpose: "The existing `draft propose --file <candidate.yaml>` subcommand and its USAGE_DRAFT help text -- the exact CLI-arg/write-primitive convention this story's new subcommand mirrors."

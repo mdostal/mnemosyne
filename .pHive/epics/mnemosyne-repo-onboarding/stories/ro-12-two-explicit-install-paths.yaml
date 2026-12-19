@@ -80,7 +80,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: docs/install.sh
       purpose: "Existing step-4 print-only block (lines ~89-101) this story extends additively — never adds a new mutating step, matching this file's own established discipline."

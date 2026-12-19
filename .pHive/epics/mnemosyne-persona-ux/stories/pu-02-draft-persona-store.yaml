@@ -92,7 +92,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/persona-store-global.ts
       purpose: "The real global store's exact write/read/list shape (globalPersonaPath, withLock usage) this new module's API mirrors structurally, without sharing any storage location."

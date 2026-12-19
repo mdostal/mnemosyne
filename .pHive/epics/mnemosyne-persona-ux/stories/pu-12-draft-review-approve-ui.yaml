@@ -109,7 +109,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: ui/index.html
       purpose: "#persona-form (pw-17, lines 227-265) -- the exact markup this ticket retargets from a direct-write form into a draft-propose form, and the base to extend with drafts-list/detail/approve/discard markup."

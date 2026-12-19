@@ -57,7 +57,7 @@ export function parseArgs(argv) {
   return opts;
 }
 
-// The [qdrant] table's url. The header must start a line: dragon's config
+// The [qdrant] table's url. The header must start a line: example-host's config
 // mentions "[qdrant]" in a comment above the real table.
 export function qdrantUrlFromToml(toml) {
   const section = /^\[qdrant\][^\n]*\n([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(toml)?.[1] || "";

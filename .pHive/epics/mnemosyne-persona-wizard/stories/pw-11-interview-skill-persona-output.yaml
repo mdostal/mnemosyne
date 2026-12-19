@@ -59,7 +59,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/layer1/persona.ts
       purpose: "Persona's real shape (tier, scopeId, displayName, scope, sections, parentRefs?) -- the interview's structured output target."

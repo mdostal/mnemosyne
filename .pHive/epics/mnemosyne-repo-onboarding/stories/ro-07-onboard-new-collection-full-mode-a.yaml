@@ -68,7 +68,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-onboard.mjs
       purpose: "ro-05's existing CLI verb — this story adds --create as a new, additive flag."

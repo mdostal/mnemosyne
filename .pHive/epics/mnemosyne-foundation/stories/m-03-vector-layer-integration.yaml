@@ -23,7 +23,7 @@ acceptance_criteria:
 steps:
   - id: research
     description: |
-      Explore swarm-memory codebase at ~/Documents/work/dostal/code/swarm-memory:
+      Explore swarm-memory codebase at ~/code/swarm-memory:
       - Qdrant client initialization
       - Collection schema
       - Embedding generation
@@ -60,7 +60,7 @@ context:
   codebase: .
   tech_stack:
     vector_db: Qdrant Cloud
-    swarm_memory: ~/Documents/work/dostal/code/swarm-memory
+    swarm_memory: ~/code/swarm-memory
   key_files:
     - path: ~/.config/swarm-memory/qdrant.key
       purpose: Qdrant Cloud credentials (DO NOT WIPE)
@@ -75,7 +75,7 @@ files_to_modify:
 
 code_examples:
   - title: swarm-memory Qdrant query pattern
-    file: ~/Documents/work/dostal/code/swarm-memory
+    file: ~/code/swarm-memory
     snippet: |
       # Reference pattern from existing implementation
       # (actual snippet to be extracted during research step)
@@ -105,7 +105,7 @@ risks:
     mitigation: Pin to specific commit; integration test against real repo
 
 references:
-  - path: ~/Documents/work/dostal/code/swarm-memory
+  - path: ~/code/swarm-memory
     relevant_excerpt: "swarm-memory repo - Qdrant client, scope mapping, escalation ladder"
 
 metric:

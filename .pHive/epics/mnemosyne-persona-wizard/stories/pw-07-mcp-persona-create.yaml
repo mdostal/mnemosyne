@@ -59,7 +59,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: bin/mnemosyne-mcp.mjs
       purpose: "Existing persona_sync/persona_seed/persona_show registrations (lines 241-283) -- persona_create mirrors this shape exactly."

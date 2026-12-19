@@ -92,7 +92,7 @@ Systematically ingest ALL scattered context into Mnemosyne memory + place it int
 | mdostal repos | Dostal > work > {repo-category} | Personal/client work |
 | Client deliverables | Dostal > work > clients > {client-name} | Per-client subtree |
 | House/compound | Dostal > personal > house > moving | Life decisions |
-| Artifacts (marketing, financial) | Dostal > work > dostal-technology > {artifact-type} | Company KB |
+| Artifacts (marketing, financial) | Dostal > work > example-technology > {artifact-type} | Company KB |
 
 ## §3 RISKS & MITIGATIONS
 

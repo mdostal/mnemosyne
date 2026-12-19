@@ -97,7 +97,7 @@ steps:
     agent: developer
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: .pHive/design/mnemosyne-persona-ux/critiques/accessibility.md
       purpose: "One concrete example of pu-01's own critique rigor/format -- the template this ticket's 7 critiques match in depth and citation discipline, adapted to icon-appropriate lenses."

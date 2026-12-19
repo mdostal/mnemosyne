@@ -57,7 +57,7 @@
    ├── work/
    │   ├── clients/
    │   │   └── {client-name}/
-   │   ├── dostal-technology/
+   │   ├── example-technology/
    │   │   ├── marketing/
    │   │   ├── financial/
    │   │   └── positioning/
@@ -116,7 +116,7 @@
 
 5. **Published Artifacts Ingest**
    - Marketing/financial/positioning docs → company KB
-   - Map to Dostal/work/dostal-technology/{type}
+   - Map to Dostal/work/example-technology/{type}
 
 **Shared Infrastructure:**
 - Progress tracking (N of M items ingested)

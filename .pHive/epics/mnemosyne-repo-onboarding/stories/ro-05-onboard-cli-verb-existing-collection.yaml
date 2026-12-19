@@ -71,7 +71,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: mnemosyne/placement_engine.py
       purpose: "classify_collection — the exact, unmodified heuristic this story's classify.ts wrapper shells out to."

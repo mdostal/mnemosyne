@@ -100,7 +100,7 @@ steps:
     depends_on: [review]
 
 context:
-  codebase: /Users/mdostal/Documents/work/pantheon/mnemosyne
+  codebase: /path/to/mnemosyne
   key_files:
     - path: lib/mnemosyne/client.ts
       purpose: "remember()'s existing multi-layer write cascade (lines ~447-531) — the exact mechanism this story feeds, never reimplements."
