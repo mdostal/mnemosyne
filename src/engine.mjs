@@ -85,9 +85,10 @@ function childEnv() {
   };
 }
 
-export async function run(args, { timeout = CLI_TIMEOUT_MS } = {}) {
+export async function run(args, { timeout = CLI_TIMEOUT_MS, signal } = {}) {
   const { stdout, stderr } = await execFileP(CLI, args, {
     timeout,
+    signal,
     maxBuffer: 32 * 1024 * 1024,
     env: childEnv(),
   });
@@ -715,7 +716,7 @@ export async function reindexPaths(collection, paths) {
   };
 }
 
-// grep(query, scope, {hits, escalate, radius}) — KEYWORD scroll (no embedder).
+// grep(query, scope, {hits, escalate, radius, timeout, signal}) — KEYWORD scroll (no embedder).
 // Deterministic exact-string matching — the reliable path for identifiers
 // (ticket IDs, error codes, tokens) that semantic recall does not encode well.
 export async function grep(query, scope, opts = {}) {
@@ -729,7 +730,10 @@ export async function grep(query, scope, opts = {}) {
   if (scope) args.push("--scope", String(scope));
   if (opts.escalate) args.push("--escalate");
   if (opts.radius != null) args.push("--radius", String(opts.radius));
-  const { stdout } = await run(args, opts.timeout ? { timeout: opts.timeout } : undefined);
+  const runOpts = {};
+  if (opts.timeout) runOpts.timeout = opts.timeout;
+  if (opts.signal) runOpts.signal = opts.signal;
+  const { stdout } = await run(args, runOpts);
   // grep --json returns a top-level array of {scope,collection,hits[]}.
   // Normalize to the recall shape ({total_hits, scopes[]}) so consumers merge cleanly.
   const scopesArr = JSON.parse(stdout);

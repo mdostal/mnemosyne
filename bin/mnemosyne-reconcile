@@ -8,12 +8,16 @@
 // run with bounded concurrency, each with its own timeout, and files already
 // confirmed synced are recorded in a manifest and skipped on later runs.
 // A steady-state run therefore only checks notes written since the last run.
+// The manifest is saved as lookups complete and on SIGTERM/SIGINT, so a run
+// killed by the daemon's timeout still keeps what it confirmed.
 //
 //   --full                               ignore the manifest, check every file
 //   MNEMOSYNE_RECONCILE_CONCURRENCY      parallel lookups (default 8)
 //   MNEMOSYNE_RECONCILE_GREP_TIMEOUT_MS  per-lookup timeout (default 20000)
 //   MNEMOSYNE_RECONCILE_RECHECK_MS       re-verify confirmed files older than
 //                                        this (default 7 days; 0 = never)
+//   MNEMOSYNE_RECONCILE_RECHECK_MAX      re-verify at most this many per run,
+//                                        oldest first (default 20; 0 = no cap)
 //   MNEMOSYNE_RECONCILE_MANIFEST         manifest path (default
 //                                        <notes dir>/.reconcile-manifest.json)
 //
@@ -22,6 +26,7 @@
 // (vector layer down) the run errors out, as it always has, so health()
 // reports reconcile_error instead of a misleading drift count.
 import fs from "node:fs/promises";
+import fsSync from "node:fs";
 import path from "node:path";
 import { homedir } from "node:os";
 import { grep } from "../src/engine.mjs";
@@ -48,6 +53,8 @@ const MANIFEST_PATH = process.env.MNEMOSYNE_RECONCILE_MANIFEST || path.join(NOTE
 const CONCURRENCY = Math.max(1, Math.floor(envNumber("MNEMOSYNE_RECONCILE_CONCURRENCY", 8)));
 const GREP_TIMEOUT_MS = envNumber("MNEMOSYNE_RECONCILE_GREP_TIMEOUT_MS", 20_000);
 const RECHECK_MS = envNumber("MNEMOSYNE_RECONCILE_RECHECK_MS", 7 * 24 * 60 * 60_000);
+const RECHECK_MAX = Math.floor(envNumber("MNEMOSYNE_RECONCILE_RECHECK_MAX", 20));
+const SAVE_EVERY = 10;
 const MANIFEST_VERSION = 1;
 
 // Extract note ID from filename (e.g., 2026-08-01T00-33-15-581Z)
@@ -59,11 +66,12 @@ function noteIdFor(file) {
 
 // Query swarm-memory to check if point exists.
 // We use grep (keyword search) which will match the timestamp/ID inside the file's content
-async function isSynced(file) {
+async function isSynced(file, signal) {
   const res = await grep(noteIdFor(file), undefined, {
     escalate: true,
     hits: 20,
     timeout: GREP_TIMEOUT_MS || undefined,
+    signal,
   });
   // Check if the file is in the provenance of any of the hits
   for (const scopeData of res.scopes || []) {
@@ -90,11 +98,15 @@ async function loadManifest() {
   return {};
 }
 
+function manifestJson(files) {
+  return JSON.stringify({ version: MANIFEST_VERSION, files }) + "\n";
+}
+
 async function saveManifest(files) {
   const tmp = `${MANIFEST_PATH}.${process.pid}.tmp`;
   try {
     await fs.mkdir(path.dirname(MANIFEST_PATH), { recursive: true });
-    await fs.writeFile(tmp, JSON.stringify({ version: MANIFEST_VERSION, files }) + "\n");
+    await fs.writeFile(tmp, manifestJson(files));
     await fs.rename(tmp, MANIFEST_PATH);
   } catch (err) {
     // Never fail the drift report because the cache could not be written.
@@ -103,23 +115,56 @@ async function saveManifest(files) {
   }
 }
 
-function isConfirmed(entry, st, now) {
-  if (!entry || entry.size !== st.size || entry.mtimeMs !== st.mtimeMs) return false;
-  if (RECHECK_MS > 0 && now - (entry.confirmedAt || 0) > RECHECK_MS) return false;
-  return true;
+// Used from the signal handler, which has to finish before the process exits.
+// Its own tmp name so it cannot collide with an async save still in flight.
+function saveManifestSync(files) {
+  const tmp = `${MANIFEST_PATH}.${process.pid}.exit.tmp`;
+  try {
+    fsSync.mkdirSync(path.dirname(MANIFEST_PATH), { recursive: true });
+    fsSync.writeFileSync(tmp, manifestJson(files));
+    fsSync.renameSync(tmp, MANIFEST_PATH);
+  } catch (err) {
+    try { fsSync.rmSync(tmp, { force: true }); } catch {}
+    console.error(`warning: could not write reconcile manifest ${MANIFEST_PATH}: ${err.message || err}`);
+  }
 }
 
-// Runs fn over items with at most `concurrency` calls in flight.
-async function mapLimit(items, concurrency, fn) {
+function matchesFile(entry, st) {
+  return Boolean(entry) && entry.size === st.size && entry.mtimeMs === st.mtimeMs;
+}
+
+function isExpired(entry, now) {
+  return RECHECK_MS > 0 && now - (entry.confirmedAt || 0) > RECHECK_MS;
+}
+
+// Runs fn over items with at most `concurrency` calls in flight; stops taking
+// new items once `signal` aborts.
+async function mapLimit(items, concurrency, fn, signal) {
   let next = 0;
   const worker = async () => {
-    while (next < items.length) {
+    while (next < items.length && !signal?.aborted) {
       const i = next++;
       await fn(items[i], i);
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
 }
+
+// The manifest as confirmed so far. It is saved as lookups complete and on
+// SIGTERM/SIGINT, so a run the daemon's timeout kills still keeps its progress
+// and the next run picks up where it stopped instead of starting from zero.
+let manifest = null;
+const abort = new AbortController();
+
+function onSignal(sig) {
+  // Aborting kills every in-flight lookup child (execFile `signal`), so a
+  // killed run does not leave swarm-memory processes behind.
+  abort.abort();
+  if (manifest) saveManifestSync(manifest);
+  process.exit(sig === "SIGINT" ? 130 : 143);
+}
+process.on("SIGTERM", onSignal);
+process.on("SIGINT", onSignal);
 
 async function run() {
   let files;
@@ -139,10 +184,21 @@ async function run() {
   }
 
   const previous = isFull ? {} : await loadManifest();
-  const manifest = {};
   const now = Date.now();
-  const toCheck = [];
+  manifest = {};
 
+  // Keep entries for files outside a --limit window so a limited run does not
+  // throw away the rest of the cache.
+  if (limit > 0 && !isFull) {
+    const inWindow = new Set(mdFiles);
+    const present = new Set(files);
+    for (const [file, entry] of Object.entries(previous)) {
+      if (!inWindow.has(file) && present.has(file)) manifest[file] = entry;
+    }
+  }
+
+  const fresh = []; // new or changed since last confirmed: always checked
+  const expired = []; // confirmed, unchanged, but due for a re-check
   for (const file of mdFiles) {
     let st;
     try {
@@ -151,35 +207,56 @@ async function run() {
       if (err.code === "ENOENT") continue; // removed since readdir
       throw err;
     }
-    if (isConfirmed(previous[file], st, now)) {
-      manifest[file] = previous[file];
-    } else {
-      toCheck.push({ file, st });
+    const entry = previous[file];
+    if (!matchesFile(entry, st)) {
+      fresh.push({ file, st });
+      continue;
     }
+    // Unchanged files keep their entry until a re-check says otherwise, so a
+    // killed run never loses them.
+    manifest[file] = entry;
+    if (isExpired(entry, now)) expired.push({ file, st, confirmedAt: entry.confirmedAt || 0 });
   }
+
+  // Re-check at most RECHECK_MAX expired entries per run, oldest first. Files
+  // confirmed together in one run all expire together; capping the re-checks
+  // spreads them over later runs (each re-confirmation gets a new timestamp)
+  // instead of re-checking the whole corpus in one run.
+  expired.sort((a, b) => a.confirmedAt - b.confirmedAt || a.file.localeCompare(b.file));
+  const rechecks = RECHECK_MAX > 0 ? expired.slice(0, RECHECK_MAX) : expired;
+  const recheckDeferred = expired.length - rechecks.length;
+  const toCheck = [...fresh, ...rechecks];
 
   const missingFiles = [];
   const unchecked = [];
 
+  // Save every SAVE_EVERY confirmations (covers SIGKILL too); saves are
+  // chained so two never race on the tmp file.
+  let pendingSave = Promise.resolve();
+  let sinceSave = 0;
+  const confirmed = () => {
+    if (++sinceSave < SAVE_EVERY) return;
+    sinceSave = 0;
+    pendingSave = pendingSave.then(() => saveManifest({ ...manifest }));
+  };
+
   await mapLimit(toCheck, CONCURRENCY, async ({ file, st }) => {
     try {
-      if (await isSynced(file)) {
+      if (await isSynced(file, abort.signal)) {
         manifest[file] = { size: st.size, mtimeMs: st.mtimeMs, confirmedAt: Date.now() };
+        confirmed();
       } else {
+        delete manifest[file];
         missingFiles.push(path.join(NOTES_DIR, file));
       }
     } catch (err) {
+      // An expired entry that could not be re-checked stays as it is; it is
+      // still the oldest, so the next run tries it first.
       unchecked.push({ file: path.join(NOTES_DIR, file), error: String(err.message || err) });
     }
-  });
+  }, abort.signal);
 
-  // Keep entries for files outside a --limit window so a limited run does not
-  // throw away the rest of the cache.
-  if (limit > 0 && !isFull) {
-    for (const [file, entry] of Object.entries(previous)) {
-      if (!(file in manifest) && !mdFiles.includes(file) && files.includes(file)) manifest[file] = entry;
-    }
-  }
+  await pendingSave;
   await saveManifest(manifest);
 
   if (toCheck.length > 0 && unchecked.length === toCheck.length) {
@@ -197,6 +274,7 @@ async function run() {
       missing_files: missingFiles,
       checked_count: toCheck.length,
       cached_count: mdFiles.length - toCheck.length,
+      recheck_deferred_count: recheckDeferred,
       unchecked_count: uncheckedFiles.length,
       unchecked_files: uncheckedFiles,
     }, null, 2));
