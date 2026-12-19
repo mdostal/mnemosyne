@@ -5,7 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OrgTreeEntry } from './orgTree.js';
-import { appendOrgTreeEntry, DEFAULT_ORG_TREE_PATH, listOrgTreeEntries } from './orgTree.js';
+import {
+  appendOrgTreeEntry,
+  DEFAULT_ORG_TREE_PATH,
+  findOrgTreeConflicts,
+  listOrgTreeEntries,
+  OrgTreeCollisionError,
+  validateOrgTreeEntry,
+} from './orgTree.js';
 
 const tempRoots: string[] = [];
 afterEach(() => {
@@ -72,8 +79,8 @@ describe('appendOrgTreeEntry / listOrgTreeEntries', () => {
 
   it('replaces the entry in its original array position, not moved to the end', () => {
     const orgTreePath = makeTempOrgTreePath();
-    const x = makeEntry({ repo_path: '/repos/x' });
-    const y = makeEntry({ repo_path: '/repos/y' });
+    const x = makeEntry({ repo_path: '/repos/x', collection: 'project-x' });
+    const y = makeEntry({ repo_path: '/repos/y', collection: 'project-y' });
     appendOrgTreeEntry(x, orgTreePath);
     appendOrgTreeEntry(y, orgTreePath);
     appendOrgTreeEntry(makeEntry({ repo_path: '/repos/x', collection: 'x-v2' }), orgTreePath);
@@ -85,7 +92,7 @@ describe('appendOrgTreeEntry / listOrgTreeEntries', () => {
 
   it('appends a new entry for a NEW repo_path, ending with 3 entries and existing entries byte-unchanged', () => {
     const orgTreePath = makeTempOrgTreePath();
-    const x = makeEntry({ repo_path: '/repos/x' });
+    const x = makeEntry({ repo_path: '/repos/x', collection: 'project-x' });
     const y = makeEntry({ repo_path: '/repos/y', collection: 'project-y' });
     appendOrgTreeEntry(x, orgTreePath);
     appendOrgTreeEntry(y, orgTreePath);
@@ -118,6 +125,104 @@ describe('appendOrgTreeEntry / listOrgTreeEntries', () => {
 
     appendOrgTreeEntry(makeEntry({ collection: 'v2' }), orgTreePath);
     expect(listOrgTreeEntries(orgTreePath)[0]!.collection).toBe('v2');
+  });
+
+  describe('collision guard (PANT-2993)', () => {
+    it('rejects a collection already registered to a different repo_path, and writes nothing', () => {
+      const orgTreePath = makeTempOrgTreePath();
+      appendOrgTreeEntry(makeEntry({ repo_path: '/repos/a', collection: 'shared' }), orgTreePath);
+      const before = readFileSync(orgTreePath, 'utf8');
+
+      expect(() =>
+        appendOrgTreeEntry(makeEntry({ repo_path: '/repos/b', collection: 'shared' }), orgTreePath),
+      ).toThrow(OrgTreeCollisionError);
+      expect(readFileSync(orgTreePath, 'utf8')).toBe(before);
+    });
+
+    it('names the conflicting repo and the opt-in flag in the error', () => {
+      const orgTreePath = makeTempOrgTreePath();
+      appendOrgTreeEntry(makeEntry({ repo_path: '/repos/a', collection: 'shared' }), orgTreePath);
+
+      expect(() =>
+        appendOrgTreeEntry(makeEntry({ repo_path: '/repos/b', collection: 'shared' }), orgTreePath),
+      ).toThrow(/collection 'shared' is already registered to \/repos\/a.*--allow-shared-collection/);
+    });
+
+    it('rejects a scope_id already registered to a different repo_path, even with a different collection', () => {
+      const orgTreePath = makeTempOrgTreePath();
+      appendOrgTreeEntry(makeEntry({ repo_path: '/repos/a', collection: 'a', scope_id: 'gigradar' }), orgTreePath);
+
+      let error: unknown;
+      try {
+        appendOrgTreeEntry(makeEntry({ repo_path: '/repos/b', collection: 'b', scope_id: 'gigradar' }), orgTreePath);
+      } catch (e) {
+        error = e;
+      }
+      expect(error).toBeInstanceOf(OrgTreeCollisionError);
+      expect((error as OrgTreeCollisionError).conflicts).toEqual([
+        { field: 'scope_id', value: 'gigradar', repo_path: '/repos/a' },
+      ]);
+      expect((error as Error).message).toContain('--allow-shared-scope-id');
+      expect(listOrgTreeEntries(orgTreePath).map((e) => e.repo_path)).toEqual(['/repos/a']);
+    });
+
+    it('reports both conflicts when collection and scope_id are both taken', () => {
+      const existing = makeEntry({ repo_path: '/repos/a', collection: 'c', scope_id: 's' });
+      expect(findOrgTreeConflicts([existing], { repo_path: '/repos/b', collection: 'c', scope_id: 's' })).toEqual([
+        { field: 'collection', value: 'c', repo_path: '/repos/a' },
+        { field: 'scope_id', value: 's', repo_path: '/repos/a' },
+      ]);
+    });
+
+    it('never treats re-onboarding the same repo_path as a collision', () => {
+      const orgTreePath = makeTempOrgTreePath();
+      appendOrgTreeEntry(makeEntry({ repo_path: '/repos/a', collection: 'c', scope_id: 's' }), orgTreePath);
+      expect(() =>
+        appendOrgTreeEntry(makeEntry({ repo_path: '/repos/a', collection: 'c', scope_id: 's' }), orgTreePath),
+      ).not.toThrow();
+      expect(listOrgTreeEntries(orgTreePath)).toHaveLength(1);
+    });
+
+    it('allows deliberate sharing with allowSharedCollection / allowSharedScopeId', () => {
+      const orgTreePath = makeTempOrgTreePath();
+      appendOrgTreeEntry(makeEntry({ repo_path: '/repos/a', collection: 'c', scope_id: 's' }), orgTreePath);
+
+      expect(() =>
+        appendOrgTreeEntry(makeEntry({ repo_path: '/repos/b', collection: 'c', scope_id: 's' }), orgTreePath, {
+          allowSharedCollection: true,
+        }),
+      ).toThrow(/scope_id 's'/);
+
+      appendOrgTreeEntry(makeEntry({ repo_path: '/repos/b', collection: 'c', scope_id: 's' }), orgTreePath, {
+        allowSharedCollection: true,
+        allowSharedScopeId: true,
+      });
+      expect(listOrgTreeEntries(orgTreePath).map((e) => e.repo_path)).toEqual(['/repos/a', '/repos/b']);
+    });
+
+    it('skips the scope_id check against legacy entries that have no scope_id', () => {
+      const legacy = makeEntry({ repo_path: '/repos/a', collection: 'a' });
+      expect(findOrgTreeConflicts([legacy], { repo_path: '/repos/b', collection: 'b', scope_id: 's' })).toEqual([]);
+    });
+
+    it('validateOrgTreeEntry throws on a collision and passes on an empty or missing registry', () => {
+      const orgTreePath = makeTempOrgTreePath();
+      expect(() =>
+        validateOrgTreeEntry({ repo_path: '/repos/b', collection: 'c', scope_id: 's' }, {}, orgTreePath),
+      ).not.toThrow();
+
+      appendOrgTreeEntry(makeEntry({ repo_path: '/repos/a', collection: 'c' }), orgTreePath);
+      expect(() =>
+        validateOrgTreeEntry({ repo_path: '/repos/b', collection: 'c', scope_id: 's' }, {}, orgTreePath),
+      ).toThrow(OrgTreeCollisionError);
+      expect(() =>
+        validateOrgTreeEntry(
+          { repo_path: '/repos/b', collection: 'c', scope_id: 's' },
+          { allowSharedCollection: true },
+          orgTreePath,
+        ),
+      ).not.toThrow();
+    });
   });
 
   describe('concurrency (real cross-process contention)', () => {
