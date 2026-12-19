@@ -1,4 +1,26 @@
 #!/usr/bin/env node
+// mnemosyne-reconcile — reports note files in MNEMOSYNE_NOTES_DIR that the
+// vector layer has no point for (drift).
+//
+//   mnemosyne-reconcile [--json] [--limit N] [--full]
+//
+// One `grep` lookup per note file is unavoidable, so (PANT-2983) the lookups
+// run with bounded concurrency, each with its own timeout, and files already
+// confirmed synced are recorded in a manifest and skipped on later runs.
+// A steady-state run therefore only checks notes written since the last run.
+//
+//   --full                               ignore the manifest, check every file
+//   MNEMOSYNE_RECONCILE_CONCURRENCY      parallel lookups (default 8)
+//   MNEMOSYNE_RECONCILE_GREP_TIMEOUT_MS  per-lookup timeout (default 20000)
+//   MNEMOSYNE_RECONCILE_RECHECK_MS       re-verify confirmed files older than
+//                                        this (default 7 days; 0 = never)
+//   MNEMOSYNE_RECONCILE_MANIFEST         manifest path (default
+//                                        <notes dir>/.reconcile-manifest.json)
+//
+// A lookup that fails or times out is neither "synced" nor "missing": it is
+// listed under unchecked_files and retried next run. If every lookup fails
+// (vector layer down) the run errors out, as it always has, so health()
+// reports reconcile_error instead of a misleading drift count.
 import fs from "node:fs/promises";
 import path from "node:path";
 import { homedir } from "node:os";
@@ -6,6 +28,7 @@ import { grep } from "../src/engine.mjs";
 
 const args = process.argv.slice(2);
 const isJson = args.includes("--json");
+const isFull = args.includes("--full");
 
 let limit = 0;
 const limitIdx = args.indexOf("--limit");
@@ -13,7 +36,90 @@ if (limitIdx !== -1 && limitIdx + 1 < args.length) {
   limit = parseInt(args[limitIdx + 1], 10);
 }
 
+function envNumber(name, fallback) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === "") return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+
 const NOTES_DIR = process.env.MNEMOSYNE_NOTES_DIR || path.join(homedir(), ".local", "share", "mnemosyne", "notes");
+const MANIFEST_PATH = process.env.MNEMOSYNE_RECONCILE_MANIFEST || path.join(NOTES_DIR, ".reconcile-manifest.json");
+const CONCURRENCY = Math.max(1, Math.floor(envNumber("MNEMOSYNE_RECONCILE_CONCURRENCY", 8)));
+const GREP_TIMEOUT_MS = envNumber("MNEMOSYNE_RECONCILE_GREP_TIMEOUT_MS", 20_000);
+const RECHECK_MS = envNumber("MNEMOSYNE_RECONCILE_RECHECK_MS", 7 * 24 * 60 * 60_000);
+const MANIFEST_VERSION = 1;
+
+// Extract note ID from filename (e.g., 2026-08-01T00-33-15-581Z)
+function noteIdFor(file) {
+  const match = file.match(/^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/);
+  // Fallback: use the whole filename minus extension
+  return match ? match[1] : file.replace(/\.md$/, "");
+}
+
+// Query swarm-memory to check if point exists.
+// We use grep (keyword search) which will match the timestamp/ID inside the file's content
+async function isSynced(file) {
+  const res = await grep(noteIdFor(file), undefined, {
+    escalate: true,
+    hits: 20,
+    timeout: GREP_TIMEOUT_MS || undefined,
+  });
+  // Check if the file is in the provenance of any of the hits
+  for (const scopeData of res.scopes || []) {
+    for (const hit of scopeData.hits || []) {
+      if (hit.provenance?.source === file || hit.provenance?.full_path?.endsWith(file)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+// Manifest: { version, files: { "<name>.md": { size, mtimeMs, confirmedAt } } }.
+// An entry only counts while the file's size and mtime still match it.
+async function loadManifest() {
+  try {
+    const parsed = JSON.parse(await fs.readFile(MANIFEST_PATH, "utf8"));
+    if (parsed && parsed.version === MANIFEST_VERSION && parsed.files && typeof parsed.files === "object") {
+      return parsed.files;
+    }
+  } catch {
+    // Missing or unreadable manifest: start fresh, it is only a cache.
+  }
+  return {};
+}
+
+async function saveManifest(files) {
+  const tmp = `${MANIFEST_PATH}.${process.pid}.tmp`;
+  try {
+    await fs.mkdir(path.dirname(MANIFEST_PATH), { recursive: true });
+    await fs.writeFile(tmp, JSON.stringify({ version: MANIFEST_VERSION, files }) + "\n");
+    await fs.rename(tmp, MANIFEST_PATH);
+  } catch (err) {
+    // Never fail the drift report because the cache could not be written.
+    await fs.rm(tmp, { force: true }).catch(() => {});
+    console.error(`warning: could not write reconcile manifest ${MANIFEST_PATH}: ${err.message || err}`);
+  }
+}
+
+function isConfirmed(entry, st, now) {
+  if (!entry || entry.size !== st.size || entry.mtimeMs !== st.mtimeMs) return false;
+  if (RECHECK_MS > 0 && now - (entry.confirmedAt || 0) > RECHECK_MS) return false;
+  return true;
+}
+
+// Runs fn over items with at most `concurrency` calls in flight.
+async function mapLimit(items, concurrency, fn) {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      await fn(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
+}
 
 async function run() {
   let files;
@@ -27,49 +133,73 @@ async function run() {
     }
   }
 
-  let mdFiles = files.filter(f => f.endsWith(".md"));
+  let mdFiles = files.filter(f => f.endsWith(".md")).sort();
   if (limit > 0) {
     mdFiles = mdFiles.slice(0, limit);
   }
 
-  const missingFiles = [];
+  const previous = isFull ? {} : await loadManifest();
+  const manifest = {};
+  const now = Date.now();
+  const toCheck = [];
 
   for (const file of mdFiles) {
-    // Extract note ID from filename (e.g., 2026-08-01T00-33-15-581Z)
-    let noteId = file;
-    const match = file.match(/^(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)/);
-    if (match) {
-      noteId = match[1];
+    let st;
+    try {
+      st = await fs.stat(path.join(NOTES_DIR, file));
+    } catch (err) {
+      if (err.code === "ENOENT") continue; // removed since readdir
+      throw err;
+    }
+    if (isConfirmed(previous[file], st, now)) {
+      manifest[file] = previous[file];
     } else {
-      // Fallback: use the whole filename minus extension
-      noteId = file.replace(/\.md$/, "");
-    }
-
-    // Query swarm-memory to check if point exists
-    // We use grep (keyword search) which will match the timestamp/ID inside the file's content
-    const res = await grep(noteId, undefined, { escalate: true, hits: 20 });
-    
-    // Check if the file is in the provenance of any of the hits
-    let found = false;
-    for (const scopeData of res.scopes || []) {
-      for (const hit of scopeData.hits || []) {
-        if (hit.provenance?.source === file || hit.provenance?.full_path?.endsWith(file)) {
-          found = true;
-          break;
-        }
-      }
-      if (found) break;
-    }
-
-    if (!found) {
-      missingFiles.push(path.join(NOTES_DIR, file));
+      toCheck.push({ file, st });
     }
   }
 
+  const missingFiles = [];
+  const unchecked = [];
+
+  await mapLimit(toCheck, CONCURRENCY, async ({ file, st }) => {
+    try {
+      if (await isSynced(file)) {
+        manifest[file] = { size: st.size, mtimeMs: st.mtimeMs, confirmedAt: Date.now() };
+      } else {
+        missingFiles.push(path.join(NOTES_DIR, file));
+      }
+    } catch (err) {
+      unchecked.push({ file: path.join(NOTES_DIR, file), error: String(err.message || err) });
+    }
+  });
+
+  // Keep entries for files outside a --limit window so a limited run does not
+  // throw away the rest of the cache.
+  if (limit > 0 && !isFull) {
+    for (const [file, entry] of Object.entries(previous)) {
+      if (!(file in manifest) && !mdFiles.includes(file) && files.includes(file)) manifest[file] = entry;
+    }
+  }
+  await saveManifest(manifest);
+
+  if (toCheck.length > 0 && unchecked.length === toCheck.length) {
+    throw new Error(`all ${toCheck.length} lookups failed; first error: ${unchecked[0].error}`);
+  }
+
+  missingFiles.sort();
+  unchecked.sort((a, b) => a.file.localeCompare(b.file));
   const driftCount = missingFiles.length;
+  const uncheckedFiles = unchecked.map(u => u.file);
 
   if (isJson) {
-    console.log(JSON.stringify({ drift_count: driftCount, missing_files: missingFiles }, null, 2));
+    console.log(JSON.stringify({
+      drift_count: driftCount,
+      missing_files: missingFiles,
+      checked_count: toCheck.length,
+      cached_count: mdFiles.length - toCheck.length,
+      unchecked_count: uncheckedFiles.length,
+      unchecked_files: uncheckedFiles,
+    }, null, 2));
   } else {
     if (driftCount === 0) {
       console.log("OK: all files synced");
@@ -79,9 +209,15 @@ async function run() {
         console.log(`  - ${missing}`);
       }
     }
+    if (uncheckedFiles.length > 0) {
+      console.log(`UNCHECKED: ${uncheckedFiles.length} files could not be looked up (retried next run)`);
+      for (const u of unchecked) {
+        console.log(`  - ${u.file}: ${u.error}`);
+      }
+    }
   }
 
-  process.exit(driftCount === 0 ? 0 : 1);
+  process.exit(driftCount === 0 && uncheckedFiles.length === 0 ? 0 : 1);
 }
 
 run().catch(err => {
