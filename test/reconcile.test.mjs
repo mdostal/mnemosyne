@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert";
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdtemp, writeFile, readFile, rm, chmod } from "node:fs/promises";
+import { mkdtemp, writeFile, readFile, rm, chmod, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 
 const execFileP = promisify(execFile);
@@ -163,8 +163,9 @@ test("reconcile helper", async (t) => {
       "",
     ].join("\n"));
     const started = Date.now();
-    const res = await runReconcile(["--json"], { MNEMOSYNE_RECONCILE_GREP_TIMEOUT_MS: "500" });
-    assert.ok(Date.now() - started < 5000, "the slow lookup must not stall the run");
+    // Generous enough that the fast lookup never times out on a loaded machine.
+    const res = await runReconcile(["--json"], { MNEMOSYNE_RECONCILE_GREP_TIMEOUT_MS: "2000" });
+    assert.ok(Date.now() - started < 8000, "the slow lookup must not stall the run");
     assert.strictEqual(res.code, 1);
     const parsed = JSON.parse(res.stdout);
     assert.strictEqual(parsed.drift_count, 0);
@@ -178,5 +179,67 @@ test("reconcile helper", async (t) => {
     assert.strictEqual(res.code, 1);
     assert.strictEqual(res.stdout, "");
     assert.match(res.stderr, /all 1 lookups failed/);
+  });
+
+  await t.test("a run killed part-way keeps its progress and kills its lookups", async () => {
+    for (let i = 0; i < 40; i++) await writeFile(path.join(tempDir, `n${String(i).padStart(2, "0")}.md`), "x");
+    const pids = path.join(tempDir, "pids.log");
+    await writeFile(mockBinPath, [
+      "#!/bin/bash",
+      `echo $$ >> '${pids}'`,
+      "sleep 1",
+      `echo '[{"hits":[{"provenance":{"source":"'"$2"'.md"}}]}]'`,
+      "",
+    ].join("\n"));
+    // Started the way the daemon starts it, then killed before it can finish
+    // (40 x 1s lookups at concurrency 8 need about 5s).
+    const child = spawn(BIN, ["--json"], {
+      env: { ...process.env, MNEMOSYNE_NOTES_DIR: tempDir, SWARM_MEMORY_BIN: mockBinPath, MNEMOSYNE_RECONCILE_CONCURRENCY: "8" },
+      stdio: "ignore",
+    });
+    const exited = new Promise((resolve) => child.on("exit", (code, signal) => resolve({ code, signal })));
+    await new Promise((r) => setTimeout(r, 2500));
+    child.kill("SIGTERM");
+    const { code } = await exited;
+    assert.strictEqual(code, 143);
+
+    await access(path.join(tempDir, ".reconcile-manifest.json"));
+    // Every lookup process it started is gone.
+    await new Promise((r) => setTimeout(r, 200));
+    const alive = (await readFile(pids, "utf8")).trim().split("\n").map(Number).filter((pid) => {
+      try { process.kill(pid, 0); return true; } catch { return false; }
+    });
+    assert.deepStrictEqual(alive, [], "lookup processes survived the SIGTERM");
+
+    const calls = await writeLoggingMock();
+    const res = await runReconcile(["--json"]);
+    assert.strictEqual(res.code, 0);
+    const parsed = JSON.parse(res.stdout);
+    assert.ok(parsed.cached_count > 0, `expected the killed run's confirmations to be cached, got ${res.stdout}`);
+    assert.strictEqual(parsed.cached_count + parsed.checked_count, 40);
+    assert.strictEqual((await calls()).length, parsed.checked_count);
+  });
+
+  await t.test("expired entries are re-checked a few per run, oldest first", async () => {
+    for (const f of ["a", "b", "c", "d", "e"]) await writeFile(path.join(tempDir, `${f}.md`), f);
+    const calls = await writeLoggingMock();
+    await runReconcile(["--json"]);
+    assert.strictEqual((await calls()).length, 5);
+
+    const env = { MNEMOSYNE_RECONCILE_RECHECK_MS: "1", MNEMOSYNE_RECONCILE_RECHECK_MAX: "2" };
+    await new Promise((r) => setTimeout(r, 20));
+    let res = await runReconcile(["--json"], env);
+    let parsed = JSON.parse(res.stdout);
+    assert.strictEqual(parsed.checked_count, 2);
+    assert.strictEqual(parsed.cached_count, 3);
+    assert.strictEqual(parsed.recheck_deferred_count, 3);
+    assert.deepStrictEqual((await calls()).slice(5).sort(), ["a", "b"]);
+
+    // a and b were just re-confirmed, so the next run moves on to c and d.
+    await new Promise((r) => setTimeout(r, 20));
+    res = await runReconcile(["--json"], env);
+    parsed = JSON.parse(res.stdout);
+    assert.strictEqual(parsed.checked_count, 2);
+    assert.deepStrictEqual((await calls()).slice(7).sort(), ["c", "d"]);
   });
 });

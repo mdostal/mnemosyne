@@ -71,8 +71,11 @@ All notable changes to Mnemosyne are documented here.
   (`MNEMOSYNE_RECONCILE_GREP_TIMEOUT_MS`, default 20s), and files already
   confirmed synced are cached in `<notes dir>/.reconcile-manifest.json`
   (keyed on size + mtime, re-verified after `MNEMOSYNE_RECONCILE_RECHECK_MS`,
-  default 7 days; `--full` ignores it). A lookup that fails is listed under
-  `unchecked_files` instead of counting as drift.
+  default 7 days, at most `MNEMOSYNE_RECONCILE_RECHECK_MAX` per run, oldest
+  first, default 20; `--full` ignores it). The manifest is saved as lookups
+  complete and on SIGTERM, so a run the daemon's timeout kills keeps its
+  progress, and the kill also stops its in-flight lookups. A lookup that
+  fails is listed under `unchecked_files` instead of counting as drift.
 
 ### Removed
 
