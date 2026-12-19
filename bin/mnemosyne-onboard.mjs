@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // bin/mnemosyne-onboard.mjs — `mnemosyne onboard <path> --collection <name>
-// [--create] [--scope-id <id>] [--override project|enterprise]`
+// [--create] [--scope-id <id>] [--override project|enterprise]
+// [--allow-shared-collection] [--allow-shared-scope-id]`
 // (ro-05-onboard-cli-verb-existing-collection +
 // ro-07-onboard-new-collection-full-mode-a, epic: mnemosyne-repo-onboarding).
 //
@@ -14,6 +15,13 @@
 // Sequence, exactly (this file's own doc comment is the single place this
 // ordering is spelled out):
 //
+//   0. Collision guard (PANT-2993): validateOrgTreeEntry()
+//      (lib/mnemosyne/onboarding/orgTree.ts) fails LOUDLY when --collection
+//      or the resolved scope id is already registered in
+//      ~/.mnemosyne/org-tree.yaml to a DIFFERENT repo_path, before anything
+//      is created or written. --allow-shared-collection /
+//      --allow-shared-scope-id opt in to deliberate sharing. Step 4 repeats
+//      the check under the registry lock.
 //   1. Read-only "does <name> already exist in Qdrant?" pre-check
 //      (collectionExists() below, reusing mnemosyne/inventory/
 //      qdrant_inventory.py's already-proven, already-tested
@@ -49,7 +57,8 @@
 //      report. Byte-identical to calling onboardRepo() directly.
 //   4. appendOrgTreeEntry() (lib/mnemosyne/onboarding/orgTree.ts, ro-04) --
 //      the classification result (or the operator's --override, when
-//      given) written to ~/.mnemosyne/org-tree.yaml.
+//      given) written to ~/.mnemosyne/org-tree.yaml, with the resolved
+//      scope id as scope_id.
 //   5. Print the base-level report + the org-tree entry that was written.
 //
 // --override project|enterprise (design-discussion.md §2.2, references
@@ -80,7 +89,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { onboardRepo } from "../lib/mnemosyne/onboarding/onboardRepo.ts";
-import { appendOrgTreeEntry } from "../lib/mnemosyne/onboarding/orgTree.ts";
+import { appendOrgTreeEntry, validateOrgTreeEntry } from "../lib/mnemosyne/onboarding/orgTree.ts";
 import { classifyCollection } from "../lib/mnemosyne/onboarding/classify.ts";
 import { collectionExists, createCollectionAndScope } from "../src/collection-exists.mjs";
 
@@ -126,13 +135,23 @@ export function orgTreePathForOverride(defaultOrgTreePath, overrideScope) {
 // --- CLI arg parsing ---------------------------------------------------------
 
 export function parseArgs(argv) {
-  const args = { path: null, collection: null, scopeId: null, override: null, create: false };
+  const args = {
+    path: null,
+    collection: null,
+    scopeId: null,
+    override: null,
+    create: false,
+    allowSharedCollection: false,
+    allowSharedScopeId: false,
+  };
   const positional = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--collection") args.collection = argv[++i];
     else if (argv[i] === "--scope-id") args.scopeId = argv[++i];
     else if (argv[i] === "--override") args.override = argv[++i];
     else if (argv[i] === "--create") args.create = true;
+    else if (argv[i] === "--allow-shared-collection") args.allowSharedCollection = true;
+    else if (argv[i] === "--allow-shared-scope-id") args.allowSharedScopeId = true;
     else positional.push(argv[i]);
   }
   args.path = positional[0] ?? null;
@@ -156,12 +175,13 @@ function printBaseLevelReport(result, log) {
 // --- `mnemosyne onboard` ------------------------------------------------------
 
 export async function runOnboard(argv, { log = console.log } = {}) {
-  const { path: repoPath, collection, scopeId, override, create } = parseArgs(argv);
+  const { path: repoPath, collection, scopeId, override, create, allowSharedCollection, allowSharedScopeId } =
+    parseArgs(argv);
 
   if (!repoPath) {
     throw new Error(
       "usage: mnemosyne onboard <path> --collection <name> [--create] [--scope-id <id>] " +
-        "[--override project|enterprise]",
+        "[--override project|enterprise] [--allow-shared-collection] [--allow-shared-scope-id]",
     );
   }
   if (!collection) {
@@ -176,6 +196,11 @@ export async function runOnboard(argv, { log = console.log } = {}) {
 
   const repoRoot = path.resolve(repoPath);
   const resolvedScopeId = scopeId || defaultScopeId(repoRoot);
+  const sharing = { allowSharedCollection, allowSharedScopeId };
+
+  // 0. Collision guard (PANT-2993): refuse a collection or scope id another
+  // repo already owns, before creating a collection or writing any file.
+  validateOrgTreeEntry({ repo_path: repoRoot, collection, scope_id: resolvedScopeId }, sharing);
 
   // 1. Real, read-only "does this collection actually exist?" pre-check --
   // ro-05 acceptance criterion #5. Fails loudly, never proceeds against
@@ -252,12 +277,13 @@ export async function runOnboard(argv, { log = console.log } = {}) {
   const entry = {
     repo_path: repoRoot,
     collection,
+    scope_id: resolvedScopeId,
     scope,
     org_tree_path: orgTreePath,
     needs_override: needsOverride,
     onboarded_at: new Date().toISOString(),
   };
-  appendOrgTreeEntry(entry);
+  appendOrgTreeEntry(entry, undefined, sharing);
 
   // 5. Report.
   printBaseLevelReport(result, log);

@@ -206,6 +206,14 @@ An ambiguous/unmarked collection name still completes the run — flagged
 `--override project|enterprise` to set the scope explicitly instead of
 accepting the heuristic's own default.
 
+Each collection and each scope id belongs to one repo. If `--collection` or
+the scope id (`--scope-id`, default: the repo's directory name) is already
+registered in `org-tree.yaml` to a different repo path, `onboard` refuses
+before creating or writing anything, since two repos sharing a collection
+mix their memories with no clean way to separate them later. Pass
+`--allow-shared-collection` and/or `--allow-shared-scope-id` when sharing is
+deliberate. Re-onboarding the same repo path is never a collision.
+
 ## Status
 
 **Phase 1 v1 is implemented.** The service wraps the existing `swarm-memory`
