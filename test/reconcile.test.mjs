@@ -223,7 +223,9 @@ test("reconcile helper", async (t) => {
   await t.test("expired entries are re-checked a few per run, oldest first", async () => {
     for (const f of ["a", "b", "c", "d", "e"]) await writeFile(path.join(tempDir, `${f}.md`), f);
     const calls = await writeLoggingMock();
-    await runReconcile(["--json"]);
+    // Seed one lookup at a time so confirmedAt follows file order (a..e);
+    // concurrent lookups would stamp them in random order.
+    await runReconcile(["--json"], { MNEMOSYNE_RECONCILE_CONCURRENCY: "1" });
     assert.strictEqual((await calls()).length, 5);
 
     const env = { MNEMOSYNE_RECONCILE_RECHECK_MS: "1", MNEMOSYNE_RECONCILE_RECHECK_MAX: "2" };

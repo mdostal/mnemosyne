@@ -185,7 +185,9 @@ async function run() {
 
   const previous = isFull ? {} : await loadManifest();
   const now = Date.now();
-  manifest = {};
+  // Built locally and published after the stat loop: a SIGTERM during the
+  // loop must not save a partial manifest over the full one.
+  const next = {};
 
   // Keep entries for files outside a --limit window so a limited run does not
   // throw away the rest of the cache.
@@ -193,7 +195,7 @@ async function run() {
     const inWindow = new Set(mdFiles);
     const present = new Set(files);
     for (const [file, entry] of Object.entries(previous)) {
-      if (!inWindow.has(file) && present.has(file)) manifest[file] = entry;
+      if (!inWindow.has(file) && present.has(file)) next[file] = entry;
     }
   }
 
@@ -214,9 +216,10 @@ async function run() {
     }
     // Unchanged files keep their entry until a re-check says otherwise, so a
     // killed run never loses them.
-    manifest[file] = entry;
+    next[file] = entry;
     if (isExpired(entry, now)) expired.push({ file, st, confirmedAt: entry.confirmedAt || 0 });
   }
+  manifest = next;
 
   // Re-check at most RECHECK_MAX expired entries per run, oldest first. Files
   // confirmed together in one run all expire together; capping the re-checks
