@@ -76,7 +76,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
-import { parse as parseYaml } from "yaml";
+import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -402,6 +402,7 @@ async function main() {
     ok(entry !== undefined, "org-tree.yaml gains an entry for the onboarded repo");
     ok(entry?.scope === "project", `org-tree entry records scope: project -> got ${short(entry?.scope)}`);
     ok(entry?.collection === collection, `org-tree entry records the exact collection name -> got ${short(entry?.collection)}`);
+    ok(entry?.scope_id === scopeId, `org-tree entry records the resolved scope id (PANT-2993) -> got ${short(entry?.scope_id)}`);
     ok(
       entry?.org_tree_path === expected.org_tree_path,
       `org-tree entry's org_tree_path exactly matches classify_collection's own independent computation -> got ${short(entry?.org_tree_path)}, expected ${short(expected.org_tree_path)}`,
@@ -702,6 +703,74 @@ async function main() {
 
     await rm(repo, { recursive: true, force: true });
     await rm(home, { recursive: true, force: true });
+  }
+
+  // --- PANT-2993: collection / scope-id collision guard ---------------------------------------------
+  //     A collection or scope id already registered to a DIFFERENT repo_path fails loudly before any
+  //     Qdrant call or repo write; --allow-shared-collection / --allow-shared-scope-id opt in.
+  {
+    const collection = "project-pant2993-shared";
+    const qdrant = await startFakeQdrantServer([collection]);
+    const home = await makeFakeHome(qdrant.url);
+    const otherRepo = "/repos/pant2993-already-onboarded";
+    const orgTreePath = path.join(home, ".mnemosyne", "org-tree.yaml");
+    await writeFile(
+      orgTreePath,
+      stringifyYaml({
+        entries: [
+          {
+            repo_path: otherRepo,
+            collection,
+            scope_id: "pant2993-taken-scope",
+            scope: "project",
+            org_tree_path: "org/project/pant2993-shared",
+            needs_override: false,
+            onboarded_at: "2026-12-19T00:00:00Z",
+          },
+        ],
+      }),
+      "utf8",
+    );
+    const seeded = await readFile(orgTreePath, "utf8");
+
+    const sameCollection = await makeTempRepo();
+    const collide = await runCli([sameCollection, "--collection", collection, "--scope-id", "pant2993-fresh-scope"], { home });
+    ok(collide.code !== 0, `onboard onto a collection another repo owns -> non-zero exit (got ${collide.code})`);
+    ok(
+      new RegExp(`collection '${collection}' is already registered to ${otherRepo}`).test(collide.stderr),
+      `collision message names the collection and the repo that owns it -> ${short(collide.stderr)}`,
+    );
+    ok(/--allow-shared-collection/.test(collide.stderr), `collision message names the opt-in flag -> ${short(collide.stderr)}`);
+    ok(!/checking collection/.test(collide.stdout), "collection collision fails before the Qdrant pre-check runs");
+    ok(!existsSync(path.join(sameCollection, "CLAUDE.md")), "collection collision writes no CLAUDE.md (onboardRepo() never ran)");
+    ok((await readFile(orgTreePath, "utf8")) === seeded, "collection collision leaves org-tree.yaml byte-unchanged");
+
+    const sameScope = await makeTempRepo();
+    const scopeCollide = await runCli(
+      [sameScope, "--collection", "project-pant2993-other", "--scope-id", "pant2993-taken-scope"],
+      { home },
+    );
+    ok(scopeCollide.code !== 0, `onboard onto a scope id another repo owns -> non-zero exit (got ${scopeCollide.code})`);
+    ok(
+      /scope_id 'pant2993-taken-scope' is already registered/.test(scopeCollide.stderr) &&
+        /--allow-shared-scope-id/.test(scopeCollide.stderr),
+      `scope-id collision message names the scope id and the opt-in flag -> ${short(scopeCollide.stderr)}`,
+    );
+    ok(!existsSync(path.join(sameScope, "CLAUDE.md")), "scope-id collision writes no CLAUDE.md");
+
+    const shared = await runCli(
+      [sameCollection, "--collection", collection, "--scope-id", "pant2993-fresh-scope", "--allow-shared-collection"],
+      { home },
+    );
+    ok(shared.code === 0, `--allow-shared-collection onboards onto the shared collection -> exit 0 (got ${shared.code}, stderr=${short(shared.stderr)})`);
+    const sharedEntry = await readOrgTreeEntry(home, path.resolve(sameCollection));
+    ok(sharedEntry?.collection === collection, "--allow-shared-collection writes the new repo's org-tree entry");
+    ok((await readOrgTreeEntry(home, otherRepo)) !== undefined, "--allow-shared-collection keeps the original repo's entry");
+
+    await rm(sameCollection, { recursive: true, force: true });
+    await rm(sameScope, { recursive: true, force: true });
+    await rm(home, { recursive: true, force: true });
+    await qdrant.close();
   }
 
   // --- Dispatcher wiring: `bin/mnemosyne onboard ...` reaches the same code ------------------------
