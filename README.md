@@ -433,6 +433,12 @@ real production infra with no delete path — never a safe default target).
 
 ## Read next
 
+- **[Docs site](https://mdostal.github.io/mnemosyne/)** — usage docs ([reference](https://mdostal.github.io/mnemosyne/reference/))
+  and the **[Process / Design](https://mdostal.github.io/mnemosyne/process/)** story: how the dashboard,
+  Personas panel and icon were chosen (options, lens-panel reviews, finalists, live HTML mockups).
+  The site is `docs/`, served by GitHub Pages from `main`, so every merge to `main` redeploys it.
+  `docs/process/` is generated from `.pHive/design/` (curated in `scripts/process-docs.config.mjs`):
+  edit either, run `npm run docs:process`, and commit the result (`test/process-docs.mjs` fails on drift).
 - **[`docs/architecture.md`](./docs/architecture.md)** — component + request-flow diagrams, the layer
   stack, and the two running services.
 - **[`docs/vision.md`](./docs/vision.md)** — current state, near-term goals, and the long-term

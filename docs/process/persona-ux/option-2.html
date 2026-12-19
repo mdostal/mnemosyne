@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The chosen design: Trust-Gated Unified Queue — Mnemosyne Process</title>
+<meta name="description" content="Personas panel UX design pass: The chosen design: Trust-Gated Unified Queue.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/mnemosyne.css">
+<link rel="stylesheet" href="../../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.process-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: var(--space-3) 0; }
+.process-steps li { font-size: 0.85rem; padding: 0.2rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--sunk); }
+.process-steps li + li::before { content: "→ "; color: var(--accent); }
+.process-status { font-weight: 600; color: var(--accent); }
+.process-shots { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: var(--space-4) 0; }
+.process-shots figure { margin: 0; }
+.process-shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--sunk); }
+.process-shots figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.doc-content img { max-width: 100%; height: auto; }
+.source-note { font-size: 0.9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg> Mnemosyne</a>
+    <div class="links">
+      <a href="../../reference/index.html">Docs</a>
+      <a href="../../process/index.html" aria-current="page">Process</a>
+      <a href="../../quickstart.html">Quickstart</a>
+      <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="wrap">
+    <div>
+      <div class="breadcrumb"><a href="../../index.html">Home</a> / <a href="../index.html">Process</a> / <a href="../index.html#persona-ux">Personas panel UX</a> / The chosen design: Trust-Gated Unified Queue</div>
+      <h1>The chosen design: Trust-Gated Unified Queue</h1>
+    </div>
+  </div>
+</div>
+
+<div class="doc-content">
+
+<p class="source-note">Source: <a href="https://github.com/mdostal/mnemosyne/blob/main/.pHive/design/mnemosyne-persona-ux/synthesized/option-2.md"><code>.pHive/design/mnemosyne-persona-ux/synthesized/option-2.md</code></a> · part of the <a href="../index.html#persona-ux">Personas panel UX</a> design pass.</p>
+
+<p><strong>Angle:</strong> one continuous list holds every persona identity — live and
+drafted — organized by tier/repo/status like Option 3, because that base
+structure won every hierarchy and consistency argument across the 7
+critiques. But its single biggest weakness (nothing stops a reviewer from
+committing agent-authored content without ever having read it) is treated as
+disqualifying, not a tradeoff to accept, per this pass's own priority:
+agent-provenance/trust-calibration and accessibility are the tiebreaker.
+So the review/approve mechanism grafts in Option 2's strongest idea — a
+structurally non-skippable, non-editable first look at the agent's raw
+output before any commit control even exists — and answers the resulting
+efficiency cost not with a blind fast path (which every trust- and
+accessibility-focused critique independently condemned in Option 1) but with
+a <strong>reviewed-queue bulk-approve</strong> mechanism: once a draft has been opened and
+read at least once, it becomes eligible for a single batched commit alongside
+other already-read drafts. Read-once-per-draft is non-negotiable; approving
+many read drafts in one action is not.</p>
+<hr>
+<h2 id="1-overall-layout-navigation">1. Overall layout / navigation</h2>
+<p>Single panel, single list, no tabs, no route, no modal — the structural
+choice every critique that touched design-language consistency ranked
+highest for fidelity to this shell's existing one-panel-one-table idiom
+(<code>design-language-consistency.md</code>, Option 3 &quot;preserves the single-panel,
+single-list shape... matches the existing shell's dominant pattern more
+closely than Option 2's tab split&quot;). <code>#personas</code> keeps its existing
+<code>&lt;section class=&quot;panel panel-wide&quot;&gt;</code> → <code>&lt;h2&gt;</code> → <code>panel-status</code> → <code>&lt;table&gt;</code>
+shape unchanged at the outer level.</p>
+<pre><code>┌─ Personas ──────────────────────────────────────────────────────────────────┐
+│ panel-status: &quot;14 persona(s), 3 need review&quot;                                │
+│ panel-hint: existing jargon-dense copy, unchanged, PLUS ▸ What do these     │
+│   terms mean? (native &lt;details&gt;, collapsed by default — see §5)             │
+│                                                                              │
+│ group by: ( Tier ● Repo  Status )      status: [ Needs review ▾ ]          │
+│                                                          [ + New draft ]    │
+│ ┌─ reviewed, ready to commit (2) ───────────────────────────[Approve all]─┐ │
+│ │ ☑ code-architect / new-service   ☑ project-orchestrator / mnemosyne-proj │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+│ ▾ top-orchestrator (1)                                                      │
+│   needs review    mnemosyne-co        Mnemosyne Top Orchestrator        ▸  │
+│     ↳ &quot;why: read package.json, CLAUDE.md, no prior top-orch persona…&quot;      │
+│ ▾ project-orchestrator (2)                                                  │
+│   live             mnemosyne-project   Mnemosyne Project                 ▸  │
+│   needs review — updates existing persona   mnemosyne-proj  (edited)    ▸  │
+│ ▾ code-architect (3)                                                        │
+│   live   /repo/mnemosyne    mnemosyne        Code Architect — mnemosyne ▸  │
+│   needs review   /repo/new-service   new-service   (new)                ▸  │
+│   ...                                                                       │
+└──────────────────────────────────────────────────────────────────────────── ┘</code></pre>
+<ul>
+<li><strong><code>group by: Tier / Repo / Status</code></strong> — a native <code>role=&quot;radiogroup&quot;</code> of
+<code>&lt;label&gt;&lt;input type=&quot;radio&quot;&gt;</code> pairs, the <em>exact</em> existing <code>.mode-toggle</code>
+widget the Search panel already uses (<code>design-language-consistency.md</code>
+flags this as the closest real precedent for a view-switcher in this
+shell). Toggling re-buckets already-fetched rows client-side — no re-fetch
+— same &quot;cheap client-side re-view&quot; property Options 1 and 3 both have.</li>
+<li><strong><code>status:</code> filter</strong> is a plain <code>&lt;select&gt;</code> (<code>All</code> / <code>Live</code> / <code>Needs review</code>
+/ <code>History</code>), reusing the existing native-<code>&lt;select&gt;</code>-as-filter idiom
+already established elsewhere in this file (<code>#reindex-lane</code>), rather than
+inventing a clickable-chip widget with no precedent
+(<code>design-language-consistency.md</code> flags status chips as new interaction
+vocabulary in both Options 1 and 3). Default value on first panel load is
+<strong><code>Needs review</code></strong>, matching Option 3's default-landing-filter win over
+Option 1 (<code>operator-efficiency.md</code>: &quot;an operator opening the panel sees
+<em>only</em> actionable rows by default&quot;).</li>
+<li><strong>Status is always real cell text</strong>, never a lone glyph: <code>live</code>,
+<code>needs review</code>, <code>needs review — updates existing persona</code>, <code>history</code>. No
+Unicode status glyphs anywhere. This directly answers both
+<code>accessibility.md</code>'s finding that Option 1's <code>●</code>/<code>◐</code> glyphs were
+undocumented for AT and <code>onboarding-clarity.md</code>'s finding that a
+first-time viewer &quot;must reverse-engineer four symbols from context alone.&quot;
+The <code>— updates existing persona</code> suffix (see §4.4) is written as a full
+phrase, never the ambiguous <code>— revision</code> shorthand <code>onboarding-clarity.md</code>
+flagged as unexplained in Option 3 as written.</li>
+<li><strong>Grouping headers are <code>sticky</code></strong> and, when grouped by <code>Repo</code>, the three
+global tiers are <strong>not</strong> collapsed into one undifferentiated &quot;global&quot;
+bucket — they render as three separate sub-groups (<code>top-orchestrator</code> /
+<code>company-director</code> / <code>project-orchestrator</code>, each labeled &quot;global — not
+repo-scoped&quot;) nested above the per-repo groups. This directly fixes the one
+concrete weakness <code>hierarchy-legibility.md</code> found in Option 3's grouping:
+&quot;when grouped by <code>Repo</code>, the three global tiers collapse into one
+undifferentiated 'global' bucket, which could obscure the [tier] hierarchy
+precisely when an operator is thinking in repo terms.&quot;</li>
+<li><strong>Every <code>code-architect</code> row shows its repo</strong>, regardless of the active
+grouping mode — as a <code>Repo</code> column value when grouped by Tier or Status,
+and as the group header itself when grouped by Repo. This merges Option
+2's explicit <code>Repo</code> column (<code>hierarchy-legibility.md</code>: &quot;a direct, named fix
+for the exact gap Option 1 has&quot;) with Option 3's repo-qualified group
+headers, so the fix survives every grouping mode, not just one.</li>
+<li><strong>A one-line <code>sourceSummary</code> snippet renders directly under any
+agent-proposed row</strong>, truncated to roughly one sentence, in muted text —
+visible without expanding anything. This is new relative to all three
+original options and exists specifically to blunt the efficiency cost of
+removing Option 1's blind one-click approve (§4.2, §6): an operator
+deciding <em>which</em> drafts to open first gets a real signal, not just a
+scopeId, from the collapsed view — closing part of the gap
+<code>information-density.md</code> flagged in Option 2's rail (&quot;no display name, no
+parent... less information per row than either Option 1's or Option 3's
+row before committing to a click&quot;) without reopening Option 1's blind-
+approve failure mode.</li>
+<li><strong><code>+ New draft</code></strong> opens the same row-level accordion editor described in
+§4, pre-empty, with no <code>sourceSummary</code> block and provenance line &quot;Manually
+created&quot; — one editor for both authoring paths, per design-discussion.md
+§9.4, exactly as Options 1 and 3 both already committed to.</li>
+<li><strong><code>reviewed, ready to commit</code> strip</strong> — new, appears only when at least one
+draft has been opened and read this session (§4.3, §6) — a compact bar
+above the grouped list, listing each reviewed-but-not-yet-committed draft
+by identity with a checkbox (all pre-checked) and one <code>[Approve all]</code>
+button. This is the synthesis's answer to the batch-triage need
+<code>operator-efficiency.md</code> and <code>information-density.md</code> both raised, without
+reintroducing an unread-approval path (§6).</li>
+</ul>
+<h2 id="2-what-a-first-time-viewer-gets-that-none-of-the-3-originals-provided">2. What a first-time viewer gets that none of the 3 originals provided</h2>
+<p><code>onboarding-clarity.md</code>'s single most important finding applies to all three
+original options equally: <em>&quot;none of the three options actually solves the
+jargon problem this lens exists to test... no option proposes so much as a
+tooltip, glossary, or one-line definition for <code>tier</code>, <code>scopeId</code>,
+<code>parentRefs</code>, or 'query up, never copy down' anywhere in its brief.&quot;</em> This
+synthesis treats that as a mandatory fix, not an option-specific nicety:</p>
+<ul>
+<li>A single new <code>&lt;details&gt;&lt;summary&gt;What do these terms mean?&lt;/summary&gt;...
+&lt;/details&gt;</code> block sits directly under the existing <code>panel-hint</code> paragraph
+(unchanged), collapsed by default so it costs zero space for a returning
+operator who already knows the domain. Expanded, it gives one line each for
+<code>tier</code> (the four fixed levels this persona sits at), <code>scopeId</code> (a
+human-assigned identity, never auto-detected), <code>Parent(s)</code> / &quot;query up,
+never copy down&quot; (a pointer to where this persona's own content stops and
+a parent's begins — the parent's real content is never fetched here), and
+<code>sourceSummary</code> (&quot;what an agent read before proposing this draft — see
+§4.2&quot;). <code>&lt;details&gt;</code>/<code>&lt;summary&gt;</code> has no precedent in this codebase
+(confirmed absent by <code>design-language-consistency.md</code>'s own grep) — this
+synthesis introduces it honestly as new, minimal, native-HTML vocabulary
+addressing a documented gap, rather than (as Option 1 did) claiming a
+precedent that <code>design-language-consistency.md</code> found didn't actually
+exist.</li>
+<li><strong>A literal, quoted empty state</strong>, adapting the strongest single sentence
+<code>onboarding-clarity.md</code> identified across all three options (Option 2's):
+when <code>GET /persona/draft</code> returns zero pending drafts, the panel-status
+line and an inline hint read exactly: <em>&quot;No drafts pending. Ask an agent to
+propose one (<code>mnemosyne persona draft propose ...</code> or the
+<code>mnemosyne-persona-interview</code> skill), or start one by hand below.&quot;</em> — the
+same literal copy <code>onboarding-clarity.md</code> singled out as &quot;concrete,
+verifiable onboarding text,&quot; reused rather than re-invented.</li>
+<li><strong>Approve/Discard are full-text, sentence-length buttons, never
+icon-only</strong> — <code>&quot;Approve — write to persona store&quot;</code> /
+<code>&quot;Discard — archive without committing&quot;</code> — reproducing Option 2's own
+explicit design rule verbatim (<code>onboarding-clarity.md</code> and
+<code>accessibility.md</code> both single this out as the clearest, most concrete
+design commitment of any of the three originals).</li>
+</ul>
+<h2 id="3-row-shape-and-the-two-view-states">3. Row shape and the two view states</h2>
+<p>Each row is one <strong>identity</strong> — <code>{tier, scopeId}</code>, or <code>{tier, repo, scopeId}</code>
+for <code>code-architect</code> (<code>hierarchy-legibility.md</code>: Option 3 is &quot;the only
+option to say so explicitly&quot; that scopeId alone isn't unique across repos at
+that tier — reused unchanged here). <code>GET /persona</code> (live) and <code>GET
+/persona/draft</code> (new list route) are fetched in parallel and merged by
+identity, exactly as Option 3 specified, giving three possible collapsed
+states:</p>
+<table>
+<thead><tr><th>Cell text</th><th>Meaning</th><th>Row also gets</th></tr></thead>
+<tbody>
+<tr><td><code>live</code></td><td>committed, no pending draft</td><td><code>[Edit]</code> link only</td></tr>
+<tr><td><code>needs review</code></td><td>new identity, pending draft, no live record yet</td><td><code>▸</code> expand only — no direct action control</td></tr>
+<tr><td><code>needs review — updates existing persona</code></td><td>pending draft revising an identity that already has a live record</td><td><code>▸</code> expand only, plus the one-line snippet (§1)</td></tr>
+<tr><td><code>history</code> (under the <code>History</code> filter only)</td><td>archived — approved-and-superseded or discarded</td><td>plain text, muted, no controls</td></tr>
+</tbody>
+</table>
+<p><strong>No row — collapsed or expanded-once-reviewed — ever exposes a bare,
+icon-only approve/discard control.</strong> This is a direct, structural response
+to the single most severe finding across the whole critique set: both
+<code>accessibility.md</code> (&quot;the two most consequential controls in the whole
+redesign... are specified as bare glyph buttons... without an explicit
+accessible name&quot;) and <code>agent-provenance-trust.md</code> (&quot;step 5 explicitly allows
+Approve/Discard to fire from the <em>collapsed</em> row, with no requirement to have
+ever opened the drawer... a structural invitation to approve agent-authored
+governing content without having seen the <code>sourceSummary</code>... at all&quot;) named
+this as Option 1's most serious defect, and this pass's own tiebreaker
+(trust-calibration + accessibility) makes it disqualifying rather than an
+acceptable efficiency trade. See §6 for how the resulting efficiency cost is
+actually paid down instead of just eaten.</p>
+<h2 id="4-the-crawl-propose-review-edit-approve-flow-in-full">4. The crawl → propose → review → edit → approve flow, in full</h2>
+<h3 id="41-crawl-propose-agent-side-outside-the-browser-unchanged">4.1 Crawl + propose (agent side, outside the browser — unchanged)</h3>
+<p>An operator runs <code>skills/mnemosyne-persona-interview</code>'s already-shipped
+crawl-then-propose loop (or a future bounded-crawl variant) in a live agent
+session with high-level context (tier, scopeId, repo). Per its draft-first
+default, step 7 calls <code>mnemosyne persona draft propose --file &lt;path&gt; [--repo
+&lt;repo&gt;]</code>, carrying the bounded crawl's <code>sourceSummary</code> string
+(design-discussion.md §3c). This synthesis does not add a &quot;start a crawl&quot;
+button anywhere in the panel — all three originals agree the trigger belongs
+in the agent session, not a fabricated chat box a zero-dep vanilla-JS shell
+has no business building, and the empty-state copy in §2 points there
+explicitly instead of implying a button exists.</p>
+<h3 id="42-appears-in-the-queue-with-a-visible-reason-attached">4.2 Appears in the queue, with a visible reason attached</h3>
+<p>The next load/refresh of the merged <code>GET /persona</code> + <code>GET /persona/draft</code>
+fetch surfaces the new draft as <code>needs review</code> (or <code>needs review — updates
+existing persona</code> if <code>{tier, scopeId}</code> already has a live record), sorted
+under its tier/repo group, under the default <code>Needs review</code> status filter —
+and, per §1, with its one-line <code>sourceSummary</code> snippet already visible
+without any click.</p>
+<h3 id="43-review-expand-in-place-read-only-first-always">4.3 Review — expand in place, read-only first, always</h3>
+<p>Clicking <code>▸</code> expands an accordion directly under the row (table stays in
+view — same in-place mechanism Options 1 and 3 both used, grounded in this
+file's real existing <code>hidden</code>-attribute toggle idiom, e.g.
+<code>#graph-inspector-detail</code>). On expand, focus moves programmatically to the
+accordion's first heading (the Source Summary block below) — not left
+floating — and the toggle carries <code>aria-expanded</code>/<code>aria-controls</code>, closing
+the one gap <code>accessibility.md</code> found unaddressed in <strong>every one</strong> of the
+three original options (&quot;None of the three options fully solves focus
+management on expand/collapse controls — that gap should be treated as a
+shared, mandatory fix regardless of which option is selected&quot;).</p>
+<p><strong>The accordion always opens in a non-editable, read-only mode first</strong> —
+even on a second or third visit to the same draft — showing, top to bottom:</p>
+<ol>
+<li><strong>Source summary</strong> — labeled <em>&quot;Why the agent proposed this&quot;</em> (the exact
+plain-language phrasing <code>onboarding-clarity.md</code> called &quot;arguably the
+single clearest label of any option for the concept the whole
+lens-4/provenance mechanism exists to support&quot;), the bounded crawl's full
+<code>sourceSummary</code> text verbatim.</li>
+<li><strong>Provenance line</strong> — <code>&quot;Proposed by agent · &lt;proposedAt&gt;&quot;</code> or <code>&quot;Manually
+created · &lt;timestamp&gt;&quot;</code>, always visible text, never inferred or
+tooltip-only (all three originals agreed on this baseline; kept
+unchanged).</li>
+<li><strong>Current (live) vs. Proposed (draft)</strong>, shown only when a live record
+already exists at this identity — two labeled, plain stacked-text blocks
+(<code>displayName</code>, <code>scope</code>, each <code>sections</code> entry), not a diff library. For a
+brand-new identity, only <code>Proposed</code> renders, headed &quot;New persona — nothing
+live yet.&quot; Reused directly from Option 3, which every lens that discussed
+it (<code>agent-provenance-trust.md</code>, <code>accessibility.md</code>,
+<code>operator-efficiency.md</code>) rated as the strongest single review affordance
+of the three originals — <code>agent-provenance-trust.md</code>: &quot;the most direct
+answer of the three options&quot; to what actually changed; <code>accessibility.md</code>:
+plain stacked text &quot;avoids a common, serious screen-reader trap&quot; that
+color/strikethrough diffs create.</li>
+<li>The candidate's full field values, still read-only at this stage.</li>
+</ol>
+<p>A single control sits at the bottom of this read-only view:
+<strong><code>&quot;I've read this — enable editing&quot;</code></strong>. Nothing resembling an edit field,
+and <em>no</em> Approve/Discard control, exists anywhere on screen until this is
+clicked. This reproduces Option 2's own structural safeguard almost exactly
+— <code>agent-provenance-trust.md</code> on Option 2: &quot;Proposed is a pure 'here's what
+the agent found' checkpoint, deliberately separated from editing so an
+operator always sees the agent's unedited output at least once before
+touching it... a genuine structural gate against the failure mode this lens
+cares about most&quot; — grafted onto Option 3's richer read-only content (the
+current-vs-proposed stacks Option 2 never had). Once clicked within a
+session, this specific draft's identity is marked read for the remainder of
+the session (client-side only — re-opening the same draft later in the same
+session skips straight to the editable view; a fresh page load resets it,
+so a genuinely new review context always re-shows the raw proposal once).</p>
+<p><strong>Design deviation from Option 2, deliberately:</strong> Option 2 additionally
+<em>disabled</em> the Approve/Discard buttons (with a tooltip) until edits were
+saved. <code>accessibility.md</code> flagged this exact pattern as a known
+anti-pattern: <em>&quot;A native <code>disabled</code> attribute removes an element from the
+tab order entirely, so a keyboard/screen-reader user cannot discover the
+button exists, let alone why it's inert.&quot;</em> This synthesis reproduces the
+<em>intent</em> (never let approval fire before the content has actually been
+looked at) structurally instead — by simply not rendering the
+Approve/Discard controls into the DOM at all until the read-only gate is
+passed — rather than rendering them disabled. A control that doesn't exist
+yet has no discoverability problem a <code>disabled</code> attribute does.</p>
+<h3 id="44-edit">4.4 Edit</h3>
+<p>Once &quot;I've read this — enable editing&quot; is clicked, the same fields render
+editable in place — displayName, scope, repeatable heading/body section
+rows, parentRefs, repo — the identical field set <code>pw-17</code>'s existing form
+already collects (design-discussion.md §9.4: one editor, reused, not a
+second one). <code>Save edits</code> sends a <code>PUT</code> to the same draft identity
+(overwrite-in-place, per design-discussion §3b's &quot;second POST to the same
+identity overwrites the active draft&quot; rule). The row's status text updates
+to include <code>(edited)</code> next to the identity in the reviewed-queue strip once
+this draft is also marked read (§4.3) and has unsaved-then-saved edits, so
+an approver glancing at the batch strip in §6 can tell an edited draft from
+an as-proposed one without re-opening it.</p>
+<p>Saving does <strong>not</strong> advance or unlock anything new — Approve/Discard are
+already available at this point (per §4.3's gate having already passed), so
+an operator can save-then-immediately-approve in the same accordion without
+a forced extra step, unlike Option 2's fully sequential stepper (whose
+mandatory five-click minimum path <code>operator-efficiency.md</code> named as &quot;the
+weakest option through this lens, and it's not close&quot;).</p>
+<h3 id="45-approve-or-discard-from-the-now-open-accordion-or-batched-6">4.5 Approve or discard — from the now-open accordion, or batched (§6)</h3>
+<p>Two full-text buttons render at the bottom of the (now unlocked) accordion:</p>
+<ul>
+<li><strong><code>&quot;Approve — write to persona store&quot;</code></strong></li>
+<li><strong><code>&quot;Discard — archive without committing&quot;</code></strong></li>
+</ul>
+<p>Both fire a native <code>window.confirm()</code> — kept as native, not a custom dialog,
+because <code>accessibility.md</code> specifically credited Option 3's use of native
+<code>confirm()</code> over Option 2's custom pattern: <em>&quot;Native <code>confirm()</code> also has an
+accessibility advantage the other two options' custom confirmation patterns
+don't automatically get: it's browser-native, so focus handling and AT
+announcement are handled by the platform.&quot;</em> But the confirm <strong>copy</strong> is
+Option 2's, verbatim in shape, not Option 3's under-specified generic text —
+<code>agent-provenance-trust.md</code> flagged Option 3's confirm as only &quot;a native
+<code>confirm()</code>... no described copy content... could be as unspecific as a bare
+'Are you sure?'&quot; This synthesis commits to the specific string:
+<em>&quot;Approve <code>code-architect / new-service</code>? This writes to the real persona
+store and cannot be undone from here.&quot;</em> (Discard's mirrors it: <em>&quot;Discard
+this draft? It will be archived, not deleted, but removed from the review
+queue.&quot;</em>) — symmetric confirm-gating on both actions (matching Option 3's
+symmetry, which <code>accessibility.md</code> preferred over Option 1's approve-gets-
+no-confirm asymmetry, which both <code>accessibility.md</code> and
+<code>agent-provenance-trust.md</code> called backwards).</p>
+<p>On confirm:</p>
+<ul>
+<li><code>POST /persona/draft/:tier/:scopeId/approve</code> runs the (possibly edited)
+candidate through the real <code>assertValidPersona</code> gate for the first time,
+writes via the unchanged <code>writeGlobalPersona</code>/<code>writeRepoLocalPersona</code>
+primitive, fires <code>remember()</code> against the <code>sourceSummary</code> for
+agent-authored drafts only (design-discussion §9.9 — human-typed drafts
+with no <code>sourceSummary</code> skip this silently, nothing invented), and
+archive-moves the draft file.</li>
+<li><code>POST /persona/draft/:tier/:scopeId/discard</code> archive-moves to <code>discarded/</code>
+without touching the real store.</li>
+<li>Either way, an <code>aria-live=&quot;polite&quot;</code> region (new — none of the three
+originals addressed this; <code>accessibility.md</code>: &quot;for a screen reader user
+mid-review of a list that just reordered/shrank underneath them, there's
+no mention of an <code>aria-live</code> announcement&quot;) announces the result in plain
+text: <code>&quot;Approved code-architect / new-service — now live.&quot;</code> or <code>&quot;Discarded
+code-architect / new-service — archived.&quot;</code> The row collapses and, per
+disposition, either flips to <code>live</code> in place or drops to the <code>History</code>
+filter — never a jarring full-page re-render.</li>
+</ul>
+<h3 id="46-after-approval-provenance-survives">4.6 After approval — provenance survives</h3>
+<p>A now-<code>live</code> row that originated from an agent proposal keeps a persistent,
+one-line provenance note visible in its own (now read-only) accordion:
+<em>&quot;Originally proposed by agent, approved <code>&lt;date&gt;</code>.&quot;</em> This is reused directly
+from Option 3, which <code>agent-provenance-trust.md</code> singled out as unique among
+the three originals: <em>&quot;trust calibration for this interaction doesn't end at
+the moment of the approve click — a design that forgets a persona's
+agent-authored origin the instant it goes live is incomplete.&quot;</em> The full
+<code>sourceSummary</code> and the current-vs-proposed comparison are <strong>not</strong> kept
+verbatim past approval (matching Option 3's own scope, and avoiding
+unbounded storage growth) — only the one-line forensic note persists, same
+tradeoff Option 3 made and no critique flagged as insufficient beyond noting
+it as a known limit.</p>
+<h2 id="5-repotier-hierarchy-parentrefs-as-real-navigation">5. Repo/tier hierarchy — parentRefs as real navigation</h2>
+<p><code>Parent(s)</code> stays pointer-only text (tier + scopeId; the parent's real
+content is never fetched, preserving the &quot;query up, never copy down&quot;
+guarantee exactly as pf-12 already enforces) — but where the named parent
+also currently has a row in the loaded set, it renders as an in-page anchor
+that scrolls to and moves <strong>actual DOM focus</strong> to that row (not merely
+scrolls it into view — <code>accessibility.md</code> flagged Option 3's original
+&quot;scroll to and flash&quot; as purely visual with &quot;nothing said about moving
+actual focus... or otherwise giving a screen reader user any signal that the
+jump happened&quot;). If the anchor target is currently hidden by the active
+status/tier/repo filter, clicking it does not silently fail — it first
+resets the status filter to <code>All</code> (never repo/tier group, to avoid
+disorienting the operator further) and announces via the same <code>aria-live</code>
+region: <em>&quot;Filter cleared to show parent <code>&lt;tier&gt; / &lt;scopeId&gt;</code>.&quot;</em> This
+directly closes the gap <code>hierarchy-legibility.md</code> found in Option 3: &quot;the
+design doesn't address what happens when the default <code>Needs review</code> filter…
+hides the parent row entirely; the anchor could point at nothing visible
+without the operator realizing why.&quot;</p>
+<h2 id="6-how-batch-efficiency-is-actually-recovered-without-a-blind-fast-path">6. How batch efficiency is actually recovered, without a blind fast path</h2>
+<p><code>operator-efficiency.md</code> and <code>information-density.md</code> both, independently,
+rated Option 3 as costing real throughput at batch scale because <em>every</em>
+approve/discard requires an expand step first — and both explicitly ranked
+Option 1's collapsed-row one-click controls as the efficient alternative.
+This synthesis does not adopt that alternative (§3, §4.3) because the
+accessibility and agent-provenance lenses named the exact same mechanism as
+the single most severe defect across all three originals, and this pass's
+own tiebreaker is trust-calibration and accessibility. Instead, the batch
+cost is paid down a different way:</p>
+<ul>
+<li>Any draft that has passed its one-time read-only gate (§4.3) — whether or
+not it was subsequently edited — becomes eligible for the <strong><code>reviewed,
+ready to commit</code></strong> strip at the top of the panel (§1). This strip lists
+every such draft by identity, pre-checked, with one <strong><code>[Approve all]</code></strong>
+button.</li>
+<li><code>[Approve all]</code> fires one native <code>confirm()</code> listing every identity about
+to be committed (not a silent bulk action — the same descriptive-copy
+principle from §4.5 applies at batch scale: <em>&quot;Approve 3 drafts:
+code-architect / new-service, project-orchestrator / mnemosyne-proj,
+top-orchestrator / mnemosyne-co? This writes to the real persona store and
+cannot be undone from here.&quot;</em>), then issues the approve calls sequentially
+and reloads the merged list <strong>once</strong>, at the end — directly answering
+<code>operator-efficiency.md</code>'s concrete latency finding about Option 1's
+(&quot;clearing a batch of 10 drafts means 10 full-table refetches... not 10
+cheap local list-splices&quot;) and Option 3's identical unaddressed cost
+(&quot;same unaddressed batch-of-N latency concern noted for Option 1, with no
+bulk-action mitigation either&quot;).</li>
+<li>An operator can uncheck any row in the strip before committing, or discard
+individual rows from their own accordion as before — the batch mechanism
+never removes the per-identity accordion path, it only adds a second,
+faster on-ramp for drafts that have already cleared the one non-negotiable
+gate (having been opened and read at least once, this session).</li>
+</ul>
+<p>This is the synthesis's central bet: the efficiency lenses' real complaint
+was never &quot;approving takes one click instead of zero,&quot; it was &quot;approving N
+drafts costs N full round-trips through a UI ceremony.&quot; Solving the <em>batch</em>
+cost while keeping the <em>per-draft</em> read-before-approve gate intact serves
+both the efficiency critiques and the trust/accessibility tiebreaker, rather
+than trading one for the other.</p>
+<h2 id="7-data-shape-routes-no-new-write-path">7. Data shape, routes, no new write path</h2>
+<p>Unchanged from design-discussion.md §3b/§3c and all three originals: the
+draft store stays the home-rooted <code>~/.mnemosyne/persona-drafts/</code> tree,
+addressed by <code>{tier, scopeId}</code> (or the sanitized <code>repoSlug</code> for
+<code>code-architect</code>), one active draft per identity, disposition by
+archive-move. <code>GET /persona/draft</code> (list) and <code>GET
+/persona/draft/:tier/:scopeId</code> (single, full record incl. <code>sourceSummary</code>)
+are the two new read routes this UI needs; <code>POST
+/persona/draft/:tier/:scopeId/approve</code> and <code>.../discard</code> are the two write
+routes, both already specified in design-discussion.md §3b/§9.9 and reused
+unchanged — <code>assertValidPersona</code> remains the one real enforcement point,
+exercised only at approval, exactly as every original option already
+committed to.</p>
+<hr>
+<h2 id="8-critique-responses-decision-by-decision">8. Critique responses — decision-by-decision</h2>
+<table>
+<thead><tr><th>Decision</th><th>Driven by</th><th>Critique / lens</th></tr></thead>
+<tbody>
+<tr><td>Single-panel, single-table, no tabs, no two-pane master/detail</td><td>Option 2's tab bar and inbox-style layout have &quot;no real precedent anywhere in this six-panel shell&quot; and are &quot;the most visually foreign island outcome of the three&quot;</td><td><code>design-language-consistency.md</code></td></tr>
+<tr><td>Approve/Discard NEVER render as bare icon-only controls, and never render at all on a collapsed row</td><td>Icon-only, unlabeled approve/discard in Option 1 was called &quot;the most concrete, high-severity finding across all three options&quot;</td><td><code>accessibility.md</code></td></tr>
+<tr><td>Approve/Discard are unreachable until the draft has been opened and its read-only view acknowledged</td><td>Option 1's collapsed-row fast path was &quot;a structural invitation to approve agent-authored governing content without having seen the <code>sourceSummary</code>... at all&quot; and &quot;in direct tension with the lens's goal&quot;</td><td><code>agent-provenance-trust.md</code></td></tr>
+<tr><td>The read-before-edit gate is enforced by <em>not rendering</em> the edit/approve controls yet, not by a <code>disabled</code> attribute</td><td><code>disabled</code>-with-tooltip &quot;removes an element from the tab order entirely, so a keyboard/screen-reader user cannot discover the button exists&quot;</td><td><code>accessibility.md</code></td></tr>
+<tr><td>Approve and Discard are symmetrically confirm-gated</td><td>Option 1's approve-gets-no-confirm-while-discard-does was called out as &quot;inverted... approving unread agent content into a store that governs future agent behavior is the action that most needs a pause, not the one that gets none&quot;</td><td><code>accessibility.md</code>, <code>agent-provenance-trust.md</code></td></tr>
+<tr><td>Confirm copy is specific and descriptive, not a generic &quot;Are you sure?&quot;</td><td>Option 3's confirm was &quot;only... no described copy content... could be as unspecific as a bare 'Are you sure?'&quot;; Option 2's specific copy was &quot;the most explicit consequence-framing of any option&quot;</td><td><code>agent-provenance-trust.md</code>, <code>onboarding-clarity.md</code></td></tr>
+<tr><td>Native <code>confirm()</code> kept as the confirmation mechanism (not a custom dialog)</td><td>Native <code>confirm()</code> &quot;has an accessibility advantage... focus handling and AT announcement are handled by the platform&quot;</td><td><code>accessibility.md</code></td></tr>
+<tr><td>Current (live) vs. Proposed (draft) plain-stacked-text comparison, not a diff library</td><td>&quot;A byte-diff of prose sections is less legible than reading both in full&quot;; plain text &quot;avoids a common, serious screen-reader trap&quot; of color/strikethrough diffs</td><td><code>agent-provenance-trust.md</code>, <code>accessibility.md</code></td></tr>
+<tr><td>Provenance survives approval as a persistent one-line note on live rows</td><td>&quot;Trust calibration for this interaction doesn't end at the moment of the approve click — a design that forgets a persona's agent-authored origin the instant it goes live is incomplete&quot;</td><td><code>agent-provenance-trust.md</code></td></tr>
+<tr><td>Status is always real cell text (<code>live</code> / <code>needs review</code> / <code>needs review — updates existing persona</code> / <code>history</code>), never a bare glyph</td><td>Status &quot;as actual cell text, not decoration&quot; was named directly as the reason for a structural choice; unlabeled glyphs force a newcomer to &quot;reverse-engineer four symbols from context alone&quot;</td><td><code>accessibility.md</code>, <code>onboarding-clarity.md</code></td></tr>
+<tr><td><code>— updates existing persona</code> spelled out in full, not a terse <code>— revision</code> suffix</td><td>The <code>— revision</code> suffix &quot;is never explained in the text — a newcomer encountering that exact string has no way to know it differs in meaning&quot;</td><td><code>onboarding-clarity.md</code></td></tr>
+<tr><td>Expand toggle carries <code>aria-expanded</code>/<code>aria-controls</code> and moves focus into the accordion on open</td><td>&quot;None of the three options fully solves focus management on expand/collapse controls — that gap should be treated as a shared, mandatory fix regardless of which option is selected&quot;</td><td><code>accessibility.md</code></td></tr>
+<tr><td>Parent-ref anchor moves real DOM focus, and self-heals when the target is filtered out of view</td><td>&quot;Nothing is said about moving actual focus&quot;; &quot;the anchor could point at nothing visible without the operator realizing why&quot;</td><td><code>accessibility.md</code>, <code>hierarchy-legibility.md</code></td></tr>
+<tr><td><code>aria-live</code> region announces approve/discard outcomes and list changes</td><td>&quot;There's no mention of an <code>aria-live</code> announcement or any other cue that the action succeeded and the list changed shape&quot;</td><td><code>accessibility.md</code></td></tr>
+<tr><td>New <code>&lt;details&gt;</code> glossary block for <code>tier</code>/<code>scopeId</code>/<code>Parent(s)</code>/<code>sourceSummary</code>, collapsed by default</td><td>&quot;None of the three options actually solves the jargon problem this lens exists to test... no option proposes so much as a tooltip, glossary, or one-line definition&quot;</td><td><code>onboarding-clarity.md</code></td></tr>
+<tr><td>Literal quoted empty-state copy pointing at the CLI/skill trigger</td><td>Option 2's quoted empty-state sentence was &quot;concrete, verifiable onboarding text&quot; contrasted against the other two options' abstract description</td><td><code>onboarding-clarity.md</code></td></tr>
+<tr><td>Approve/Discard rendered as full-sentence buttons, never icon-only</td><td>Reproduces Option 2's own explicit rule, &quot;the single most explicit accessibility rule of the three&quot; and clearest onboarding win</td><td><code>accessibility.md</code>, <code>onboarding-clarity.md</code></td></tr>
+<tr><td><code>&lt;details&gt;</code> introduced honestly as new vocabulary, not claimed as reusing an existing pattern</td><td>Option 1 cited a nonexistent <code>&lt;details&gt;</code>-style precedent (&quot;<code>#add-lane-form</code> is a permanently-visible <code>&lt;form&gt;</code>, not a collapsible toggle... zero hits for <code>details</code>/<code>summary</code>&quot;)</td><td><code>design-language-consistency.md</code></td></tr>
+<tr><td><code>group by</code> control implemented as the existing <code>.mode-toggle</code> radiogroup widget; status filter as a plain <code>&lt;select&gt;</code>, not clickable chips</td><td>&quot;<code>.mode-toggle</code>... the closest real precedent for a view-switcher&quot;; status chips are &quot;a new interaction... nothing in this shell currently narrows a rendered table via clickable chips&quot;</td><td><code>design-language-consistency.md</code></td></tr>
+<tr><td>Default landing filter is <code>Needs review</code>, not just a sort</td><td>Option 1's &quot;sort-only approach&quot; costs &quot;slightly more visual scanning past already-live rows&quot; than a real default filter</td><td><code>operator-efficiency.md</code></td></tr>
+<tr><td>Reviewed-queue bulk-approve strip, single reload after a batch commit</td><td>&quot;Clearing a batch of 10 drafts means 10 full-table refetches... not 10 cheap local list-splices&quot; — flagged as unaddressed in both Option 1 and Option 3</td><td><code>operator-efficiency.md</code></td></tr>
+<tr><td>One-line <code>sourceSummary</code> snippet visible on the collapsed row for agent-proposed drafts</td><td>Option 2's rail &quot;under-displays per row... no display name, no parent... less information per row... before committing to a click&quot;</td><td><code>information-density.md</code></td></tr>
+<tr><td>Grouping stays a single already-loaded dataset re-bucketed client-side (Tier/Repo/Status), no per-mode refetch</td><td>Preserves &quot;the strongest of the three for 'scan a lot of real data organized by the axis I currently care about'&quot; without Option 2's admitted density trade</td><td><code>information-density.md</code>, <code>operator-efficiency.md</code></td></tr>
+<tr><td><code>Repo</code> shown for every <code>code-architect</code> row in every grouping mode (column when not grouped by Repo, header when grouped by Repo)</td><td>&quot;There is a <em>filter</em> for repo, but nothing in the row shows which repo a <code>code-architect</code> persona belongs to... this is exactly the place hierarchy legibility breaks first&quot; (Option 1's gap); Option 2 &quot;explicitly named&quot; the same fix but only inside its Library tab</td><td><code>hierarchy-legibility.md</code></td></tr>
+<tr><td>Repo-grouped view still separates the three global tiers into their own labeled sub-groups instead of one flat &quot;global&quot; bucket</td><td>&quot;The three global tiers collapse into one undifferentiated 'global' bucket, which could obscure the [tier] hierarchy&quot;</td><td><code>hierarchy-legibility.md</code></td></tr>
+<tr><td>Row identity is <code>{tier, scopeId}</code> or <code>{tier, repo, scopeId}</code> for <code>code-architect</code>, stated explicitly</td><td>&quot;The design acknowledges <code>scopeId</code> alone is not unique across repos at this tier, which is the correct compound key&quot;</td><td><code>hierarchy-legibility.md</code></td></tr>
+<tr><td>Hierarchy/grouping state persists through the entire review — the accordion opens in place under its sticky group header, not in a separate tab</td><td>Reviewing on Option 2's Review Queue tab &quot;largely drops hierarchy context the moment a draft is actually being reviewed... the highest-stakes moment for this lens&quot;</td><td><code>hierarchy-legibility.md</code></td></tr>
+</tbody>
+</table>
+<p>Every one of the 7 lenses' applicable findings is addressed above; where a
+lens's preferred mechanism (Option 1's blind one-click approve, most
+directly) was deliberately <strong>not</strong> adopted, §6 states the reasoning
+explicitly rather than silently dropping the concern, and offers a
+different concrete mechanism (batched approval of already-read drafts) aimed
+at the same underlying need (fast triage at real multi-repo scale) without
+reintroducing the failure mode the trust and accessibility lenses both
+named as most severe.</p>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Mnemosyne · MIT License</p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../../assets/motion.js"></script>
+</body>
+</html>

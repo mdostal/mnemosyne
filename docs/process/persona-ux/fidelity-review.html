@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fidelity review: shipped panel vs. design — Mnemosyne Process</title>
+<meta name="description" content="Personas panel UX design pass: Fidelity review: shipped panel vs. design.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/mnemosyne.css">
+<link rel="stylesheet" href="../../assets/motion-kit.css">
+<script>try{var t=localStorage.getItem('mnemosyne-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+.process-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: var(--space-3) 0; }
+.process-steps li { font-size: 0.85rem; padding: 0.2rem 0.65rem; border: 1px solid var(--border); border-radius: 999px; background: var(--sunk); }
+.process-steps li + li::before { content: "→ "; color: var(--accent); }
+.process-status { font-weight: 600; color: var(--accent); }
+.process-shots { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: var(--space-4) 0; }
+.process-shots figure { margin: 0; }
+.process-shots img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--sunk); }
+.process-shots figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.doc-content img { max-width: 100%; height: auto; }
+.source-note { font-size: 0.9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../../index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><rect x="21.5" y="7" width="21" height="4" rx="1.2"/><path d="M25.2 10.5h13.6l-.9 7.3c4.9 1.5 8.3 4 8.3 8.2V32c-.4 6.1-4.2 12.4-7.4 19.2H25.2C22 44.4 18.2 38.1 17.8 32v-6c0-4.2 3.4-6.7 8.3-8.2Z"/><rect x="24.2" y="50.6" width="15.6" height="5.6" rx="1.2"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M25.8 14.2c-5.8-1-10.2 1.2-9.6 5.4.4 3 2.2 4.8 3.6 6"/><path d="M38.2 14.2c5.8-1 10.2 1.2 9.6 5.4-.4 3-2.2 4.8-3.6 6"/></g></svg> Mnemosyne</a>
+    <div class="links">
+      <a href="../../reference/index.html">Docs</a>
+      <a href="../../process/index.html" aria-current="page">Process</a>
+      <a href="../../quickstart.html">Quickstart</a>
+      <a class="gh-cta" href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="wrap">
+    <div>
+      <div class="breadcrumb"><a href="../../index.html">Home</a> / <a href="../index.html">Process</a> / <a href="../index.html#persona-ux">Personas panel UX</a> / Fidelity review: shipped panel vs. design</div>
+      <h1>Fidelity review: shipped panel vs. design</h1>
+    </div>
+  </div>
+</div>
+
+<div class="doc-content">
+
+<p class="source-note">Source: <a href="https://github.com/mdostal/mnemosyne/blob/main/.pHive/design/mnemosyne-persona-ux/fidelity-review.md"><code>.pHive/design/mnemosyne-persona-ux/fidelity-review.md</code></a> · part of the <a href="../index.html#persona-ux">Personas panel UX</a> design pass.</p>
+
+<p><strong>Reviews:</strong> the shipped Personas panel (<code>ui/index.html</code>, <code>ui/app.js</code>,
+<code>ui/style.css</code>, as they exist on this branch after pu-10/pu-11/pu-12) against
+pu-01's chosen synthesized option: <code>.pHive/design/mnemosyne-persona-ux/synthesized/option-2.md</code>
+(&quot;Trust-Gated Unified Queue&quot;), selected in <code>.pHive/design/mnemosyne-persona-ux/selection.md</code>.</p>
+<p><strong>Method:</strong> read <code>selection.md</code> and <code>synthesized/option-2.md</code> in full, all 7
+original critiques (<code>accessibility.md</code>, <code>agent-provenance-trust.md</code>,
+<code>design-language-consistency.md</code>, <code>hierarchy-legibility.md</code>,
+<code>information-density.md</code>, <code>onboarding-clarity.md</code>, <code>operator-efficiency.md</code>)
+in full, and <code>ui/index.html</code> / <code>ui/app.js</code> / <code>ui/style.css</code> in full. Every
+deviation below was verified against the actual DOM/JS/CSS on disk, not
+inferred from the design brief or from ticket completion notes.</p>
+<p><strong>Bottom line:</strong> the shipped shell is substantially faithful to option 2 on
+its structural/navigational/accessibility decisions — the single-panel
+unified list, the read-before-edit trust gate (never a <code>disabled</code>
+attribute), symmetric confirm-gating with the brief's exact quoted copy,
+real <code>aria-live</code> announcements, and real focus management are all genuinely
+present in the running code, not just claimed. But four deviations are
+significant enough to flag rather than wave through: the panel's default
+landing filter, the batch-approve mechanism the synthesis itself calls &quot;the
+central bet&quot; for reconciling trust and efficiency, the post-approval
+provenance note that was a named reason option 2 beat option 3 on the
+trust lens, and the fact that the &quot;deciding factor&quot; hierarchy-legibility fix
+(repo-scoped <code>code-architect</code> handling) is currently unreachable by any code
+path in the shipped UI. See dispositions below.</p>
+<p><strong>Deviation count:</strong> 8 logged, all with an explicit disposition — 4
+ACCEPTED, 4 FLAGGED. Zero left ambiguous.</p>
+<hr>
+<h2 id="1-section-by-section-comparison-against-synthesizedoption-2md">1. Section-by-section comparison against <code>synthesized/option-2.md</code></h2>
+<h3 id="1-overall-layout-navigation">§1 — Overall layout / navigation</h3>
+<table>
+<thead><tr><th>Brief decision</th><th>Shipped reality</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Single panel, single list, no tabs/route/modal; outer <code>&lt;section class=&quot;panel panel-wide&quot;&gt; → &lt;h2&gt; → panel-status → &lt;table&gt;</code> shape unchanged</td><td><code>#personas</code> is exactly this shape; grouping/detail rendering happens inside <code>#personas-tbody</code> (<code>ui/index.html</code> L285–297)</td><td>CONFIRMED MATCHING</td></tr>
+<tr><td><code>group by: Tier/Repo/Status</code> as a <code>.mode-toggle</code> radiogroup</td><td><code>#personas-toolbar</code> uses <code>role=&quot;radiogroup&quot;</code> with 3 radio <code>&lt;label&gt;</code>s, identical idiom to Search's mode toggle (<code>ui/index.html</code> L248–252)</td><td>CONFIRMED MATCHING</td></tr>
+<tr><td><code>status:</code> filter as a plain <code>&lt;select&gt;</code> (<code>All</code>/<code>Live</code>/<code>Needs review</code>/<code>History</code>), <strong>default <code>Needs review</code></strong></td><td><code>&lt;select id=&quot;personas-status-filter&quot;&gt;</code> has the 4 correct options (<code>ui/index.html</code> L255–260), but <code>&lt;option value=&quot;all&quot; selected&gt;</code> — default is <strong>All</strong>, not <strong>Needs review</strong></td><td><strong>DEVIATION (D1)</strong></td></tr>
+<tr><td>Status always real cell text, never a glyph</td><td><code>personaStatusLabel()</code> returns <code>&quot;live&quot;</code> / <code>&quot;needs review&quot;</code> / <code>&quot;needs review — updates existing persona&quot;</code> / <code>&quot;history&quot;</code> — no Unicode anywhere (<code>ui/app.js</code> L1305–1316)</td><td>CONFIRMED MATCHING</td></tr>
+<tr><td>Sticky group headers; Repo-grouping keeps the 3 global tiers as separate labeled sub-groups, not one collapsed &quot;global&quot; bucket</td><td><code>.persona-group-header th { position: sticky; ... }</code> (<code>ui/style.css</code> L633–644); <code>groupPersonaRows()</code>'s <code>repo</code> branch pushes each global tier to its own <code>&quot;${tier} — global — not repo-scoped&quot;</code> label (<code>ui/app.js</code> L1359–1365)</td><td>CONFIRMED MATCHING (correctly coded — see D4 on reachability)</td></tr>
+<tr><td>Every <code>code-architect</code> row shows its repo in every grouping mode (column when not grouped by Repo, header when grouped by Repo)</td><td>No <code>Repo</code> column exists in <code>#personas-table</code>'s <code>&lt;thead&gt;</code> at all (Tier / Scope ID / Display name / Parent(s) / Status / Actions); the repo-grouping branch is written but never populated</td><td><strong>DEVIATION (D4)</strong>, see below</td></tr>
+<tr><td>One-line <code>sourceSummary</code> snippet under any agent-proposed collapsed row</td><td><code>renderPersonas()</code> appends a <code>.persona-source-snippet</code> div under the display-name cell iff <code>isAgentProposedDraft(row.draft)</code> (<code>ui/app.js</code> L1592–1602)</td><td>CONFIRMED MATCHING</td></tr>
+<tr><td><code>+ New draft</code> opens the same row-level accordion editor, pre-empty</td><td>No &quot;+ New draft&quot; control exists anywhere. <code>#persona-form</code> is instead a permanent, always-visible below-table form (pw-17's original placement), retargeted to POST the draft route and reused (via <code>populatePersonaForm()</code>) for both &quot;propose new&quot; and &quot;edit existing&quot;</td><td><strong>DEVIATION (D5)</strong></td></tr>
+<tr><td><code>reviewed, ready to commit</code> bulk-approve strip with checkboxes + <code>[Approve all]</code></td><td>Does not exist anywhere in <code>ui/index.html</code>, <code>ui/app.js</code>, or <code>ui/style.css</code> (grepped for &quot;approve all&quot; / &quot;ready to commit&quot; / &quot;batch&quot; — zero hits)</td><td><strong>DEVIATION (D2)</strong></td></tr>
+<tr><td>Combined <code>panel-status</code>: <code>&quot;14 persona(s), 3 need review&quot;</code></td><td>Two separate status elements: <code>#personas-status</code> (persona count) and <code>#personas-drafts-status</code> (draft count), each independently set</td><td><strong>DEVIATION (D6)</strong></td></tr>
+</tbody>
+</table>
+<h3 id="2-first-time-viewer-onboarding">§2 — First-time-viewer onboarding</h3>
+<table>
+<thead><tr><th>Brief decision</th><th>Shipped reality</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;details&gt;&lt;summary&gt;What do these terms mean?&lt;/summary&gt;</code> glossary, collapsed by default, defining <code>tier</code>/<code>scopeId</code>/<code>Parent(s)</code>/<code>sourceSummary</code></td><td><code>#personas-glossary</code> exists verbatim with all 4 definitions, no <code>open</code> attribute (<code>ui/index.html</code> L225–237)</td><td>CONFIRMED MATCHING</td></tr>
+<tr><td>Literal empty-state copy: <em>&quot;No drafts pending. Ask an agent to propose one (<code>mnemosyne persona draft propose ...</code> or the <code>mnemosyne-persona-interview</code> skill), or start one by hand below.&quot;</em></td><td><code>renderPersonas()</code>'s empty-state text matches this exactly, byte-for-byte, with a <code>&quot;No personas yet. &quot;</code> prefix retained for an existing test assertion (<code>ui/app.js</code> L1552–1555)</td><td>CONFIRMED MATCHING</td></tr>
+<tr><td>Approve/Discard are full-sentence buttons, never icon-only: <code>&quot;Approve — write to persona store&quot;</code> / <code>&quot;Discard — archive without committing&quot;</code></td><td>Exact strings found in <code>buildPersonaDraftDetailRow()</code> (<code>ui/app.js</code> L1760, L1766)</td><td>CONFIRMED MATCHING</td></tr>
+</tbody>
+</table>
+<h3 id="3-row-shape-two-view-states">§3 — Row shape / two view states</h3>
+<table>
+<thead><tr><th>Brief decision</th><th>Shipped reality</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Row identity <code>{tier, scopeId}</code> / <code>{tier, repo, scopeId}</code> for <code>code-architect</code></td><td><code>personaRowKey()</code>, <code>draftDetailRowId()</code>, <code>personaDraftServiceUrl()</code> all key on <code>{tier, scopeId}</code> plus an optional <code>?repo=</code> param</td><td>CONFIRMED MATCHING (as coded; see D4 on reachability)</td></tr>
+<tr><td>4 status values (<code>live</code> / <code>needs review</code> / <code>needs review — updates existing persona</code> / <code>history</code>), each with the documented action-control shape</td><td><code>mergedPersonaRows()</code> produces exactly <code>live</code>/<code>needs-review</code>/<code>needs-review-update</code>; <code>history</code> is a defined label with no populating code path (no archive-read route is ever fetched)</td><td>CONFIRMED MATCHING for the 3 live states; <code>history</code> is present in UI but structurally dead — <strong>DEVIATION (D8)</strong></td></tr>
+<tr><td>No row — collapsed or expanded — ever exposes a bare icon-only approve/discard</td><td>Confirmed: Approve/Discard only exist inside <code>.persona-draft-controls</code>, inside the hidden detail <code>&lt;tr&gt;</code>, gated behind the read-once click; never rendered on the collapsed row</td><td>CONFIRMED MATCHING</td></tr>
+</tbody>
+</table>
+<h3 id="4-crawl-propose-review-edit-approve-flow">§4 — Crawl → propose → review → edit → approve flow</h3>
+<ul>
+<li><strong>4.1 (crawl, unchanged, no in-panel trigger button):</strong> confirmed — no such button anywhere. MATCHING.</li>
+<li><strong>4.2 (appears in queue with visible reason):</strong> confirmed via the sourceSummary snippet above. MATCHING.</li>
+<li><strong>4.3 (review — read-only-first gate, focus management):</strong> <code>buildPersonaDraftDetailRow()</code> renders Source-summary → Provenance → Current-vs-Proposed (or &quot;New persona — nothing live yet&quot;) → full field values, all read-only, followed by a single <code>&quot;I've read this — enable editing&quot;</code> button. Edit/Approve/Discard controls are only added to the DOM (via <code>controls.hidden = !alreadyRead</code>) after that button is clicked — <strong>never a <code>disabled</code> attribute</strong>, matching the brief's explicit deviation-from-Option-2 instruction. <code>aria-expanded</code>/<code>aria-controls</code> are set and kept in sync on the outer <code>Review ▸</code>/<code>Hide ▾</code> toggle; focus moves programmatically to the first heading (<code>h4</code> &quot;Why the agent proposed this&quot;, or the provenance line if not agent-proposed) on expand — <code>focusTarget.focus()</code> (<code>ui/app.js</code> L1674–1790, L1798–1818). Session-scoped read-tracking is a plain module-level <code>Set</code> that resets on reload, exactly as specified. <strong>CONFIRMED MATCHING, verified directly in code, not just plausible from the brief.</strong></li>
+<li><strong>4.4 (edit):</strong> same field set as pw-17's original form, reused via <code>populatePersonaForm()</code>; re-submission re-POSTs to the same draft identity (overwrite-in-place). The brief's own prose says &quot;sends a <code>PUT</code>&quot; but its own citation of design-discussion §3b says &quot;second POST... overwrites the active draft&quot; — the brief is internally inconsistent here, and the shipped code (a POST) matches the <em>cited rule</em>, not the <em>prose's</em> word choice. <strong>Not counted as a real deviation</strong> — the substantive behavior (overwrite-in-place via re-submission to the same identity) matches.</li>
+<li><strong>4.5 (approve/discard, confirm copy, aria-live):</strong> <code>approveDraft()</code>/<code>discardDraft()</code> use native <code>window.confirm()</code> with the brief's exact quoted copy for both actions and for both success/failure <code>aria-live</code> announcements (verified string-for-string against option-2.md §4.5). <strong>CONFIRMED MATCHING.</strong> One structural nuance: the brief specifies the row &quot;collapses and... flips to <code>live</code> in place... never a jarring full-page re-render.&quot; The shipped success path instead calls <code>renderPersonas()</code>, which clears and rebuilds the <em>entire</em> <code>#personas-tbody</code>, not just the affected row. <strong>DEVIATION (D7)</strong>, see disposition below.</li>
+<li><strong>4.6 (provenance survives approval):</strong> the brief calls for a persistent one-line note on a now-live row that originated from an agent proposal (<em>&quot;Originally proposed by agent, approved <code>&lt;date&gt;</code>.&quot;</em>). No such note, and no supporting data field, exist anywhere: the <code>Persona</code> interface (<code>lib/mnemosyne/layer1/persona.ts</code> L64–84) has no origin/provenance/approvedAt field at all, and a <code>status: &quot;live&quot;</code> row's Actions cell renders only a plain <code>[Edit]</code> button with no detail/provenance panel (<code>buildPersonaActionsAndDetail()</code>, <code>ui/app.js</code> L1821–1829). <strong>DEVIATION (D3)</strong>, see disposition below — this is a data-model gap, not just a missing render.</li>
+</ul>
+<h3 id="5-repotier-hierarchy-parentrefs-navigation">§5 — Repo/tier hierarchy, parentRefs navigation</h3>
+<p><code>personaParentCell()</code> renders a real <code>&lt;button&gt;</code> (not <code>href=&quot;#&quot;</code>) for any parent ref present in the currently-loaded set; <code>jumpToPersonaRow()</code> moves real DOM focus (<code>target.focus()</code>), not just <code>scrollIntoView</code>, and — if the target is hidden by the active status filter — resets the filter to <code>all</code> and announces the reset via the same <code>aria-live</code> region (<code>ui/app.js</code> L1406–1433). This is exactly the fix <code>hierarchy-legibility.md</code> asked for and the brief documents. <strong>CONFIRMED MATCHING.</strong></p>
+<h3 id="6-batch-efficiency">§6 — Batch efficiency</h3>
+<p>Absent entirely. See D2.</p>
+<h3 id="7-data-shape-routes-no-new-write-path">§7 — Data shape / routes, no new write path</h3>
+<p><code>approveDraft()</code>/<code>discardDraft()</code> call pu-03's real <code>POST .../approve</code> and <code>DELETE</code> routes (not a client-side simulation); <code>approveDraft()</code> reuses the real, unchanged <code>loadPersonas()</code> on success rather than reimplementing it. No new write path exists anywhere in this file. <strong>CONFIRMED MATCHING.</strong></p>
+<hr>
+<h2 id="2-deviation-log-every-one-dispositioned">2. Deviation log — every one dispositioned</h2>
+<table>
+<thead><tr><th>#</th><th>Deviation</th><th>Disposition</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>Status-filter default is <code>All</code>, not <code>Needs review</code> as the brief explicitly specifies (citing <code>operator-efficiency.md</code>'s &quot;an operator opening the panel sees <em>only</em> actionable rows by default&quot;)</td><td><strong>FLAGGED</strong></td><td>No code comment or story documents this as an intentional choice; it is a one-line HTML change (<code>selected</code> attribute on the wrong <code>&lt;option&gt;</code>) that currently reintroduces the exact &quot;scan past already-live rows&quot; cost the brief's default was chosen specifically to avoid. Cheap, concrete follow-up.</td></tr>
+<tr><td>D2</td><td>The <code>reviewed, ready to commit</code> bulk-approve strip (checkboxes + <code>[Approve all]</code>, one reload at the end) is entirely unbuilt</td><td><strong>FLAGGED</strong></td><td>This is not a minor omission — option-2.md's own §6 calls this mechanism &quot;the synthesis's central bet&quot; for answering <code>operator-efficiency.md</code>/<code>information-density.md</code>'s batch-latency complaint without reopening Option 1's blind-approve failure mode. As shipped, clearing N drafts costs N independent full reloads (<code>approveDraft()</code>/<code>discardDraft()</code> each trigger their own <code>loadDrafts()</code>/<code>loadPersonas()</code> call) — exactly the cost <code>operator-efficiency.md</code> flagged as unaddressed in the <em>rejected</em> option 3, now also true of the <em>shipped</em> option 2. Neither pu-12's acceptance criteria nor its <code>design_decisions</code>/<code>risks</code> sections mention cutting this, so it reads as a silent scope drop, not a documented tradeoff. Needs a follow-up ticket.</td></tr>
+<tr><td>D3</td><td>Persistent post-approval provenance note (&quot;Originally proposed by agent, approved <code>&lt;date&gt;</code>&quot;) does not exist; the <code>Persona</code> data model has no field to hold it</td><td><strong>FLAGGED</strong></td><td><code>agent-provenance-trust.md</code> named this &quot;a distinctive, concrete strength unique to&quot; the option-3 lineage this synthesis builds on, and <code>selection.md</code> itself credits it as one of the two things (alongside the current-vs-proposed comparison) that made this lens's pick defensible. Once a draft is approved, the live persona is now indistinguishable from a hand-typed one — a real, verified regression on the exact lens (<code>agent-provenance-trust</code>) this epic was explicitly commissioned to get right. Needs a schema addition (an optional origin field on <code>Persona</code>, populated at approve time) plus a render, not just a UI tweak.</td></tr>
+<tr><td>D4</td><td>The &quot;deciding factor&quot; repo-hierarchy fix (3 separate global-tier sub-groups when grouped by Repo; <code>Repo</code> column/header for <code>code-architect</code> rows) is correctly <em>coded</em> but structurally <em>unreachable</em> — <code>loadPersonas()</code> and <code>loadDrafts()</code> never pass <code>?repo=</code>, and no UI control anywhere lets an operator select a repo, so no <code>code-architect</code> row can ever render in this panel today</td><td><strong>FLAGGED</strong></td><td><code>selection.md</code>'s own &quot;deciding factor&quot; section names exactly this fix as the reason option 2 beat option 3 — a lens tied to &quot;this tool's actual reason for existing&quot; per its own framing. As shipped, that fix cannot be exercised or verified by an operator at all: the whole <code>code-architect</code> tier (the one that &quot;fans out across an open-ended number of repos&quot; per <code>hierarchy-legibility.md</code>) is invisible in this panel, identical to the pre-epic behavior. This isn't a UI bug in isolation — it's a gap between the epic's stated rationale for its design choice and what actually shipped. Needs a follow-up to wire a repo selector/filter (or otherwise pass <code>?repo=</code>) into <code>loadPersonas()</code>/<code>loadDrafts()</code>.</td></tr>
+<tr><td>D5</td><td><code>+ New draft</code> row-level accordion editor (per §1's wireframe) replaced by pw-17's pre-existing standalone below-table <code>#persona-form</code>, reused for both create and edit</td><td><strong>ACCEPTED</strong></td><td>The substantive requirement — one editor, reused for both authoring paths, never a second UI (design-discussion.md §9.4) — is met. The chosen mechanism is, if anything, <em>more</em> consistent with this shell's existing convention (<code>#add-lane-form</code>, <code>#reindex-form</code>) than the brief's own row-level-accordion idea; <code>design-language-consistency.md</code>'s own critique of the row-accordion-editor approach (quoted inside <code>selection.md</code>'s &quot;where all 3 options already agree&quot; section) flagged this exact tension already. No trust/accessibility guarantee is weakened by this substitution.</td></tr>
+<tr><td>D6</td><td>Combined panel-status line split into two separate status elements (<code>#personas-status</code>, <code>#personas-drafts-status</code>) instead of one merged string</td><td><strong>ACCEPTED</strong></td><td>Documented in-code (<code>ui/index.html</code> L198–204): the two fetches (<code>GET /persona</code>, <code>GET /persona/draft</code>) can succeed/fail independently, and this mirrors <code>loadPersonaLayerStack()</code>'s own precedent of a dedicated status element per independent fetch — a real, reasoned technical justification, not an oversight.</td></tr>
+<tr><td>D7</td><td>&quot;Flip to live in place&quot; (§4.5) is actually implemented as a full <code>#personas-tbody</code> rebuild on every approve/discard, which also collapses any other row's open accordion</td><td><strong>ACCEPTED</strong></td><td>This matches the shell's own universal convention — every other panel (Lanes, Search, Operations) re-fetches and fully re-renders its list on any mutation; there is no existing precedent anywhere in this file for a bespoke single-row DOM patch, and building one only for Personas would itself be a design-language-consistency violation. Real but low-severity cost (loses in-progress accordion state elsewhere in the list after an action) — worth noting, not blocking.</td></tr>
+<tr><td>D8</td><td><code>History</code> status-filter option exists in the UI but is currently dead — no code path ever assigns <code>status: &quot;history&quot;</code> to a merged row, and no archived-draft-listing route is fetched anywhere</td><td><strong>ACCEPTED</strong></td><td>No archive-read route was ever specified in H3/pu-03's route scope (<code>GET /persona/draft</code>, <code>GET /persona/draft/:tier/:scopeId</code>, <code>POST .../approve</code>, <code>.../discard</code> only) — this is a backend route-scope boundary predating pu-14, not a UI-layer regression introduced by pu-10/11/12.</td></tr>
+</tbody>
+</table>
+<p><strong>4 FLAGGED, 4 ACCEPTED. Zero deviations left without an explicit disposition.</strong></p>
+<hr>
+<h2 id="3-seven-lens-spot-check-against-the-shipped-code">3. Seven-lens spot-check against the SHIPPED code</h2>
+<p>Each lens re-checked directly against the real DOM/JS/CSS, not against the design brief's promises.</p>
+<p><strong>1. Onboarding-clarity.</strong> Glossary <code>&lt;details&gt;</code> is real, native, collapsed by default, and its 4 definitions were read verbatim from <code>ui/index.html</code> — genuinely present, not a placeholder. Empty-state copy matches the brief's quoted sentence exactly. Approve/Discard button text is full-sentence, verified in <code>ui/app.js</code>. <strong>Regression found:</strong> D1 (default filter = All) means a first-time viewer's very first view is the full unfiltered inventory again, not the &quot;only actionable rows&quot; view the brief specifically chose to solve part of this lens's original complaint about Option 1.</p>
+<p><strong>2. Agent-provenance-trust.</strong> Read <code>isAgentProposedDraft()</code> directly: it gates on <code>typeof draft.sourceSummary === &quot;string&quot; &amp;&amp; draft.sourceSummary.trim() !== &quot;&quot;</code>. Every place <code>sourceSummary</code>, the &quot;agent-proposed&quot; badge, and &quot;Proposed by agent&quot; text render is inside an <code>if (agentProposed)</code> branch (<code>buildPersonaDraftDetailRow()</code>); the <code>else</code> path renders &quot;Manually created&quot; and nothing else. Directly verified: <strong>sourceSummary is genuinely never fabricated for a human-typed draft</strong> — this isn't just claimed in a comment, the branching is real. The read-before-edit gate is enforced by non-rendering, confirmed via <code>controls.hidden</code>/<code>gateBtn.hidden</code> toggling, never a <code>disabled</code> attribute (grepped <code>ui/app.js</code>/<code>ui/style.css</code> for <code>.disabled</code> on any persona-action-btn — none found; the only <code>disabled</code> usage anywhere near Personas is <code>#persona-form</code>'s submit button during its own async POST, an ordinary loading-state disable unrelated to the trust gate). <strong>Regression found:</strong> D3 — post-approval provenance does not survive, a real, verified gap on this exact lens.</p>
+<p><strong>3. Hierarchy-legibility.</strong> The repo-grouping fix and the real DOM-focus parent-jump (with filter self-heal + <code>aria-live</code> announcement) are both correctly implemented, read directly in <code>groupPersonaRows()</code> and <code>jumpToPersonaRow()</code>. <strong>Regression found:</strong> D4 — the fix that was this lens's decisive argument for choosing option 2 is unreachable in the running app because <code>code-architect</code> data is never fetched by any code path (confirmed via <code>loadPersonas()</code>/<code>loadDrafts()</code>'s hard-coded no-<code>?repo=</code> fetch calls, and the comment in <code>groupPersonaRows()</code> itself admitting &quot;no code-architect row can appear via this ticket's data&quot;).</p>
+<p><strong>4. Accessibility.</strong> Verified directly: real <code>&lt;button&gt;</code> elements throughout (never a styled <code>&lt;div&gt;</code>/<code>&lt;span&gt;</code> with a click handler); <code>aria-expanded</code>/<code>aria-controls</code> wired and toggled on the Review/Hide toggle; focus moves programmatically into the accordion on expand (<code>focusTarget.focus()</code>); native <code>window.confirm()</code> used symmetrically for both approve and discard; a real <code>aria-live=&quot;polite&quot;</code> region exists (<code>#personas-live-region</code>) with <code>.sr-only</code> implemented as a genuine clip-based visually-hidden pattern (<code>position:absolute; clip:rect(0,0,0,0)</code>), not <code>display:none</code> — this keeps it in the accessibility tree, a common footgun this repo avoided. Parent-ref jump moves real focus, not just scroll. <strong>One real, verified cost found (folded into D7):</strong> every approve/discard rebuilds the entire tbody, so a screen-reader user with another row's accordion open loses that open state (and any pending read-gate progress on the DOM, though the underlying <code>readDraftIdentities</code> Set itself persists correctly) after any single action elsewhere in the list.</p>
+<p><strong>5. Information-density.</strong> Sticky group headers and the one-line <code>sourceSummary</code> snippet on collapsed rows are both real and functioning, confirmed in <code>ui/style.css</code>/<code>ui/app.js</code>. <strong>Regression found:</strong> D2 — the brief's actual answer to this lens's core complaint (batch reload cost) was never built; today, N drafts triaged = N full reload round-trips, exactly the &quot;10 full-table refetches, not 10 cheap local list-splices&quot; cost the brief was written specifically to avoid.</p>
+<p><strong>6. Design-language-consistency.</strong> <code>.mode-toggle</code> reuse, native-<code>&lt;select&gt;</code> filter, <code>hidden</code>-attribute accordion (matching <code>#graph-inspector-detail</code>'s existing idiom), and an honestly-new (not falsely-precedented) <code>&lt;details&gt;</code> glossary are all confirmed in the actual markup/CSS. D5 (standalone form vs. row-accordion) if anything improves fidelity to this shell's existing conventions relative to the brief's own choice.</p>
+<p><strong>7. Operator-efficiency.</strong> The default-<code>Needs review</code>-filter efficiency win (D1) and the batch-approve mechanism (D2) — the two concrete things this lens's own critique asked for and the brief committed to building — are both, as verified in code, currently absent from the shipped panel. This is the lens with the most direct, material regression versus what was designed.</p>
+<hr>
+<h2 id="4-self-check">4. Self-check</h2>
+<ul>
+<li>Every logged deviation (D1–D8) has an explicit ACCEPTED or FLAGGED disposition with a one-line reason — none left ambiguous. ✅</li>
+<li>The 7-lens spot-check section above re-examined actual code (function names, line-anchored behavior, grep results) for each lens, not the design brief's stated intentions — genuinely substantive, not a placeholder restating §8's critique-response table. ✅</li>
+<li>FLAGGED items were chosen because they are either (a) simple, concrete, low-risk fixes that were nonetheless never documented as intentional (D1), or (b) load-bearing to the specific lens(es) that justified choosing this design over its alternatives, and currently unverifiable or absent in the running app (D2, D3, D4). ACCEPTED items were chosen because they have a real, either code-documented or directly-inferable technical/consistency rationale that a reasonable reviewer would not ask to be redone. ✅</li>
+</ul>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Mnemosyne · MIT License</p>
+    <div class="foot-links">
+      <a href="https://github.com/mdostal/mnemosyne">GitHub</a>
+      <a href="https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://tools.mdostal.com">More tools</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../../assets/motion.js"></script>
+</body>
+</html>
