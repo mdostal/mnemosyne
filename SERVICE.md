@@ -199,6 +199,20 @@ Each space stores these rows in `people.sqlite` with secure deletion enabled.
 These routes bypass the scope and vector backends. The service logs the
 method, generic `/spaces` path, status and duration.
 
+### Forget a person
+
+`DELETE /spaces/:space/people/:person` accepts the admin token or a key for
+that space with at least one write level. **This removes the person across
+all levels**, including levels the key cannot read. Read-only keys get 403.
+Success returns HTTP 200 with counts such as
+`{"person":"p1","layers":{"records":3,"conversations":2}}`.
+Repeating the request returns zeros unless new data was written.
+
+The service deletes both layers in one transaction, vacuums the space
+database and truncates its WAL before reporting success. A reader holding
+the WAL open can cause HTTP 503 after deletion commits. Retry to finish
+cleanup even if the rows are already gone.
+
 ### `GET /health` fields
 
 ```json
