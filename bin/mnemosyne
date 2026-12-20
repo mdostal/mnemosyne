@@ -12,6 +12,7 @@
 #        bin/mnemosyne agent init   [--harness claude|codex]
 #        bin/mnemosyne agent status [--harness claude|codex]
 #        bin/mnemosyne onboard <path> --collection <name> [--scope-id <id>] [--override project|enterprise]
+#          [--allow-shared-collection] [--allow-shared-scope-id]
 set -euo pipefail
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 
