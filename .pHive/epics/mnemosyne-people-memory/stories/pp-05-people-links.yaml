@@ -1,0 +1,20 @@
+id: pp-05-people-links
+epic: mnemosyne-people-memory
+title: Links between people, companies, files and conversations, for the operator to look at
+status: planned
+complexity: medium
+methodology: tdd
+depends_on: [pp-03-forget-a-person]
+description: |
+  Edges inside a space: person<->company, person<->file, person<->conversation,
+  company<->file, each {from, to, kind, since}. POST/DELETE
+  /spaces/:space/links (space key with write access); GET /spaces/:space/links?node=
+  and a read-only view in the UI for the operator (admin token only; a space key
+  cannot list the space's whole graph). Stored in the space file, never in
+  swarm-memory's graph.sqlite. Forget gets a 'links' layer: every edge touching the
+  person, and nodes left with no edges.
+acceptance_criteria:
+  - "Given links in space A and B, when the operator opens the view for A, then only A's nodes and edges show"
+  - "Given a space key, when it calls GET /spaces/:space/links without node=, then 403"
+  - "Given a person is forgotten, then the report includes links: n, no edge names them, and the byte-level canary test still passes"
+  - "UI view checked headless (no visible window; Playwright --workers=2, --disable-gpu)"

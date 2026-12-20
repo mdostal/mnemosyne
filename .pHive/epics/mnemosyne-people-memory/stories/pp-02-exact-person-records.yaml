@@ -1,0 +1,21 @@
+id: pp-02-exact-person-records
+epic: mnemosyne-people-memory
+title: Exact records and conversations per person inside a space
+status: planned
+complexity: medium
+methodology: tdd
+depends_on: [pp-01-spaces-with-keys]
+description: |
+  One SQLite file per space (better-sqlite3, already a dependency), secure_delete on.
+  PUT/GET/DELETE /spaces/:space/people/:person/records/:key {value (JSON), level};
+  GET /spaces/:space/people/:person/records (all keys the caller's levels allow).
+  POST /spaces/:space/people/:person/conversations {day: YYYY-MM-DD, started_at, text, level};
+  GET /spaces/:space/people/:person/conversations?day=YYYY-MM-DD (and ?from=&to=).
+  Person id and key are opaque, <=128 chars, no '/', never used in a file path.
+  Nothing here calls engine.mjs, swarm-memory or Qdrant.
+acceptance_criteria:
+  - "Given a record put with level L, when a key without read access to L gets it, then 404; with access, the exact value comes back"
+  - "Given a key without write access to L, when it puts a record at level L, then 403"
+  - "Given two conversations on 2026-12-19 and one on 2026-12-20, when listing ?day=2026-12-19, then exactly those two come back in order"
+  - "Given space A and space B both hold person 'p1', when A reads p1, then it never sees B's rows"
+  - "Given any record or conversation write, then no Qdrant / swarm-memory call is made (test injects a failing engine and asserts it is not called) and the request body is not written to the service log"
