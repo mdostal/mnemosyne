@@ -62,13 +62,12 @@ function notesDirPath() {
 
 const CLI_TIMEOUT_MS = Number(process.env.MNEMOSYNE_CLI_TIMEOUT_MS || 90_000);
 const HEALTH_TIMEOUT_MS = Number(process.env.MNEMOSYNE_HEALTH_TIMEOUT_MS || 30_000);
-// mnemosyne-reconcile is O(N) in tracked note count (one `swarm-memory grep`
-// per file) -- ~40s observed at 35 notes on a real machine, well over the
-// old 30s default, which made health() silently report drift_count:null on
-// every real-world call. Now that reconcileDrift() (below) runs this in the
-// background and never blocks health() on it, a generous timeout here just
-// avoids a spurious timeout error while the count is still small; the O(N)
-// scaling itself is a known, separate, not-yet-fixed concern.
+// mnemosyne-reconcile does one `swarm-memory grep` per note file it has not
+// already confirmed synced -- ~40s observed for 35 sequential lookups on a
+// real machine, well over the old 30s default. Since PANT-2983 it runs those
+// lookups concurrently and skips files its manifest already confirmed, so a
+// steady-state run only checks new notes; reconcileDrift() (below) also runs
+// it in the background and never blocks health() on it.
 const RECONCILE_TIMEOUT_MS = Number(process.env.MNEMOSYNE_RECONCILE_TIMEOUT_MS || 120_000);
 const RECONCILE_BIN =
   process.env.MNEMOSYNE_RECONCILE_BIN ||
@@ -86,9 +85,10 @@ function childEnv() {
   };
 }
 
-export async function run(args, { timeout = CLI_TIMEOUT_MS } = {}) {
+export async function run(args, { timeout = CLI_TIMEOUT_MS, signal } = {}) {
   const { stdout, stderr } = await execFileP(CLI, args, {
     timeout,
+    signal,
     maxBuffer: 32 * 1024 * 1024,
     env: childEnv(),
   });
@@ -716,7 +716,7 @@ export async function reindexPaths(collection, paths) {
   };
 }
 
-// grep(query, scope, {hits, escalate, radius}) — KEYWORD scroll (no embedder).
+// grep(query, scope, {hits, escalate, radius, timeout, signal}) — KEYWORD scroll (no embedder).
 // Deterministic exact-string matching — the reliable path for identifiers
 // (ticket IDs, error codes, tokens) that semantic recall does not encode well.
 export async function grep(query, scope, opts = {}) {
@@ -730,7 +730,10 @@ export async function grep(query, scope, opts = {}) {
   if (scope) args.push("--scope", String(scope));
   if (opts.escalate) args.push("--escalate");
   if (opts.radius != null) args.push("--radius", String(opts.radius));
-  const { stdout } = await run(args);
+  const runOpts = {};
+  if (opts.timeout) runOpts.timeout = opts.timeout;
+  if (opts.signal) runOpts.signal = opts.signal;
+  const { stdout } = await run(args, runOpts);
   // grep --json returns a top-level array of {scope,collection,hits[]}.
   // Normalize to the recall shape ({total_hits, scopes[]}) so consumers merge cleanly.
   const scopesArr = JSON.parse(stdout);

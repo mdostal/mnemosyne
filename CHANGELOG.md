@@ -81,6 +81,22 @@ All notable changes to Mnemosyne are documented here.
   Repeated `correlationId`s are skipped. Mnemosyne's first core-api write uses
   its own caller token (`caller=mnemosyne`). See `docs/http-api.md`.
 
+### Fixed
+
+- **`mnemosyne-reconcile` no longer times out `/health`** (PANT-2983,
+  mnemosyne#49) — it ran one Qdrant lookup per note file, sequentially, on
+  every run, so with ~190 notes it outran the daemon's timeout and `/health`
+  showed `reconcile_error` on every check. Lookups now run concurrently
+  (`MNEMOSYNE_RECONCILE_CONCURRENCY`, default 8), each with its own timeout
+  (`MNEMOSYNE_RECONCILE_GREP_TIMEOUT_MS`, default 20s), and files already
+  confirmed synced are cached in `<notes dir>/.reconcile-manifest.json`
+  (keyed on size + mtime, re-verified after `MNEMOSYNE_RECONCILE_RECHECK_MS`,
+  default 7 days, at most `MNEMOSYNE_RECONCILE_RECHECK_MAX` per run, oldest
+  first, default 20; `--full` ignores it). The manifest is saved as lookups
+  complete and on SIGTERM, so a run the daemon's timeout kills keeps its
+  progress, and the kill also stops its in-flight lookups. A lookup that
+  fails is listed under `unchecked_files` instead of counting as drift.
+
 ### Removed
 
 - **Test-only Minerva runner code** (PANT-2071) — `lib/minerva/`,
