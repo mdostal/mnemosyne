@@ -7,7 +7,13 @@ export function initSearch(db, endpoint) {
     db.exec("CREATE TABLE IF NOT EXISTS search_backend (target TEXT NOT NULL)");
     const backend = db.prepare("SELECT target FROM search_backend").get();
     if (backend) {
-      if (backend.target !== (endpoint ?? "")) throw new Error("people vector store changed");
+      if (backend.target && backend.target !== endpoint) throw new Error("people vector store changed");
+      if (!backend.target && endpoint) {
+        // Existing local rows can move to Qdrant. Never abandon an external
+        // store on a config change, since forget must still reach its points.
+        db.prepare("UPDATE search_backend SET target = ?").run(endpoint);
+        db.exec("UPDATE person_fts SET model = NULL, vector = NULL");
+      }
       return;
     }
     db.prepare("INSERT INTO search_backend VALUES (?)").run(endpoint ?? "");

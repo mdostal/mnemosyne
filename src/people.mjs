@@ -85,12 +85,12 @@ async function forgetPerson(db, person, backend) {
 }
 
 export function peopleRequest(dir, grant, method, rest, params, body, backend) {
-  const withPeopleDb = (dir, operation) => openPeopleDb(dir, backend, operation);
+  const withPeopleDb = operation => openPeopleDb(dir, backend, operation);
   const [, rawPerson, resource, rawKey] = rest;
   if (rest.length === 2 && method === "DELETE") {
     if (!grant.admin && !grant.write_levels.length) return forbidden;
     const person = opaque(rawPerson);
-    return withPeopleDb(dir, db => forgetPerson(db, person, backend));
+    return withPeopleDb(db => forgetPerson(db, person, backend));
   }
   const records = resource === "records";
   if (rest.length !== 3 && !(records && rest.length === 4)) return missing;
@@ -103,10 +103,10 @@ export function peopleRequest(dir, grant, method, rest, params, body, backend) {
   const levels = grant.admin ? null : JSON.stringify(grant.read_levels);
   const readable = "(? IS NULL OR level IN (SELECT value FROM json_each(?)))";
 
-  if (search) return withPeopleDb(dir, db => searchPerson(db, person, levels, body, backend));
+  if (search) return withPeopleDb(db => searchPerson(db, person, levels, body, backend));
 
   // Keep source rows and FTS/embedded vectors atomic even when embedding fails.
-  const write = operation => withPeopleDb(dir, async db => {
+  const write = operation => withPeopleDb(async db => {
     db.exec("BEGIN IMMEDIATE");
     try {
       const result = await operation(db);
@@ -122,13 +122,13 @@ export function peopleRequest(dir, grant, method, rest, params, body, backend) {
   if (method === "GET") {
     if (!records) {
       const [from, to] = dateRange(params);
-      return withPeopleDb(dir, db => [200, {
+      return withPeopleDb(db => [200, {
         conversations: db.prepare(`SELECT id, day, started_at, text, level FROM conversations
           WHERE person = ? AND day BETWEEN ? AND ? AND ${readable}
           ORDER BY day, julianday(started_at), id`).all(person, from, to, levels, levels),
       }]);
     }
-    return withPeopleDb(dir, db => {
+    return withPeopleDb(db => {
       if (key !== null) {
         const row = db.prepare(`SELECT level, value FROM records
           WHERE person = ? AND key = ? AND ${readable}`).get(person, key, levels, levels);
@@ -164,9 +164,11 @@ export function peopleRequest(dir, grant, method, rest, params, body, backend) {
   return write(async db => {
     const old = db.prepare("SELECT level FROM records WHERE person = ? AND key = ?").get(person, key);
     if (old && !canWrite(old.level)) return forbidden;
+    // Reuse a point on replacement so a failed embedding never deletes the old vector.
+    let point;
     if (old) {
-      const point = db.prepare("SELECT point FROM person_fts WHERE person = ? AND record_key = ?").get(person, key);
-      if (point) await backend.remote?.remove(person, point.point);
+      point = db.prepare("SELECT point FROM person_fts WHERE person = ? AND record_key = ?").pluck().get(person, key);
+      if (remove && point) await backend.remote?.remove(person, point);
       db.prepare("DELETE FROM person_fts WHERE person = ? AND record_key = ?").run(person, key);
     }
     if (remove) {
@@ -178,7 +180,8 @@ export function peopleRequest(dir, grant, method, rest, params, body, backend) {
       ON CONFLICT(person, key) DO UPDATE SET level = excluded.level, value = excluded.value`)
       .run(person, key, body.level, JSON.stringify(body.value));
     db.prepare(`INSERT INTO person_fts(content,person,level,record_key,point)
-      VALUES (?,?,?,?,lower(hex(randomblob(16))))`).run(key + " " + JSON.stringify(body.value), person, body.level, key);
+      VALUES (?,?,?,?,coalesce(?,lower(hex(randomblob(16)))))`)
+      .run(key + " " + JSON.stringify(body.value), person, body.level, key, point ?? null);
     return [200, { stored: true }];
   });
 }
