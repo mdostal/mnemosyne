@@ -170,7 +170,7 @@ instead: its own directory, its own keys, and nothing else (Cardea D58).
   as a space that does not exist. On every other route (`/recall`, `/search`,
   `/client/*`, ...) it gets 403, even on an install with no API token. An
   unknown or revoked `mnsk_` key gets 401.
-- The API token (`MNEMOSYNE_API_TOKEN`) alone does not manage spaces.
+- With `MNEMOSYNE_ADMIN_TOKEN` set, the API token (`MNEMOSYNE_API_TOKEN`) alone does not manage spaces (401).
 
 ### `GET /health` fields
 
