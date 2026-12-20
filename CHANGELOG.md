@@ -6,6 +6,10 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Person records and conversations** (PANT-3187) — store exact JSON and
+  dated conversations locally in each space, with separate read and write
+  levels. Space request logs omit identifiers.
+
 - **Spaces with their own keys** (PANT-3186, epic PANT-2576) — a walled-off
   space per Cardea install (Cardea D58). Admin-token routes `POST /spaces`,
   `GET /spaces`, `POST|GET /spaces/:space/keys` and
