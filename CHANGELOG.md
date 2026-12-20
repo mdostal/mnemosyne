@@ -6,6 +6,16 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Spaces with their own keys** (PANT-3186, epic PANT-2576) — a walled-off
+  space per Cardea install (Cardea D58). Admin-token routes `POST /spaces`,
+  `GET /spaces`, `POST|GET /spaces/:space/keys` and
+  `DELETE /spaces/:space/keys/:key_id`. A key carries `read_levels` and
+  `write_levels`, is shown once, and only its sha256 is stored
+  (`<MNEMOSYNE_HOME>/spaces/registry.json`, 0600; each space owns
+  `<MNEMOSYNE_HOME>/spaces/<id>/`, 0700). A space key works only under
+  `/spaces/<its id>/` (`GET /spaces/:space/whoami` returns its grant): 404 on
+  another space without naming it, 403 on every other route, and 401 once
+  revoked.
 - **Onboarding collision guard** (PANT-2993, mnemosyne#46) — `mnemosyne
   onboard` refuses a `--collection` or scope id already registered in
   `org-tree.yaml` to a different repo path, before creating a collection or

@@ -148,6 +148,7 @@ import {
   graphifyDepsAction,
 } from "../bin/graphify-bridge.mjs";
 import { readNote } from "./refs.mjs";
+import { createSpaces, createSpacesHandler, isSpaceKeyBearer, parseSpacesPath } from "./spaces.mjs";
 import {
   collectionExists as qdrantCollectionExists,
   createCollectionAndScope as qdrantCreateCollectionAndScope,
@@ -466,6 +467,17 @@ export function createMnemosyneServer(overrides = {}) {
     ];
   }
 
+  // PANT-3186: spaces with their own keys (src/spaces.mjs). Built lazily so
+  // a server that never sees /spaces never touches the spaces directory.
+  let spacesHandler = null;
+  function getSpacesHandler() {
+    if (!spacesHandler) {
+      const spaces = overrides.spaces || createSpaces(overrides.spacesRoot ? { root: overrides.spacesRoot } : {});
+      spacesHandler = createSpacesHandler({ spaces, apiGate, writeGate, send, readJson });
+    }
+    return spacesHandler;
+  }
+
   // true/false when the configured scope map could be read, undefined when it
   // couldn't (the metric is then left untouched rather than guessed). Never
   // throws: metering must not change a request's outcome.
@@ -541,6 +553,20 @@ export function createMnemosyneServer(overrides = {}) {
         return send(res, outcome.status, outcome.body);
       }
 
+      // PANT-3186: /spaces/... has its own gate (space keys, then the API and
+      // write gates for the operator). A space key reaches nothing else: on
+      // every other route it gets 403, the same as no token, whether or not
+      // an API token is configured (a loopback install with no token would
+      // otherwise let it through).
+      if (parseSpacesPath(url.pathname)) return await getSpacesHandler()(req, res, url);
+      if (isSpaceKeyBearer(req)) {
+        return send(res, 403, {
+          error: "a space key is accepted only under /spaces/<its space>/",
+          code: "space_key_out_of_scope",
+          route,
+        });
+      }
+
       const denied = apiGate(req, url.pathname);
       if (denied) return send(res, denied[0], denied[1]);
 
@@ -610,6 +636,12 @@ export function createMnemosyneServer(overrides = {}) {
               "Pantheon bus callback for release:published / deploy:succeeded; compose-network peers only, no token; stores a note only after core-api confirms the event",
             "POST /events/repo-merged": "{repo, ref} -> maps repo -> scope (MNEMOSYNE_REPO_SCOPES) and starts a reindex job; needs MNEMOSYNE_ADMIN_TOKEN",
             "GET /metrics": "?format=json -> request counters/histograms by scope + outcome (Prometheus text by default)",
+            "POST /spaces": "{name} -> {id, name}: a walled-off space (one per Cardea install) with its own dir under MNEMOSYNE_HOME/spaces; needs MNEMOSYNE_ADMIN_TOKEN",
+            "GET /spaces": "every space and its keys (key ids, labels, levels; never a key); needs MNEMOSYNE_ADMIN_TOKEN",
+            "POST /spaces/:space/keys": "{label, read_levels[], write_levels[]} -> {key_id, key}: the key is shown once and stored as sha256; needs MNEMOSYNE_ADMIN_TOKEN",
+            "GET /spaces/:space/keys": "the space's keys (no secrets); needs MNEMOSYNE_ADMIN_TOKEN",
+            "DELETE /spaces/:space/keys/:key_id": "revoke a space key; needs MNEMOSYNE_ADMIN_TOKEN",
+            "GET /spaces/:space/whoami": "the caller's grant {space, key_id, read_levels, write_levels}; a space key works only on its own space (404 elsewhere, 403 on every non-/spaces route)",
           },
         });
       }
