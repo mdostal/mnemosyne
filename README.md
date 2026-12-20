@@ -174,6 +174,10 @@ env equivalents are `MNEMOSYNE_PORT`, `MNEMOSYNE_HOST` and
 `MNEMOSYNE_COLLECTION_PREFIX`. The API token rules (PANT-2074) apply
 unchanged. Details: [SERVICE.md, "Instances"](./SERVICE.md#instances---home---port---host---collection-prefix).
 
+For [person records and conversations](./SERVICE.md#person-records-and-conversations),
+use a space key. Each install has a separate local SQLite file and each key
+grants read and write access by level.
+
 A fresh home needs no Qdrant or swarm-memory: it stores vectors in
 `<home>/vectors/` (SQLite, in process) and fuses semantic and BM25 results
 with RRF. Point it at an embedder with `MNEMOSYNE_EMBEDDING_PROVIDER=openai|ollama`

@@ -172,6 +172,33 @@ instead: its own directory, its own keys, and nothing else (Cardea D58).
   unknown or revoked `mnsk_` key gets 401.
 - With `MNEMOSYNE_ADMIN_TOKEN` set, the API token (`MNEMOSYNE_API_TOKEN`) alone does not manage spaces (401).
 
+### Person records and conversations
+
+Under `/spaces/:space/people/:person`, send the space key as a bearer token.
+The operator can also use the admin gate above with access to every level.
+Encode person IDs and record keys as individual URL segments of 1–128
+characters each. Slashes and NUL are invalid even when encoded.
+
+| Method and suffix | Request | Success |
+|---|---|---|
+| `PUT /records/:key` | `{level, value}` with any JSON value, including null | `200 {stored: true}` |
+| `GET /records/:key` | | `200 {level, value}` |
+| `GET /records` | | `200 {records: [{key, level, value}, ...]}` in key order |
+| `DELETE /records/:key` | | `200 {deleted: true}` |
+| `POST /conversations` | `{day, started_at, text, level}` | `201 {id}` |
+| `GET /conversations` | optional `?day=YYYY-MM-DD` or inclusive `?from=YYYY-MM-DD&to=YYYY-MM-DD` | `200 {conversations: [{id, day, started_at, text, level}, ...]}` |
+
+Reads omit inaccessible levels. A single unreadable or absent record returns
+404. Writes require permission for the new level and for any existing level
+being replaced or deleted (403 on denial). Use a calendar day such as
+`2026-12-19` and a timestamp such as `2026-12-19T09:00:00Z`. The supplied
+day controls filtering. Either range endpoint may be omitted. Conversations
+sort by day, start time and then insertion ID.
+
+Each space stores these rows in `people.sqlite` with secure deletion enabled.
+These routes bypass the scope and vector backends. The service logs the
+method, generic `/spaces` path, status and duration.
+
 ### `GET /health` fields
 
 ```json

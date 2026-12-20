@@ -23,13 +23,13 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
+import { peopleRequest, LEVEL_RE } from "./people.mjs";
 
 /** Every space key starts with this, so the gate can tell one from any other bearer. */
 export const SPACE_KEY_PREFIX = "mnsk_";
 
 const SPACE_ID_RE = /^sp_[a-f0-9]{16}$/;
 const KEY_ID_RE = /^key_[a-f0-9]{16}$/;
-const LEVEL_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 const MAX_LEVELS = 64;
 const MAX_NAME = 200;
 const MAX_LABEL = 200;
@@ -256,7 +256,7 @@ export function createSpacesHandler({ spaces, apiGate, writeGate, send, readJson
       if (parsed.admin) {
         return send(res, 403, { error: "space keys cannot manage spaces or keys", code: "space_key_not_admin" });
       }
-      return dispatchSpaceRoute(req, res, parsed, grant);
+      return dispatchSpaceRoute(req, res, url, parsed, grant);
     }
 
     // Anyone else is the operator: the API gate, then the write gate (admin
@@ -289,13 +289,26 @@ export function createSpacesHandler({ spaces, apiGate, writeGate, send, readJson
       }
       return send(res, 404, NOT_FOUND);
     }
-    return dispatchSpaceRoute(req, res, parsed, { space: parsed.space, admin: true });
+    return dispatchSpaceRoute(req, res, url, parsed, { space: parsed.space, admin: true });
   };
 
   // Routes a space key (or the operator) may call inside one space. Later
   // stories (pp-02..pp-05) add theirs here; `grant` is what they check
   // levels against.
-  async function dispatchSpaceRoute(req, res, parsed, grant) {
+  async function dispatchSpaceRoute(req, res, url, parsed, grant) {
+    if (parsed.rest[0] === "people") {
+      let body;
+      if (req.method === "POST" || req.method === "PUT") {
+        body = await readJson(req);
+        // Revocation can happen while the body is streaming.
+        if (!grant.admin && !spaces.resolveKey(bearerOf(req))) {
+          return send(res, 401, { error: "unknown or revoked space key", code: "space_key_invalid" });
+        }
+      }
+      const dir = spaces.dirOf(grant.space);
+      const [status, result] = peopleRequest(dir, grant, req.method, parsed.rest, url.searchParams, body);
+      return send(res, status, result);
+    }
     const sub = parsed.rest.join("/");
     if (sub === "whoami" && req.method === "GET") return send(res, 200, grant);
     return send(res, 404, NOT_FOUND);
