@@ -45,8 +45,8 @@ try {
   for (const [method, route] of [["GET", records], ["GET", record], ["PUT", record],
     ["DELETE", record], ["GET", chats], ["POST", chats]]) {
     await request(full, method, route, 404, undefined, b);
-    await request(null, method, route, 403);
-    await request("api", method, route, 403);
+    await request(null, method, route, 401);
+    await request("api", method, route, 401);
   }
   await request(limited, "PUT", record, 403, secret);
   await request(full, "PUT", record, 200, secret);
