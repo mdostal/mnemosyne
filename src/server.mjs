@@ -533,7 +533,8 @@ export function createMnemosyneServer(overrides = {}) {
     // Lightweight request log — proves what actually reaches the memory god
     // (which consumers route recall/remember THROUGH Mnemosyne vs shelling direct).
     res.on("finish", () => {
-      console.log(`[mnemosyne] ${route} -> ${res.statusCode} ${Date.now() - t0}ms`);
+      const loggedRoute = parseSpacesPath(url.pathname) ? `${req.method} /spaces` : route;
+      console.log(`[mnemosyne] ${loggedRoute} -> ${res.statusCode} ${Date.now() - t0}ms`);
       const op = METERED_ROUTES[route];
       if (op) {
         httpMetrics.observe({ op, status: res.statusCode, durationMs: Date.now() - t0, ...meter });
@@ -642,6 +643,10 @@ export function createMnemosyneServer(overrides = {}) {
             "GET /spaces/:space/keys": "the space's keys (no secrets); needs MNEMOSYNE_ADMIN_TOKEN",
             "DELETE /spaces/:space/keys/:key_id": "revoke a space key; needs MNEMOSYNE_ADMIN_TOKEN",
             "GET /spaces/:space/whoami": "the caller's grant {space, key_id, read_levels, write_levels}; a space key works only on its own space (404 elsewhere, 403 on every non-/spaces route)",
+            "PUT/GET/DELETE /spaces/:space/people/:person/records/:key": "exact JSON record {level, value} within granted levels",
+            "GET /spaces/:space/people/:person/records": "records in readable levels",
+            "POST /spaces/:space/people/:person/conversations": "{day, started_at, text, level} stored locally",
+            "GET /spaces/:space/people/:person/conversations": "readable conversations by day or inclusive from/to",
           },
         });
       }

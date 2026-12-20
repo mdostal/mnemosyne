@@ -2,6 +2,8 @@
 import Database from "better-sqlite3";
 import path from "node:path";
 
+export const LEVEL_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+
 export function withPeopleDb(dir, operation) {
   const db = new Database(path.join(dir, "people.sqlite"));
   try {
@@ -91,7 +93,7 @@ export function peopleRequest(dir, grant, method, rest, params, body) {
   const remove = records && key !== null && method === "DELETE";
   if (!remove) {
     if (records ? method !== "PUT" || key === null : method !== "POST") return missing;
-    if (typeof body?.level !== "string" || !/^[A-Za-z0-9_.:-]{1,64}$/.test(body.level)) badRequest();
+    if (typeof body?.level !== "string" || !LEVEL_RE.test(body.level)) badRequest();
     if (!canWrite(body.level)) return forbidden;
     if (!records) {
       const { day, started_at, text, level } = body;
