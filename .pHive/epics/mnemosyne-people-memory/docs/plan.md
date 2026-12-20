@@ -24,7 +24,8 @@ Checked against `dev` at b887485 (2026-12-20). The ticket was written against 8a
 | 1 | pp-01 spaces with keys | admin routes + gate, tested on its own |
 | 2 | pp-02 exact records | put/get under a space |
 | 3 | pp-03 forget | deletes what pp-02 stores, with the report |
-| 4 | pp-04 search, pp-05 links | each adds a layer and extends forget to it |
+| 4 | pp-04 search | adds the search layer and extends forget to it |
+| 5 | pp-05 links | adds the links layer and extends forget to it; after pp-04 so the two do not collide on the space schema |
 
 ## Grill (risks found while planning)
 

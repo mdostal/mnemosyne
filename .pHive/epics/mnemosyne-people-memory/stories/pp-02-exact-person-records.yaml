@@ -1,5 +1,6 @@
 id: pp-02-exact-person-records
 epic: mnemosyne-people-memory
+ticket: PANT-3187
 title: Exact records and conversations per person inside a space
 status: planned
 complexity: medium

@@ -35,22 +35,27 @@ operator_decisions:   # both questions in the ticket are answered in Cardea's de
 
 stories:
   - id: pp-01-spaces-with-keys
+    ticket: PANT-3186
     title: A space per install, with its own keys and levels; a space key reaches nothing else
     complexity: high
     depends_on: []
   - id: pp-02-exact-person-records
+    ticket: PANT-3187
     title: Exact records and conversations per person inside a space
     complexity: medium
     depends_on: [pp-01-spaces-with-keys]
   - id: pp-03-forget-a-person
+    ticket: PANT-3188
     title: Forget a person in every layer, with a per-layer report and a byte-level proof
     complexity: medium
     depends_on: [pp-02-exact-person-records]
   - id: pp-04-search-within-person
+    ticket: PANT-3189
     title: Search within one person by words and by meaning, on a store on this machine
     complexity: high
     depends_on: [pp-03-forget-a-person]
   - id: pp-05-people-links
+    ticket: PANT-3190
     title: Links between people, companies, files and conversations, for the operator to look at
     complexity: medium
     depends_on: [pp-03-forget-a-person]

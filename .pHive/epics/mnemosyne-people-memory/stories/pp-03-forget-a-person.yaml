@@ -1,5 +1,6 @@
 id: pp-03-forget-a-person
 epic: mnemosyne-people-memory
+ticket: PANT-3188
 title: Forget a person in every layer, with a per-layer report and a byte-level proof
 status: planned
 complexity: medium

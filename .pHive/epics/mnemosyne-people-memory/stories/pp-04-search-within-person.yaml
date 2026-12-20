@@ -1,5 +1,6 @@
 id: pp-04-search-within-person
 epic: mnemosyne-people-memory
+ticket: PANT-3189
 title: Search within one person by words and by meaning, on a store on this machine
 status: planned
 complexity: high

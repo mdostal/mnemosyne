@@ -1,5 +1,6 @@
 id: pp-05-people-links
 epic: mnemosyne-people-memory
+ticket: PANT-3190
 title: Links between people, companies, files and conversations, for the operator to look at
 status: planned
 complexity: medium

@@ -1,5 +1,6 @@
 id: pp-01-spaces-with-keys
 epic: mnemosyne-people-memory
+ticket: PANT-3186
 title: A space per install, with its own keys and levels; a space key reaches nothing else
 status: planned
 complexity: high
