@@ -643,6 +643,7 @@ export function createMnemosyneServer(overrides = {}) {
             "GET /spaces/:space/keys": "the space's keys (no secrets); needs MNEMOSYNE_ADMIN_TOKEN",
             "DELETE /spaces/:space/keys/:key_id": "revoke a space key; needs MNEMOSYNE_ADMIN_TOKEN",
             "GET /spaces/:space/whoami": "the caller's grant {space, key_id, read_levels, write_levels}; a space key works only on its own space (404 elsewhere, 403 on every non-/spaces route)",
+            "DELETE /spaces/:space/people/:person": "forget across all levels and report counts per layer",
             "PUT /spaces/:space/people/:person/records/:key": "store {level, value}",
             "DELETE /spaces/:space/people/:person/records/:key": "remove a writable record",
             "GET /spaces/:space/people/:person/records/:key": "exact JSON record {level, value} within granted levels",

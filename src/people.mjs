@@ -57,8 +57,32 @@ function dateRange(params) {
 const missing = [404, { error: "not found" }];
 const forbidden = [403, { error: "write level denied" }];
 
+// Each layer uses the same space database and returns its own removal count.
+const forgetLayers = {
+  records: (db, person) => db.prepare("DELETE FROM records WHERE person = ?").run(person).changes,
+  conversations: (db, person) => db.prepare("DELETE FROM conversations WHERE person = ?").run(person).changes,
+};
+
+function forgetPerson(db, person) {
+  const layers = db.transaction(() => Object.fromEntries(
+    Object.entries(forgetLayers).map(([name, forget]) => [name, forget(db, person)])
+  )).immediate();
+
+  // Even a zero-count retry must finish cleanup if a reader pinned the WAL.
+  // VACUUM itself writes frames, so truncate after it commits.
+  db.exec("VACUUM");
+  const [checkpoint] = db.pragma("wal_checkpoint(TRUNCATE)");
+  if (checkpoint.busy) return [503, { error: "checkpoint busy, retry forget" }];
+  return [200, { person, layers }];
+}
+
 export function peopleRequest(dir, grant, method, rest, params, body) {
   const [, rawPerson, resource, rawKey] = rest;
+  if (rest.length === 2 && method === "DELETE") {
+    if (!grant.admin && !grant.write_levels.length) return forbidden;
+    const person = opaque(rawPerson);
+    return withPeopleDb(dir, db => forgetPerson(db, person));
+  }
   const records = resource === "records";
   if (rest.length !== 3 && !(records && rest.length === 4)) return missing;
   if (!records && resource !== "conversations") return missing;
