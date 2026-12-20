@@ -252,7 +252,7 @@ export function createSpacesHandler({ spaces, apiGate, writeGate, send, readJson
       if (!grant) {
         return send(res, 401, { error: "unknown or revoked space key", code: "space_key_invalid" });
       }
-      if (parsed.space !== grant.space) return send(res, 404, NOT_FOUND);
+      if (parsed.space !== null && parsed.space !== grant.space) return send(res, 404, NOT_FOUND);
       if (parsed.admin) {
         return send(res, 403, { error: "space keys cannot manage spaces or keys", code: "space_key_not_admin" });
       }
