@@ -145,6 +145,33 @@ asks for it once per tab when a write answers `401` and keeps it in
 `sessionStorage`. Never put the token in an agent runtime's environment: an
 agent that holds it can index and write anything.
 
+### Spaces (`/spaces`, PANT-3186)
+
+One API token reads every scope, so a Cardea install gets a **space**
+instead: its own directory, its own keys, and nothing else (Cardea D58).
+
+| Route | Who | What |
+|---|---|---|
+| `POST /spaces` `{name}` | admin | `201 {id, name}`; creates `<home>/spaces/<id>/` (0700) |
+| `GET /spaces` | admin | spaces and their key ids, labels and levels (never a key) |
+| `POST /spaces/:space/keys` `{label, read_levels[], write_levels[]}` | admin | `201 {key_id, key, ...}`; the key is shown this once |
+| `GET /spaces/:space/keys` | admin | the space's key ids and levels |
+| `DELETE /spaces/:space/keys/:key_id` | admin | revokes the key |
+| `GET /spaces/:space/whoami` | space key or admin | the caller's grant `{space, key_id, read_levels, write_levels}` |
+
+- "admin" means the write gate: `MNEMOSYNE_ADMIN_TOKEN`, or with none set a
+  loopback caller on a loopback bind. With `MNEMOSYNE_HOST=0.0.0.0` and no
+  admin token every admin route is refused (403).
+- Keys start with `mnsk_`. Only `sha256(key)` is written, to
+  `<home>/spaces/registry.json` (0600). Spaces live under
+  `MNEMOSYNE_HOME/spaces`, else `~/.mnemosyne/spaces`.
+- A space key is accepted only under `/spaces/<its id>/` and never on the
+  admin routes (403). A key of space A on `/spaces/B/...` gets the same 404
+  as a space that does not exist. On every other route (`/recall`, `/search`,
+  `/client/*`, ...) it gets 403, even on an install with no API token. An
+  unknown or revoked `mnsk_` key gets 401.
+- The API token (`MNEMOSYNE_API_TOKEN`) alone does not manage spaces.
+
 ### `GET /health` fields
 
 ```json
