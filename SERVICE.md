@@ -196,8 +196,47 @@ day controls filtering. Either range endpoint may be omitted. Conversations
 sort by day, start time and then insertion ID.
 
 Each space stores these rows in `people.sqlite` with secure deletion enabled.
-These routes bypass the scope and vector backends. The service logs the
+These routes bypass scope storage and swarm-memory. The service logs the
 method, generic `/spaces` path, status and duration.
+
+### Search one person
+
+Send `POST /spaces/:space/people/:person/search` with a JSON body such as
+`{"query":"the test print","mode":"both","hits":5}`. The query must contain
+1–4096 characters and cannot be blank. The default limit is 10 (range 1–100).
+The response has a `hits` array. Records include `type: "record"`, key, value
+and level. Conversations include `type: "conversation"`, id, text and level.
+Only the selected person's readable levels participate in the results.
+
+* `words` uses SQLite FTS5 on record keys and JSON values and conversation text.
+* `meaning` uses the local embedding provider and returns 503 without one.
+* `both` (default) combines the rankings by reciprocal rank, falling back to
+  words when no local embedder is configured.
+
+Configure the existing `[embedding]` settings or `MNEMOSYNE_EMBEDDING_*`
+variables with a local provider. Cloud embedding settings are ignored for
+people. New writes update the indexes. Existing records and conversations
+get word indexes on first access and vectors on the next write or semantic
+search for that person. An unavailable configured provider can cause a 503.
+
+Vectors default to Float32 blobs in the space database. For a dedicated
+Qdrant collection per space, add this to the instance config.toml:
+
+```toml
+[people]
+vector_url = "http://127.0.0.1:6333"
+# api_key_env = "PEOPLE_QDRANT_KEY"
+```
+
+Use localhost, loopback or a private IP literal. Other destinations require
+explicit `allow_remote_vectors = true` in this table or startup fails.
+Qdrant receives vectors and person and level identifiers. Embedding stays
+local even with this opt-in. Redirects are refused. Keep the configured
+Qdrant endpoint stable. After a space starts using it, changing or clearing
+the URL fails closed on access so forget cannot silently skip old points.
+Run `node scripts/people-search-live.mjs` with the local embedder configured
+to measure semantic latency. Set `PEOPLE_TEST_QDRANT` only for a disposable
+test instance to also check erasure by scroll.
 
 ### Forget a person
 
@@ -205,10 +244,11 @@ method, generic `/spaces` path, status and duration.
 that space with at least one write level. **This removes the person across
 all levels**, including levels the key cannot read. Read-only keys get 403.
 Success returns HTTP 200 with counts such as
-`{"person":"p1","layers":{"records":3,"conversations":2}}`.
+`{"person":"p1","layers":{"records":3,"conversations":2,"search":{"words":5,"vectors":5}}}`.
 Repeating the request returns zeros unless new data was written.
 
-The service deletes both layers in one transaction, vacuums the space
+The service removes configured Qdrant points by person before committing
+local deletion. It deletes the SQLite rows in one transaction, vacuums the space
 database and truncates its WAL before reporting success. A reader holding
 the WAL open can cause HTTP 503 after deletion commits. Retry to finish
 cleanup even if the rows are already gone.

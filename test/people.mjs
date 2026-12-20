@@ -22,7 +22,8 @@ function fail() {
 const embedder = {
   id: "fixture",
   async embed(texts) {
-    return texts.map(text => /printer proof|test print/.test(text) ? [1, 0] : [0, 1]);
+    return texts.map(text => text.includes("unique-erasure-canary") ? [3, 4]
+      : /printer proof|test print/.test(text) ? [1, 0] : [0, 1]);
   },
 };
 assert.throws(() => createMnemosyneServer({
@@ -142,20 +143,24 @@ try {
     await request(other, "POST", person + "/conversations", 201, chat, b);
     await request(issue(a, ["private"], []), "DELETE", person, 403);
     await request(full, "DELETE", person, 404, undefined, b);
+    const vectorBytes = Buffer.from(new Float32Array([0.6, 0.8]).buffer);
     for (const suffix of ["", "-wal"]) {
+      assert.ok(readFileSync(path.join(dir, "people.sqlite" + suffix)).includes(vectorBytes));
       assert.ok(readFileSync(path.join(dir, "people.sqlite" + suffix)).includes(canary));
     }
     assert.equal((await request(full, "POST", person + "/search", 200,
       { query: canary, mode: "words" })).hits.length, 5);
     assert.deepEqual(await request(limited, "DELETE", person, 200),
       { person, layers: { records: 3, conversations: 2, search: { words: 5, vectors: 5 } } });
+    assert.deepEqual((await request(full, "POST", person + "/search", 200,
+      { query: canary, mode: "both" })).hits, []);
     const files = readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name));
     for (const suffix of ["", "-wal", "-shm"]) assert.ok(files.includes(path.join(dir, "people.sqlite" + suffix)));
     const utf16 = Buffer.from(canary, "utf16le");
     for (const file of [...files, serviceLog]) {
       const bytes = readFileSync(file);
-      for (const needle of [Buffer.from(canary), utf16, Buffer.from(utf16).swap16()]) {
+      for (const needle of [vectorBytes, Buffer.from(canary), utf16, Buffer.from(utf16).swap16()]) {
         assert.ok(!bytes.includes(needle), file);
       }
     }
