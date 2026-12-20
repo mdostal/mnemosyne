@@ -1,10 +1,11 @@
 // People live exclusively in the directory selected by the space registry.
+import { initSearch, indexPerson, removeSearch, searchPerson } from "./people-search.mjs";
 import Database from "better-sqlite3";
 import path from "node:path";
 
 export const LEVEL_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 
-export function withPeopleDb(dir, operation) {
+async function openPeopleDb(dir, backend, operation) {
   const db = new Database(path.join(dir, "people.sqlite"));
   try {
     db.pragma("secure_delete = ON");
@@ -19,7 +20,12 @@ export function withPeopleDb(dir, operation) {
       );
       CREATE INDEX IF NOT EXISTS person_day ON conversations(person, day);
     `);
-    return operation(db);
+    initSearch(db, backend.endpoint);
+    return await operation(db);
+  } catch (error) {
+    if (error.status === 400) throw error;
+    // Provider errors can include input text. Never forward them to logs.
+    return [503, { error: "people store unavailable" }];
   } finally {
     db.close();
   }
@@ -59,13 +65,15 @@ const forbidden = [403, { error: "write level denied" }];
 
 // Each layer uses the same space database and returns its own removal count.
 const forgetLayers = {
+  search: removeSearch,
   records: (db, person) => db.prepare("DELETE FROM records WHERE person = ?").run(person).changes,
   conversations: (db, person) => db.prepare("DELETE FROM conversations WHERE person = ?").run(person).changes,
 };
 
-function forgetPerson(db, person) {
+async function forgetPerson(db, person, backend) {
+  const points = await backend.remote?.remove(person);
   const layers = db.transaction(() => Object.fromEntries(
-    Object.entries(forgetLayers).map(([name, forget]) => [name, forget(db, person)])
+    Object.entries(forgetLayers).map(([name, forget]) => [name, forget(db, person, points)])
   )).immediate();
 
   // Even a zero-count retry must finish cleanup if a reader pinned the WAL.
@@ -76,22 +84,40 @@ function forgetPerson(db, person) {
   return [200, { person, layers }];
 }
 
-export function peopleRequest(dir, grant, method, rest, params, body) {
+export function peopleRequest(dir, grant, method, rest, params, body, backend) {
+  const withPeopleDb = (dir, operation) => openPeopleDb(dir, backend, operation);
   const [, rawPerson, resource, rawKey] = rest;
   if (rest.length === 2 && method === "DELETE") {
     if (!grant.admin && !grant.write_levels.length) return forbidden;
     const person = opaque(rawPerson);
-    return withPeopleDb(dir, db => forgetPerson(db, person));
+    return withPeopleDb(dir, db => forgetPerson(db, person, backend));
   }
   const records = resource === "records";
   if (rest.length !== 3 && !(records && rest.length === 4)) return missing;
-  if (!records && resource !== "conversations") return missing;
+  const search = resource === "search" && method === "POST";
+  if (!records && resource !== "conversations" && !search) return missing;
   const person = opaque(rawPerson);
   const key = rawKey === undefined ? null : opaque(rawKey);
   const canWrite = level => grant.admin || grant.write_levels.includes(level);
   // A null filter means operator access. An empty grant reads zero rows.
   const levels = grant.admin ? null : JSON.stringify(grant.read_levels);
   const readable = "(? IS NULL OR level IN (SELECT value FROM json_each(?)))";
+
+  if (search) return withPeopleDb(dir, db => searchPerson(db, person, levels, body, backend));
+
+  // Keep source rows and FTS/embedded vectors atomic even when embedding fails.
+  const write = operation => withPeopleDb(dir, async db => {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      const result = await operation(db);
+      if (result[0] < 300 && method !== "DELETE") await indexPerson(db, person, backend);
+      if (!backend.current()) return [401, { error: "revoked key" }];
+      db.exec("COMMIT");
+      return result;
+    } finally {
+      if (db.inTransaction) db.exec("ROLLBACK");
+    }
+  });
 
   if (method === "GET") {
     if (!records) {
@@ -123,9 +149,11 @@ export function peopleRequest(dir, grant, method, rest, params, body) {
       const { day, started_at, text, level } = body;
       if (!validDay(day) || typeof started_at !== "string" || !Number.isFinite(Date.parse(started_at)) ||
           typeof text !== "string" || text.includes("\0")) badRequest();
-      return withPeopleDb(dir, db => {
+      return write(db => {
         const result = db.prepare(`INSERT INTO conversations(person, day, started_at, text, level)
           VALUES (?, ?, ?, ?, ?)`).run(person, day, started_at, text, level);
+        db.prepare(`INSERT INTO person_fts(content,person,level,chat,point)
+          VALUES (?,?,?,?,lower(hex(randomblob(16))))`).run(text, person, level, result.lastInsertRowid);
         return [201, { id: result.lastInsertRowid }];
       });
     }
@@ -133,9 +161,14 @@ export function peopleRequest(dir, grant, method, rest, params, body) {
   }
 
   // Lock before checking the old level so a relabel cannot bypass write grants.
-  return withPeopleDb(dir, db => db.transaction(() => {
+  return write(async db => {
     const old = db.prepare("SELECT level FROM records WHERE person = ? AND key = ?").get(person, key);
     if (old && !canWrite(old.level)) return forbidden;
+    if (old) {
+      const point = db.prepare("SELECT point FROM person_fts WHERE person = ? AND record_key = ?").get(person, key);
+      if (point) await backend.remote?.remove(person, point.point);
+      db.prepare("DELETE FROM person_fts WHERE person = ? AND record_key = ?").run(person, key);
+    }
     if (remove) {
       if (!old) return missing;
       db.prepare("DELETE FROM records WHERE person = ? AND key = ?").run(person, key);
@@ -144,6 +177,8 @@ export function peopleRequest(dir, grant, method, rest, params, body) {
     db.prepare(`INSERT INTO records(person, key, level, value) VALUES (?, ?, ?, ?)
       ON CONFLICT(person, key) DO UPDATE SET level = excluded.level, value = excluded.value`)
       .run(person, key, body.level, JSON.stringify(body.value));
+    db.prepare(`INSERT INTO person_fts(content,person,level,record_key,point)
+      VALUES (?,?,?,?,lower(hex(randomblob(16))))`).run(key + " " + JSON.stringify(body.value), person, body.level, key);
     return [200, { stored: true }];
-  }).immediate());
+  });
 }

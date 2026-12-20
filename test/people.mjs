@@ -118,10 +118,10 @@ try {
   assert.equal((await search(limited, "printer")).length, 2);
   await request(full, "PUT", record, 200, secret);
   assert.equal((await search(limited, "printer")).length, 1);
-  assert.equal((await search(limited, "body-marker")).length, 0);
-  assert.equal((await search(full, "body-marker"))[0].key, "hidden-key");
+  assert.equal((await search(limited, "body")).length, 0);
+  assert.equal((await search(full, "body"))[0].key, "hidden-key");
   await request(full, "DELETE", record, 200);
-  assert.equal((await search(full, "body-marker")).length, 0);
+  assert.equal((await search(full, "body")).length, 0);
   log("PASS search: authentication, person, levels, ranking, replacement and deletion");
   const person = "forget-marker";
   const dir = spaces.dirOf(a);
