@@ -48,6 +48,17 @@ try {
     await request(null, method, route, 401);
     await request("api", method, route, 401);
   }
+  // Revoke after authentication, before the body has been consumed.
+  const pending = spaces.addKey(a, { write_levels: ["private"] });
+  const resolve = spaces.resolveKey;
+  spaces.resolveKey = token => {
+    const grant = resolve(token);
+    if (token === pending.key) spaces.revokeKey(a, pending.key_id);
+    return grant;
+  };
+  await request(pending.key, "PUT", record, 401, secret);
+  spaces.resolveKey = resolve;
+  await request(full, "GET", record, 404);
   await request(limited, "PUT", record, 403, secret);
   await request(full, "PUT", record, 200, secret);
   await request(other, "PUT", record, 200, { ...secret, value: "B" }, b);
@@ -77,7 +88,9 @@ try {
     (await request(token, "GET", chats + query, 200)).conversations.map(row => row.text);
   assert.deepEqual(await texts(full, "?day=" + day), ["early", "chat-marker"]);
   assert.deepEqual(await texts(full, "?from=" + day + "&to=2026-12-20"), ["early", "chat-marker", "next"]);
+  assert.deepEqual(await texts(full, "?from=2026-12-20"), ["next"]);
   assert.deepEqual(await texts(limited, ""), []);
+  await request(full, "GET", chats + "?from=2026-12-20&to=" + day, 400);
   assert.deepEqual((await request(full, "GET", "p2/conversations", 200)).conversations, []);
   await request(full, "GET", chats + "?day=query-marker", 400);
   assert.equal(calls, 0);
