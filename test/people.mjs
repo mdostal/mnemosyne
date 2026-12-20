@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, readdirSync } from "node:fs";
+import Database from "better-sqlite3";
+import { appendFileSync, readFileSync, mkdtempSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createSpaces } from "../src/spaces.mjs";
@@ -23,8 +24,9 @@ const server = createMnemosyneServer({
   remember: fail, recall: fail, grep: fail, reindex: fail, reindexPaths: fail, listCollections: fail,
 });
 const log = console.log;
-const lines = [];
-console.log = (...args) => lines.push(args.join(" "));
+const serviceLog = path.join(root, "service.log");
+const original = { log, warn: console.warn, error: console.error };
+console.log = console.warn = console.error = (...args) => appendFileSync(serviceLog, args.join(" ") + "\n");
 try {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   async function request(token, method, route, status, body, space = a) {
@@ -43,7 +45,7 @@ try {
   const secret = { level: "private", value: [false, null, { name: "body-marker" }] };
   const visible = { level: "public", value: null };
   for (const [method, route] of [["GET", records], ["GET", record], ["PUT", record],
-    ["DELETE", record], ["GET", chats], ["POST", chats]]) {
+    ["DELETE", "p1"], ["DELETE", record], ["GET", chats], ["POST", chats]]) {
     await request(full, method, route, 404, undefined, b);
     await request(null, method, route, 401);
     await request("api", method, route, 401);
@@ -93,13 +95,63 @@ try {
   await request(full, "GET", chats + "?from=2026-12-20&to=" + day, 400);
   assert.deepEqual((await request(full, "GET", "p2/conversations", 200)).conversations, []);
   await request(full, "GET", chats + "?day=query-marker", 400);
-  assert.equal(calls, 0);
-  assert.ok(lines.length);
-  assert.doesNotMatch(lines.join("\n"), /marker|hidden-key/);
+
   for (const id of [a, b]) assert.deepEqual(readdirSync(spaces.dirOf(id)), ["people.sqlite"]);
+  const person = "forget-marker";
+  const dir = spaces.dirOf(a);
+  const canary = "unique-erasure-canary-84291";
+  const held = new Database(path.join(dir, "people.sqlite"));
+  try {
+    // Keep the sidecars alive and put old bytes in both the database and WAL.
+    held.pragma("journal_mode = WAL");
+    for (let n = 0; n < 3; n++) {
+      await request(full, "PUT", person + "/records/" + n, 200,
+        { level: n ? "private" : "public", value: canary.repeat(500) });
+    }
+    held.pragma("wal_checkpoint(TRUNCATE)");
+    for (let n = 0; n < 2; n++) {
+      await request(full, "POST", person + "/conversations", 201, { ...chat, text: canary });
+    }
+    await request(other, "PUT", person + "/records/0", 200, secret, b);
+    await request(other, "POST", person + "/conversations", 201, chat, b);
+    await request(issue(a, ["private"], []), "DELETE", person, 403);
+    await request(full, "DELETE", person, 404, undefined, b);
+    for (const suffix of ["", "-wal"]) {
+      assert.ok(readFileSync(path.join(dir, "people.sqlite" + suffix)).includes(canary));
+    }
+    assert.deepEqual(await request(limited, "DELETE", person, 200),
+      { person, layers: { records: 3, conversations: 2 } });
+    const files = readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name));
+    for (const suffix of ["", "-wal", "-shm"]) assert.ok(files.includes(path.join(dir, "people.sqlite" + suffix)));
+    const utf16 = Buffer.from(canary, "utf16le");
+    for (const file of [...files, serviceLog]) {
+      const bytes = readFileSync(file);
+      for (const needle of [Buffer.from(canary), utf16, Buffer.from(utf16).swap16()]) {
+        assert.ok(!bytes.includes(needle), file);
+      }
+    }
+  } finally {
+    held.close();
+  }
+  assert.deepEqual(await request(limited, "DELETE", person, 200),
+    { person, layers: { records: 0, conversations: 0 } });
+  assert.deepEqual((await request(full, "GET", person + "/records", 200)).records, []);
+  assert.deepEqual((await request(full, "GET", person + "/conversations", 200)).conversations, []);
+  assert.deepEqual(await request(full, "GET", records + "/x", 200), visible);
+  assert.deepEqual(await texts(full, ""), ["early", "chat-marker", "next"]);
+  assert.deepEqual(await request(other, "GET", person + "/records/0", 200, undefined, b), secret);
+  assert.equal((await request(other, "GET", person + "/conversations", 200, undefined, b)).conversations[0].text, chat.text);
+  assert.deepEqual(await request("admin", "DELETE", person, 200, undefined, b),
+    { person, layers: { records: 1, conversations: 1 } });
+  assert.equal(calls, 0);
+  const output = readFileSync(serviceLog, "utf8");
+  assert.match(output, /DELETE/);
+  assert.doesNotMatch(output, /marker|hidden-key/);
+  log("PASS forget: counts, byte scan, isolation, repeat and admin");
   log("PASS people: exact JSON, grants, isolation, dates, engine and log privacy");
 } finally {
-  console.log = log;
+  Object.assign(console, original);
   await new Promise(resolve => server.close(resolve));
   rmSync(root, { recursive: true, force: true });
 }
