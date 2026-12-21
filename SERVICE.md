@@ -238,13 +238,43 @@ Run `node scripts/people-search-live.mjs` with the local embedder configured
 to measure semantic latency. Set `PEOPLE_TEST_QDRANT` only for a disposable
 test instance to also check erasure by scroll.
 
+### People links
+
+Open **Graph → View people links by space** (`/ui/links.html`) with the space ID
+and `MNEMOSYNE_ADMIN_TOKEN`. The read-only table lists endpoints, relationship,
+level and start date. The whole-space request requires a configured admin
+token even on loopback. The UI clears the token field on submission.
+
+Send a space key or admin bearer token to `/spaces/:space/links`.
+For example, POST this JSON to create a link (201).
+
+```json
+{"from":"person:p1","to":"company:c1","kind":"works_at","since":"2026-12-20","level":"staff"}
+```
+
+- Use typed identifiers with the same ID limits as person records. A person
+  can link to a company, file or conversation. A company can link to a file.
+  IDs are references supplied by the caller. No file or conversation is opened.
+- Use a calendar day (`YYYY-MM-DD`) for `since`. Both `kind` and `level`
+  accept 1–64 ASCII letters, digits, underscores, dots, colons or hyphens.
+- POST and DELETE require write access to the given level. Either direction
+  matches the same pair, kind and level. A duplicate POST returns 409.
+  DELETE takes the same JSON without needing `since` and returns `{removed: 0|1}`.
+- GET with `?node=company%3Ac1` returns `{links: [...]}` for that endpoint
+  within readable levels. A space key without a node gets 403.
+- Links live in the space's `people.sqlite`. Forget removes all incident edges
+  across levels. Only endpoints of surviving links remain visible.
+
+Run `npx playwright test test/browser/links.spec.mjs --workers=2` for the
+headless two-space check.
+
 ### Forget a person
 
 `DELETE /spaces/:space/people/:person` accepts the admin token or a key for
 that space with at least one write level. **This removes the person across
 all levels**, including levels the key cannot read. Read-only keys get 403.
 Success returns HTTP 200 with counts such as
-`{"person":"p1","layers":{"records":3,"conversations":2,"search":{"words":5,"vectors":5}}}`.
+`{"person":"p1","layers":{"links":2,"records":3,"conversations":2,"search":{"words":5,"vectors":5}}}`.
 Repeating the request returns zeros unless new data was written.
 
 The service removes configured Qdrant points by person before committing

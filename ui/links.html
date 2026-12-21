@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>People links · Mnemosyne</title>
+  <link rel="stylesheet" href="/ui/tokens.css">
+  <style>
+    body { background:var(--bg); color:var(--text); font:1rem/1.5 var(--font-body); margin:0 }
+    main { max-width:65rem; margin:auto; padding:clamp(1rem,5vw,4rem) }
+    h1 { font: bold 2.5rem var(--font-heading); margin-bottom:0 }
+    a { color:var(--accent) }
+    p { color:var(--muted) }
+    form { display:flex; flex-wrap:wrap; align-items:end; gap:1rem }
+    label { display:grid; gap:.35rem; flex:1; min-width:12rem }
+    input, button { font:inherit; padding:.6rem; border-radius:var(--radius-md);
+      background:var(--panel-bg); color:inherit; border:1px solid var(--control-border); min-width:0 }
+    button { background:var(--accent); color:var(--on-accent); cursor:pointer }
+    div { overflow:auto; border-radius:var(--radius-md); box-shadow:var(--shadow-card) }
+    table { width:100%; border-collapse:collapse; background:var(--panel-bg) }
+    td, th { text-align:left; padding:1rem; border-bottom:1px solid var(--border); overflow-wrap:anywhere }
+    th { background:var(--sunk) }
+    td:last-child { white-space:nowrap }
+  </style>
+  <script defer src="/ui/links.js"></script>
+</head>
+<body>
+  <main>
+    <a href="/ui/graph#graph">← Graph</a>
+    <h1>People links</h1>
+    <p>Inspect relationships across all levels of one space. Read only.</p>
+    <form autocomplete="off">
+      <label>Space ID<input id="space" required pattern="sp_[a-f0-9]{16}" placeholder="sp_…" title="sp_ followed by 16 lowercase hexadecimal digits"></label>
+      <label>Admin token<input id="token" type="password" required></label>
+      <button>Show links</button>
+    </form>
+    <p role="status"></p>
+    <div>
+      <table hidden aria-label="Space links">
+        <thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Level</th><th>Since</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
