@@ -238,7 +238,7 @@ export function parseSpacesPath(pathname) {
  * src/server.mjs); `send(res, status, body)` and `readJson(req)` its helpers.
  * Returns an async (req, res, url) -> handled function.
  */
-export function createSpacesHandler({ vectors, spaces, apiGate, writeGate, send, readJson }) {
+export function createSpacesHandler({ adminToken, vectors, spaces, apiGate, writeGate, send, readJson }) {
   const queues = new Map();
   const NOT_FOUND = { error: "not found", code: "not_found" };
 
@@ -297,9 +297,15 @@ export function createSpacesHandler({ vectors, spaces, apiGate, writeGate, send,
   // stories (pp-02..pp-05) add theirs here; `grant` is what they check
   // levels against.
   async function dispatchSpaceRoute(req, res, url, parsed, grant) {
-    if (parsed.rest[0] === "people") {
+    const links = parsed.rest.length === 1 && parsed.rest[0] === "links";
+    // writeGate permits loopback when unconfigured. Links require explicit credentials.
+    if (links && grant.admin && !adminToken) {
+      return send(res, 403, { error: "admin token required" });
+    }
+    if (links || parsed.rest[0] === "people") {
+      res.setHeader("Cache-Control", "no-store");
       let body;
-      if (req.method === "POST" || req.method === "PUT") {
+      if (req.method === "POST" || req.method === "PUT" || (links && req.method === "DELETE")) {
         body = await readJson(req);
         // Revocation can happen while the body is streaming.
         if (!grant.admin && !spaces.resolveKey(bearerOf(req))) {

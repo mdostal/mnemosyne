@@ -10,6 +10,12 @@ async function openPeopleDb(dir, backend, operation) {
   try {
     db.pragma("secure_delete = ON");
     db.exec(`
+      CREATE TABLE IF NOT EXISTS links (
+        source TEXT NOT NULL, target TEXT NOT NULL, kind TEXT NOT NULL,
+        since TEXT NOT NULL, level TEXT NOT NULL,
+        PRIMARY KEY (source, target, kind, level)
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS links_target ON links(target);
       CREATE TABLE IF NOT EXISTS records (
         person TEXT NOT NULL, key TEXT NOT NULL, level TEXT NOT NULL,
         value TEXT NOT NULL, PRIMARY KEY (person, key)
@@ -65,6 +71,8 @@ const forbidden = [403, { error: "write level denied" }];
 
 // Each layer uses the same space database and returns its own removal count.
 const forgetLayers = {
+  links: (db, person) => db.prepare("DELETE FROM links WHERE source = ? OR target = ?")
+    .run("person:" + person, "person:" + person).changes,
   search: removeSearch,
   records: (db, person) => db.prepare("DELETE FROM records WHERE person = ?").run(person).changes,
   conversations: (db, person) => db.prepare("DELETE FROM conversations WHERE person = ?").run(person).changes,
@@ -84,8 +92,57 @@ async function forgetPerson(db, person, backend) {
   return [200, { person, layers }];
 }
 
+function nodeType(node) {
+  if (typeof node !== "string" || !node.isWellFormed()) badRequest();
+  const match = /^(person|company|file|conversation):([^/\0]{1,128})$/u.exec(node);
+  // Dot segments cannot be addressed by the person DELETE route.
+  if (!match || match[2] === "." || match[2] === "..") badRequest();
+  return match[1];
+}
+
+// Nodes are just endpoints. Deleting the last edge leaves no node to scrub.
+function linkRequest(db, grant, method, params, body) {
+  if (method === "GET") {
+    const node = params.get("node");
+    if (!node && !grant.admin) return [403, { error: "node required" }];
+    if (node !== null) nodeType(node);
+    const levels = grant.admin ? null : JSON.stringify(grant.read_levels);
+    const links = db.prepare(`SELECT source AS "from", target AS "to", kind, since, level
+      FROM links WHERE (@node IS NULL OR source = @node OR target = @node)
+      AND (@levels IS NULL OR level IN (SELECT value FROM json_each(@levels)))
+      ORDER BY source, target, kind, level`).all({ node, levels });
+    return [200, { links }];
+  }
+  if (method !== "POST" && method !== "DELETE") return missing;
+  const { from, to, kind, level, since } = body ?? {};
+  const pair = [nodeType(from), nodeType(to)].sort().join("-");
+  if (!["company-person", "file-person", "conversation-person", "company-file"].includes(pair) ||
+      typeof kind !== "string" || !LEVEL_RE.test(kind) ||
+      typeof level !== "string" || !LEVEL_RE.test(level)) badRequest();
+  if (!grant.admin && !grant.write_levels.includes(level)) return forbidden;
+
+  // Preserve the caller's orientation but match the same edge either way.
+  const match = "kind = @kind AND level = @level AND " +
+    "((source = @from AND target = @to) OR (source = @to AND target = @from))";
+  const edge = { from, to, kind, level };
+  if (method === "DELETE") {
+    const { changes } = db.prepare("DELETE FROM links WHERE " + match).run(edge);
+    return [200, { removed: changes }];
+  }
+  if (!validDay(since)) badRequest();
+  return db.transaction(() => {
+    if (db.prepare("SELECT 1 FROM links WHERE " + match).get(edge)) {
+      return [409, { error: "link already exists" }];
+    }
+    db.prepare("INSERT INTO links(source,target,kind,level,since) VALUES (?,?,?,?,?)")
+      .run(from, to, kind, level, since);
+    return [201, { ...edge, since }];
+  }).immediate();
+}
+
 export function peopleRequest(dir, grant, method, rest, params, body, backend) {
   const withPeopleDb = operation => openPeopleDb(dir, backend, operation);
+  if (rest[0] === "links") return withPeopleDb(db => linkRequest(db, grant, method, params, body));
   const [, rawPerson, resource, rawKey] = rest;
   if (rest.length === 2 && method === "DELETE") {
     if (!grant.admin && !grant.write_levels.length) return forbidden;
