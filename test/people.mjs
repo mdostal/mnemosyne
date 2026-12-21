@@ -135,7 +135,7 @@ try {
   for (const method of ["GET", "POST", "DELETE"]) {
     await links(null, method, 401);
     await links("api", method, 401);
-    await links(full, method, 404, shared, "", b);
+    await links(full, method, 404, undefined, "", b);
   }
   await links(full, "GET", 403);
   await links(full, "GET", 403, undefined, "?node=");

@@ -475,7 +475,7 @@ export function createMnemosyneServer(overrides = {}) {
   function getSpacesHandler() {
     if (!spacesHandler) {
       const spaces = overrides.spaces || createSpaces(overrides.spacesRoot ? { root: overrides.spacesRoot } : {});
-      spacesHandler = createSpacesHandler({ vectors, spaces, apiGate, writeGate, send, readJson });
+      spacesHandler = createSpacesHandler({ adminToken, vectors, spaces, apiGate, writeGate, send, readJson });
     }
     return spacesHandler;
   }
@@ -645,6 +645,9 @@ export function createMnemosyneServer(overrides = {}) {
             "GET /spaces/:space/keys": "the space's keys (no secrets); needs MNEMOSYNE_ADMIN_TOKEN",
             "DELETE /spaces/:space/keys/:key_id": "revoke a space key; needs MNEMOSYNE_ADMIN_TOKEN",
             "GET /spaces/:space/whoami": "the caller's grant {space, key_id, read_levels, write_levels}; a space key works only on its own space (404 elsewhere, 403 on every non-/spaces route)",
+            "GET /spaces/:space/links": "incident links by ?node=type:id within readable levels, or all links with admin token",
+            "POST /spaces/:space/links": "store {from, to, kind, since, level} in this space",
+            "DELETE /spaces/:space/links": "remove {from, to, kind, level} in either direction",
             "DELETE /spaces/:space/people/:person": "forget across all levels and report counts per layer",
             "PUT /spaces/:space/people/:person/records/:key": "store {level, value}",
             "DELETE /spaces/:space/people/:person/records/:key": "remove a writable record",
