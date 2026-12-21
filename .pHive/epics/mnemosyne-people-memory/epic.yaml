@@ -1,0 +1,72 @@
+name: mnemosyne-people-memory
+ticket: PANT-2576
+title: Hold people - spaces with keys, exact records, forgetting, search within one person, links
+target_codebase: .
+methodology: tdd
+version_bump: minor
+sidecar_retention: committed
+
+git_flow:
+  base_branch: dev
+  branch_strategy: per-story   # one PR per story, each against dev
+
+why: |
+  Mnemosyne is to be the memory of a Cardea receptionist (Cardea D53, study
+  cardea:docs/research/memory-study.md, story m6-mnemosyne-adapter). The study
+  found Mnemosyne cannot hold callers yet: nothing can be deleted, there is no
+  exact record of a person, and one token reads everything.
+
+operator_decisions:   # both questions in the ticket are answered in Cardea's decision log
+  - id: D58
+    locked: 2026-12-15
+    answer: >-
+      Yes, walled off - but the wall is the INSTALL (one reception for one company,
+      personal use or other organisation), not each receptionist. Two installs share
+      nothing. Inside an install knowledge comes in levels (four to start); each
+      receptionist is given the levels it may read and the code, not the prompt,
+      enforces it. A caller's memory belongs to the install (one contact identity
+      per install), so any receptionist of that install can pick up the next call.
+  - id: D59
+    locked: 2026-12-15
+    answer: >-
+      Yes, callers' words stay on this machine by default. A remote store the
+      operator owns is a later adapter, chosen explicitly. So nothing a caller says
+      goes to Qdrant Cloud unless the operator sets it.
+
+stories:
+  - id: pp-01-spaces-with-keys
+    ticket: PANT-3186
+    title: A space per install, with its own keys and levels; a space key reaches nothing else
+    complexity: high
+    depends_on: []
+  - id: pp-02-exact-person-records
+    ticket: PANT-3187
+    title: Exact records and conversations per person inside a space
+    complexity: medium
+    depends_on: [pp-01-spaces-with-keys]
+  - id: pp-03-forget-a-person
+    ticket: PANT-3188
+    title: Forget a person in every layer, with a per-layer report and a byte-level proof
+    complexity: medium
+    depends_on: [pp-02-exact-person-records]
+  - id: pp-04-search-within-person
+    ticket: PANT-3189
+    title: Search within one person by words and by meaning, on a store on this machine
+    complexity: high
+    depends_on: [pp-03-forget-a-person]
+  - id: pp-05-people-links
+    ticket: PANT-3190
+    title: Links between people, companies, files and conversations, for the operator to look at
+    complexity: medium
+    depends_on: [pp-03-forget-a-person]
+
+cross_story_rules:
+  - "Forgetting covers every layer: pp-04 and pp-05 each extend the forget report and the byte-level test to the layer they add; a story that adds a store without that is not done."
+  - "Person data never goes through the existing scope / Qdrant Cloud path (engine.mjs remember/ingest/reindex, swarm-memory). People live only in their space's stores on this machine."
+  - "Every new route is covered by the api-auth gate and by the space-key check; tests prove a key of space A gets 403/404 on space B and on every pre-existing route."
+
+out_of_scope:
+  - "Hindsight or mem0 as a switchable layer (later; in the trial Hindsight answered best at ~2 s a lookup, mem0 was level with a plain search)."
+  - "A remote store the operator owns (D59 adapter, later)."
+  - "Cardea's adapter itself (cardea story m6-mnemosyne-adapter)."
+  - "Naming the four levels (D58: named while the operator uses it); this epic stores level ids, not their meaning."

@@ -1,0 +1,19 @@
+id: pp-03-forget-a-person
+epic: mnemosyne-people-memory
+ticket: PANT-3188
+title: Forget a person in every layer, with a per-layer report and a byte-level proof
+status: planned
+complexity: medium
+methodology: tdd
+depends_on: [pp-02-exact-person-records]
+description: |
+  DELETE /spaces/:space/people/:person (space key with write access, or admin token)
+  -> 200 {person, layers: {records: n, conversations: n, ...}}. Each layer registers a
+  forget(space, person) -> count; pp-04 and pp-05 add theirs. After deleting: WAL
+  checkpoint(TRUNCATE) and VACUUM of the space file, so freed pages hold no old bytes.
+  Idempotent: a second call reports zeros. Forget ignores levels.
+acceptance_criteria:
+  - "Given a person with 3 records and 2 conversations, when forgotten, then the report says records: 3, conversations: 2"
+  - "Given a canary string written only in that person's records and conversations, when forgotten, then a test reading every byte of every file under the space dir (including -wal/-shm) and the service log written during the test finds no occurrence of the canary, in UTF-8 and UTF-16"
+  - "Given another person in the same space and the same person id in another space, when the first is forgotten, then both others are untouched"
+  - "Given the same call again, then 200 with every count 0"

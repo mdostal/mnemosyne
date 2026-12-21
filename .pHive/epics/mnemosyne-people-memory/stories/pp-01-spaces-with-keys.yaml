@@ -1,0 +1,23 @@
+id: pp-01-spaces-with-keys
+epic: mnemosyne-people-memory
+ticket: PANT-3186
+title: A space per install, with its own keys and levels; a space key reaches nothing else
+status: planned
+complexity: high
+methodology: tdd
+depends_on: []
+description: |
+  Today one MNEMOSYNE_API_TOKEN reads every scope (src/api-auth.mjs). Add spaces:
+  one per Cardea install (D58). Admin-token routes: POST /spaces {name} -> {id};
+  GET /spaces; POST /spaces/:space/keys {label, read_levels[], write_levels[]} ->
+  {key_id, key} (key shown once, stored as sha256); DELETE /spaces/:space/keys/:key_id.
+  A space owns MNEMOSYNE_HOME/spaces/<id>/ (created 0700). A space key is accepted
+  only on /spaces/<its id>/...; the gate resolves it to {space, read_levels, write_levels}
+  for handlers. GET /spaces/:space/whoami returns that grant (proves the path end to end).
+acceptance_criteria:
+  - "Given a key of space A, when it calls any pre-existing route (/recall, /search, /grep, /remember, /ingest, /note, /graph/*, /client/*, /scopes, /config, /metrics), then it gets 403, the same as no token"
+  - "Given a key of space A, when it calls /spaces/B/whoami, then it gets 404 and nothing in the body names space B"
+  - "Given a revoked key, when it calls /spaces/A/whoami, then it gets 401/403"
+  - "Given the admin token, when it creates a space and a key, then the key is returned once and only its sha256 is on disk (test greps the home dir for the key)"
+  - "Given MNEMOSYNE_HOST=0.0.0.0 and no admin token, when anyone calls POST /spaces, then it is refused (fail closed, as the existing write gate)"
+  - "Existing test suite passes unchanged (npm test)"

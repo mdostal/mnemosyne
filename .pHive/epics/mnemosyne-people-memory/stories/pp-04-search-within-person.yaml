@@ -1,0 +1,23 @@
+id: pp-04-search-within-person
+epic: mnemosyne-people-memory
+ticket: PANT-3189
+title: Search within one person by words and by meaning, on a store on this machine
+status: planned
+complexity: high
+methodology: tdd
+depends_on: [pp-03-forget-a-person]
+description: |
+  POST /spaces/:space/people/:person/search {query, mode: words|meaning|both, hits}
+  over that person's records and conversations, filtered to the caller's levels.
+  Words: FTS5 in the space file. Meaning: embeddings from the local embedder
+  (src/embedded/embedding.mjs) stored in the space file (as src/embedded/store.mjs does),
+  or a local Qdrant when the operator sets people.vector_url to a loopback/private
+  address. Any other URL (e.g. Qdrant Cloud) is refused at start unless the operator
+  sets people.allow_remote_vectors = true (D59). Indexing happens on put/append; forget
+  gets a 'search' layer (FTS rows + vectors, or Qdrant points by person filter).
+acceptance_criteria:
+  - "Given two people in a space, when searching one, then no hit belongs to the other"
+  - "Given a reworded question (e.g. 'the test print' for 'printer proof'), when searching by meaning, then the matching conversation ranks first"
+  - "Given people.vector_url is a Qdrant Cloud URL and allow_remote_vectors is not set, when the service starts, then it refuses people search with a clear error and sends nothing there"
+  - "Given a person is forgotten, then the report includes the search layer counts and the byte-level canary test (pp-03) still passes with search indexed; with local Qdrant, a scroll by person returns 0 points"
+  - "Search latency on 40 conversations of one person under 300 ms p95 locally with the embedded store (measured, number recorded in the PR)"
