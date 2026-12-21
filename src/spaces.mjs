@@ -238,7 +238,8 @@ export function parseSpacesPath(pathname) {
  * src/server.mjs); `send(res, status, body)` and `readJson(req)` its helpers.
  * Returns an async (req, res, url) -> handled function.
  */
-export function createSpacesHandler({ spaces, apiGate, writeGate, send, readJson }) {
+export function createSpacesHandler({ vectors, spaces, apiGate, writeGate, send, readJson }) {
+  const queues = new Map();
   const NOT_FOUND = { error: "not found", code: "not_found" };
 
   return async function handleSpaces(req, res, url) {
@@ -306,8 +307,22 @@ export function createSpacesHandler({ spaces, apiGate, writeGate, send, readJson
         }
       }
       const dir = spaces.dirOf(grant.space);
-      const [status, result] = peopleRequest(dir, grant, req.method, parsed.rest, url.searchParams, body);
-      return send(res, status, result);
+      // Serialize changes and forget across async embedding/Qdrant calls in this space.
+      const current = () => grant.admin || spaces.resolveKey(bearerOf(req));
+      const run = async () => {
+        if (!current()) return [401, { error: "revoked key" }];
+        const backend = { ...vectors, remote: vectors.forSpace(grant.space), current };
+        return peopleRequest(dir, grant, req.method, parsed.rest, url.searchParams, body, backend);
+      };
+      const task = (queues.get(dir) ?? Promise.resolve()).then(run, run);
+      queues.set(dir, task);
+      try {
+        const [status, result] = await task;
+        if (!current()) return send(res, 401, { error: "revoked key" });
+        return send(res, status, result);
+      } finally {
+        if (queues.get(dir) === task) queues.delete(dir);
+      }
     }
     const sub = parsed.rest.join("/");
     if (sub === "whoami" && req.method === "GET") return send(res, 200, grant);

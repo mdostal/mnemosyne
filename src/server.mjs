@@ -148,6 +148,7 @@ import {
   graphifyDepsAction,
 } from "../bin/graphify-bridge.mjs";
 import { readNote } from "./refs.mjs";
+import { peopleVectors } from "./people-vectors.mjs";
 import { createSpaces, createSpacesHandler, isSpaceKeyBearer, parseSpacesPath } from "./spaces.mjs";
 import {
   collectionExists as qdrantCollectionExists,
@@ -469,11 +470,12 @@ export function createMnemosyneServer(overrides = {}) {
 
   // PANT-3186: spaces with their own keys (src/spaces.mjs). Built lazily so
   // a server that never sees /spaces never touches the spaces directory.
+  const vectors = peopleVectors(overrides.people, overrides.peopleEmbedder);
   let spacesHandler = null;
   function getSpacesHandler() {
     if (!spacesHandler) {
       const spaces = overrides.spaces || createSpaces(overrides.spacesRoot ? { root: overrides.spacesRoot } : {});
-      spacesHandler = createSpacesHandler({ spaces, apiGate, writeGate, send, readJson });
+      spacesHandler = createSpacesHandler({ vectors, spaces, apiGate, writeGate, send, readJson });
     }
     return spacesHandler;
   }
@@ -648,6 +650,7 @@ export function createMnemosyneServer(overrides = {}) {
             "DELETE /spaces/:space/people/:person/records/:key": "remove a writable record",
             "GET /spaces/:space/people/:person/records/:key": "exact JSON record {level, value} within granted levels",
             "GET /spaces/:space/people/:person/records": "records in readable levels",
+            "POST /spaces/:space/people/:person/search": "{query, mode: words|meaning|both, hits} within readable levels",
             "POST /spaces/:space/people/:person/conversations": "{day, started_at, text, level} stored locally",
             "GET /spaces/:space/people/:person/conversations": "readable conversations by day or inclusive from/to",
           },

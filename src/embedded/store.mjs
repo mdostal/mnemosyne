@@ -63,16 +63,16 @@ export function chunkText(text, target = CHUNK_TARGET_CHARS) {
   return chunks;
 }
 
-function toBlob(vec) {
+export function toBlob(vec) {
   const f = Float32Array.from(vec);
   return Buffer.from(f.buffer, f.byteOffset, f.byteLength);
 }
 
-function fromBlob(buf) {
+export function fromBlob(buf) {
   return new Float32Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 }
 
-function normalize(vec) {
+export function normalize(vec) {
   let n = 0;
   for (let i = 0; i < vec.length; i++) n += vec[i] * vec[i];
   n = Math.sqrt(n) || 1;

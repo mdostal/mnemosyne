@@ -19,8 +19,18 @@ function fail() {
   calls++;
   throw new Error("unexpected engine call");
 }
+const embedder = {
+  id: "fixture",
+  async embed(texts) {
+    return texts.map(text => text.includes("unique-erasure-canary") ? [3, 4]
+      : /printer proof|test print/.test(text) ? [1, 0] : [0, 1]);
+  },
+};
+assert.throws(() => createMnemosyneServer({
+  people: { vector_url: "https://example.cloud.qdrant.io" },
+}), /people.vector_url/);
 const server = createMnemosyneServer({
-  spaces, adminToken: "admin", apiToken: "api", pantheonClient: null,
+  peopleEmbedder: embedder, spaces, adminToken: "admin", apiToken: "api", pantheonClient: null,
   remember: fail, recall: fail, grep: fail, reindex: fail, reindexPaths: fail, listCollections: fail,
 });
 const log = console.log;
@@ -45,7 +55,7 @@ try {
   const secret = { level: "private", value: [false, null, { name: "body-marker" }] };
   const visible = { level: "public", value: null };
   for (const [method, route] of [["GET", records], ["GET", record], ["PUT", record],
-    ["DELETE", "p1"], ["DELETE", record], ["GET", chats], ["POST", chats]]) {
+    ["DELETE", "p1"], ["DELETE", record], ["GET", chats], ["POST", chats], ["POST", "p1/search"]]) {
     await request(full, method, route, 404, undefined, b);
     await request(null, method, route, 401);
     await request("api", method, route, 401);
@@ -97,6 +107,23 @@ try {
   await request(full, "GET", chats + "?day=query-marker", 400);
 
   for (const id of [a, b]) assert.deepEqual(readdirSync(spaces.dirOf(id)), ["people.sqlite"]);
+  const search = (token, query, mode = "words", hits = 10) =>
+    request(token, "POST", "p1/search", 200, { query, mode, hits }).then(data => data.hits);
+  await request(full, "POST", "p1/search", 400, { query: "x", mode: "invalid" });
+  await request(full, "POST", "p2/conversations", 201, { ...chat, text: "printer proof other" });
+  await request(full, "POST", chats, 201, { ...chat, level: "public", text: "printer proof" });
+  assert.deepEqual((await search(limited, "printer")).map(hit => hit.text), ["printer proof"]);
+  assert.equal((await search(full, "the test print", "meaning", 1))[0].text, "printer proof");
+  assert.equal((await search(limited, "chat-marker", "both")).length, 2);
+  await request(full, "PUT", record, 200, { level: "public", value: "printer" });
+  assert.equal((await search(limited, "printer")).length, 2);
+  await request(full, "PUT", record, 200, secret);
+  assert.equal((await search(limited, "printer")).length, 1);
+  assert.equal((await search(limited, "body")).length, 0);
+  assert.equal((await search(full, "body"))[0].key, "hidden-key");
+  await request(full, "DELETE", record, 200);
+  assert.equal((await search(full, "body")).length, 0);
+  log("PASS search: authentication, person, levels, ranking, replacement and deletion");
   const person = "forget-marker";
   const dir = spaces.dirOf(a);
   const canary = "unique-erasure-canary-84291";
@@ -116,18 +143,24 @@ try {
     await request(other, "POST", person + "/conversations", 201, chat, b);
     await request(issue(a, ["private"], []), "DELETE", person, 403);
     await request(full, "DELETE", person, 404, undefined, b);
+    const vectorBytes = Buffer.from(new Float32Array([0.6, 0.8]).buffer);
     for (const suffix of ["", "-wal"]) {
+      assert.ok(readFileSync(path.join(dir, "people.sqlite" + suffix)).includes(vectorBytes));
       assert.ok(readFileSync(path.join(dir, "people.sqlite" + suffix)).includes(canary));
     }
+    assert.equal((await request(full, "POST", person + "/search", 200,
+      { query: canary, mode: "words" })).hits.length, 5);
     assert.deepEqual(await request(limited, "DELETE", person, 200),
-      { person, layers: { records: 3, conversations: 2 } });
+      { person, layers: { records: 3, conversations: 2, search: { words: 5, vectors: 5 } } });
+    assert.deepEqual((await request(full, "POST", person + "/search", 200,
+      { query: canary, mode: "both" })).hits, []);
     const files = readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name));
     for (const suffix of ["", "-wal", "-shm"]) assert.ok(files.includes(path.join(dir, "people.sqlite" + suffix)));
     const utf16 = Buffer.from(canary, "utf16le");
     for (const file of [...files, serviceLog]) {
       const bytes = readFileSync(file);
-      for (const needle of [Buffer.from(canary), utf16, Buffer.from(utf16).swap16()]) {
+      for (const needle of [vectorBytes, Buffer.from(canary), utf16, Buffer.from(utf16).swap16()]) {
         assert.ok(!bytes.includes(needle), file);
       }
     }
@@ -135,15 +168,15 @@ try {
     held.close();
   }
   assert.deepEqual(await request(limited, "DELETE", person, 200),
-    { person, layers: { records: 0, conversations: 0 } });
+    { person, layers: { records: 0, conversations: 0, search: { words: 0, vectors: 0 } } });
   assert.deepEqual((await request(full, "GET", person + "/records", 200)).records, []);
   assert.deepEqual((await request(full, "GET", person + "/conversations", 200)).conversations, []);
   assert.deepEqual(await request(full, "GET", records + "/x", 200), visible);
-  assert.deepEqual(await texts(full, ""), ["early", "chat-marker", "next"]);
+  assert.deepEqual(await texts(full, ""), ["early", "chat-marker", "printer proof", "next"]);
   assert.deepEqual(await request(other, "GET", person + "/records/0", 200, undefined, b), secret);
   assert.equal((await request(other, "GET", person + "/conversations", 200, undefined, b)).conversations[0].text, chat.text);
   assert.deepEqual(await request("admin", "DELETE", person, 200, undefined, b),
-    { person, layers: { records: 1, conversations: 1 } });
+    { person, layers: { records: 1, conversations: 1, search: { words: 2, vectors: 2 } } });
   assert.equal(calls, 0);
   const output = readFileSync(serviceLog, "utf8");
   assert.match(output, /DELETE/);

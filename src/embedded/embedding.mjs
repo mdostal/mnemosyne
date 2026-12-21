@@ -28,6 +28,7 @@ export function embeddingUnavailableReason(cfg) {
 async function postJson(url, body, headers, timeoutMs) {
   const res = await fetch(url, {
     method: "POST",
+    redirect: "error",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
