@@ -272,6 +272,8 @@ try {
       ok(r.status === 403, `no tokens configured, key of A: ${method} ${route} -> 403 (got ${r.status})`);
     }
     ok(calls.length === 0, `no tokens configured: no pre-existing handler ran for a space key (calls: ${JSON.stringify(calls)})`);
+    const graph = await call(url, "GET", `/spaces/${A}/links`);
+    ok(graph.status === 403, "whole graph requires an admin token even on loopback");
     const revoked = await call(url, "GET", `/spaces/${A}/whoami`, { token: keyA });
     ok(revoked.status === 401, `no tokens configured: revoked key on its whoami -> 401, not the loopback operator (got ${revoked.status})`);
     const forged = await call(url, "GET", `/spaces/${A}/whoami`, { token: "mnsk_forged" });

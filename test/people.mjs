@@ -39,8 +39,8 @@ const original = { log, warn: console.warn, error: console.error };
 console.log = console.warn = console.error = (...args) => appendFileSync(serviceLog, args.join(" ") + "\n");
 try {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  async function request(token, method, route, status, body, space = a) {
-    const url = `http://127.0.0.1:${server.address().port}/spaces/${space}/people/${route}`;
+  async function request(token, method, route, status, body, space = a, resource = "people/") {
+    const url = `http://127.0.0.1:${server.address().port}/spaces/${space}/${resource}${route}`;
     const res = await fetch(url, {
       method, headers: token ? { authorization: "Bearer " + token } : {},
       body: JSON.stringify(body),
@@ -127,6 +127,30 @@ try {
   const person = "forget-marker";
   const dir = spaces.dirOf(a);
   const canary = "unique-erasure-canary-84291";
+  const links = (token, method, status, body, query = "", space = a) =>
+    request(token, method, "links" + query, status, body, space, "");
+  const shared = { from: "company:shared", to: "file:report", kind: "owns",
+    level: "public", since: "2026-12-20" };
+  const privateLink = { ...shared, from: "person:" + person, to: "company:shared", level: "private" };
+  for (const method of ["GET", "POST", "DELETE"]) {
+    await links(null, method, 401);
+    await links("api", method, 401);
+    await links(full, method, 404, shared, "", b);
+  }
+  await links(full, "GET", 403);
+  await links(full, "GET", 403, undefined, "?node=");
+  await links(full, "POST", 400, { ...shared, from: "conversation:1" });
+  await links(limited, "POST", 403, privateLink);
+  await links(full, "POST", 201, shared);
+  await links(other, "POST", 201, privateLink, "", b);
+  await links(full, "POST", 201, privateLink);
+  await links(limited, "DELETE", 403, privateLink);
+  const incident = async token => (await links(token, "GET", 200, undefined, "?node=company:shared")).links;
+  assert.deepEqual(await incident(limited), [shared]);
+  assert.equal((await incident(full)).length, 2);
+  await links(full, "DELETE", 200, privateLink);
+  assert.deepEqual(await incident(full), [shared]);
+  log("PASS links: gates, levels, incident reads and removal");
   const held = new Database(path.join(dir, "people.sqlite"));
   try {
     // Keep the sidecars alive and put old bytes in both the database and WAL.
@@ -135,6 +159,8 @@ try {
       await request(full, "PUT", person + "/records/" + n, 200,
         { level: n ? "private" : "public", value: canary.repeat(500) });
     }
+    await links(full, "POST", 201, privateLink);
+    await links(full, "POST", 201, { ...shared, from: "file:" + canary, to: "person:" + person });
     held.pragma("wal_checkpoint(TRUNCATE)");
     for (let n = 0; n < 2; n++) {
       await request(full, "POST", person + "/conversations", 201, { ...chat, text: canary });
@@ -151,9 +177,11 @@ try {
     assert.equal((await request(full, "POST", person + "/search", 200,
       { query: canary, mode: "words" })).hits.length, 5);
     assert.deepEqual(await request(limited, "DELETE", person, 200),
-      { person, layers: { records: 3, conversations: 2, search: { words: 5, vectors: 5 } } });
+      { person, layers: { links: 2, records: 3, conversations: 2, search: { words: 5, vectors: 5 } } });
     assert.deepEqual((await request(full, "POST", person + "/search", 200,
       { query: canary, mode: "both" })).hits, []);
+    assert.deepEqual((await links("admin", "GET", 200)).links, [shared]);
+    assert.deepEqual((await links("admin", "GET", 200, undefined, "", b)).links, [privateLink]);
     const files = readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name));
     for (const suffix of ["", "-wal", "-shm"]) assert.ok(files.includes(path.join(dir, "people.sqlite" + suffix)));
@@ -168,7 +196,7 @@ try {
     held.close();
   }
   assert.deepEqual(await request(limited, "DELETE", person, 200),
-    { person, layers: { records: 0, conversations: 0, search: { words: 0, vectors: 0 } } });
+    { person, layers: { links: 0, records: 0, conversations: 0, search: { words: 0, vectors: 0 } } });
   assert.deepEqual((await request(full, "GET", person + "/records", 200)).records, []);
   assert.deepEqual((await request(full, "GET", person + "/conversations", 200)).conversations, []);
   assert.deepEqual(await request(full, "GET", records + "/x", 200), visible);
@@ -176,7 +204,7 @@ try {
   assert.deepEqual(await request(other, "GET", person + "/records/0", 200, undefined, b), secret);
   assert.equal((await request(other, "GET", person + "/conversations", 200, undefined, b)).conversations[0].text, chat.text);
   assert.deepEqual(await request("admin", "DELETE", person, 200, undefined, b),
-    { person, layers: { records: 1, conversations: 1, search: { words: 2, vectors: 2 } } });
+    { person, layers: { links: 1, records: 1, conversations: 1, search: { words: 2, vectors: 2 } } });
   assert.equal(calls, 0);
   const output = readFileSync(serviceLog, "utf8");
   assert.match(output, /DELETE/);
