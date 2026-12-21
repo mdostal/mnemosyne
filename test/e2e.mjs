@@ -15,6 +15,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { MnemosyneClient } from "../lib/mnemosyne/client.js";
 import { VectorLayerAdapter } from "../lib/mnemosyne/layers/VectorLayerAdapter.js";
+import { CodeGraphLayerAdapter } from "../lib/mnemosyne/layers/CodeGraphLayerAdapter.js";
 
 const execFileAsync = promisify(execFile);
 const QUERY = "authentication flow";
@@ -62,7 +63,9 @@ async function main() {
   process.env.FAKE_SWARM_MEMORY_STATE = stateFile;
 
   const vectorLayer = new VectorLayerAdapter({ command: fakeSwarm, timeoutMs: 2_000 });
-  const client = new MnemosyneClient({ rootDirectory: projectRoot, vectorLayer });
+  // Match the HTTP child’s SWARM_MEMORY_BIN for graph diagnostics as well as hits.
+  const codeGraphLayer = new CodeGraphLayerAdapter({ command: fakeSwarm });
+  const client = new MnemosyneClient({ rootDirectory: projectRoot, vectorLayer, codeGraphLayer });
   let child;
 
   try {
