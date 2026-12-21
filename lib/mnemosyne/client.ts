@@ -426,6 +426,8 @@ export class MnemosyneClient {
    * branch can't be confirmed.
    */
   private async applyStatusFilter(hits: Hit[], statusOptions?: RecallStatusOptions): Promise<Hit[]> {
+    // No provenance to filter. Avoid two Git subprocesses on an empty recall.
+    if (hits.length === 0) return [];
     let callerBranch: string | null = null;
     try {
       const context = await detectGitContext({ cwd: statusOptions?.cwd });
