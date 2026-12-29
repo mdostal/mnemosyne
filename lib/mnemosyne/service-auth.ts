@@ -6,18 +6,32 @@
  * file named by MNEMOSYNE_API_TOKEN_FILE (the local vault drops it there),
  * else nothing. Read at call time so tests can stub the env per test. Never
  * throws; the service's 401/403 names what is missing.
+ *
+ * mn-06 (mnemosyne#101): also MNEMOSYNE_ADMIN_TOKEN_FILE, and with no token
+ * set at all, the files `mnemosyne install` keeps in
+ * <MNEMOSYNE_HOME>/secrets/{admin,api}-token.
  */
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+function readQuiet(file: string): string {
+  try {
+    return readFileSync(file, 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
 
 export function mnemosyneAuthHeader(env: NodeJS.ProcessEnv = process.env): Record<string, string> {
-  let token = (env.MNEMOSYNE_ADMIN_TOKEN || '').trim() || (env.MNEMOSYNE_API_TOKEN || '').trim();
-  const file = (env.MNEMOSYNE_API_TOKEN_FILE || '').trim();
-  if (!token && file) {
-    try {
-      token = readFileSync(file, 'utf8').trim();
-    } catch {
-      token = '';
-    }
-  }
+  const adminFile = (env.MNEMOSYNE_ADMIN_TOKEN_FILE || '').trim();
+  const apiFile = (env.MNEMOSYNE_API_TOKEN_FILE || '').trim();
+  const home = (env.MNEMOSYNE_HOME || '').trim();
+  const token =
+    (env.MNEMOSYNE_ADMIN_TOKEN || '').trim() ||
+    (adminFile && readQuiet(adminFile)) ||
+    (env.MNEMOSYNE_API_TOKEN || '').trim() ||
+    (apiFile && readQuiet(apiFile)) ||
+    (home && (readQuiet(join(home, 'secrets', 'admin-token')) || readQuiet(join(home, 'secrets', 'api-token')))) ||
+    '';
   return token ? { authorization: `Bearer ${token}` } : {};
 }

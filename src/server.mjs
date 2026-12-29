@@ -161,7 +161,7 @@ import {
   createCollectionAndScope as qdrantCreateCollectionAndScope,
   listCollections as qdrantListCollections,
 } from "./collection-exists.mjs";
-import { isEmbeddedBackend, resolveEmbeddingConfig, resolveVectorBackend } from "./embedded/config.mjs";
+import { isEmbeddedBackend, readConfig, resolveEmbeddingConfig, resolveVectorBackend } from "./embedded/config.mjs";
 import { listCollections as embeddedListCollections } from "./embedded/engine.mjs";
 import { lookup as lookupLayers } from "./lookup.mjs";
 import { createScopeHealthCheck, healthStatus } from "./scope-health.mjs";
@@ -189,12 +189,15 @@ import {
   localPeerCheck,
   isProxiedRequest,
   noTokenWarning,
+  readAdminToken,
   readApiToken,
   resolveHost,
 } from "./api-auth.mjs";
 import {
   applyInstanceEnv,
   assertHomeFree,
+  assertLocalOnly,
+  localOnlyMark,
   authRequired,
   instanceRecord,
   prepareHome,
@@ -437,7 +440,7 @@ export function createMnemosyneServer(overrides = {}) {
   // listening, then hands both in; with no file nothing changes.
   const layerFile = overrides.layerFile !== undefined ? overrides.layerFile : loadLayerFile(process.env.MNEMOSYNE_HOME || null);
   const layerState = overrides.layerState || {};
-  const adminToken = overrides.adminToken !== undefined ? overrides.adminToken : process.env.MNEMOSYNE_ADMIN_TOKEN || "";
+  const adminToken = overrides.adminToken !== undefined ? overrides.adminToken : readAdminToken();
   const openRemember =
     overrides.openRemember !== undefined ? overrides.openRemember : isTruthyEnv(process.env.MNEMOSYNE_OPEN_REMEMBER);
   // PANT-1398: every route but /health, /healthz and the /ui shell needs the
@@ -1403,7 +1406,17 @@ if (isDirectRun()) {
     prep = prepareHome(instance);
     instance.vectorBackend = prep.vectorBackend.backend;
     // ...and on an unknown MNEMOSYNE_EMBEDDING_PROVIDER, before any recall can hit it.
-    if (instance.vectorBackend === "embedded") resolveEmbeddingConfig();
+    // (Only resolved for the embedded backend or a local-only instance, as before mn-06.)
+    const embedding =
+      instance.vectorBackend === "embedded" || localOnlyMark(instance.home) ? resolveEmbeddingConfig() : null;
+    // mn-06 (mnemosyne#101): an instance marked local-only never starts with
+    // a hosted embedder, a hosted vector host or a non-loopback bind.
+    const cfg = readConfig();
+    const localOnly = assertLocalOnly(instance, {
+      embedding,
+      vectorHosts: [cfg && cfg.qdrant_url, process.env.QDRANT_URL],
+    });
+    if (localOnly) console.log(`[mnemosyne] local-only (${localOnly}): loopback bind, local embedder and vector store`);
     if (instance.home) teeConsoleToFile(instance.paths.logFile);
     if (prep.seeded) {
       console.warn(
@@ -1476,7 +1489,7 @@ if (isDirectRun()) {
     if (!readApiToken()) {
       console.warn(noTokenWarning(HOST));
     }
-    if (!process.env.MNEMOSYNE_ADMIN_TOKEN) {
+    if (!readAdminToken()) {
       console.warn("[mnemosyne] WARNING: MNEMOSYNE_ADMIN_TOKEN is not set; write routes accept loopback callers only");
     }
     if (isTruthyEnv(process.env.MNEMOSYNE_OPEN_REMEMBER)) {
