@@ -697,6 +697,56 @@ Smoke test (health + scopes + recall + remember round-trip):
 MNEMOSYNE_URL=http://127.0.0.1:8477 npm run smoke
 ```
 
+### Install an instance (`mnemosyne install`, mnemosyne#101 mn-06)
+
+One command makes a program's own instance: the home, its two tokens, a
+layer file and a user service that starts it on a loopback address.
+
+```bash
+bin/mnemosyne install --home ~/.gigradar/mnemosyne --program gigradar --port 8478
+bin/mnemosyne install --home ~/.sosia/mnemosyne --local-only     # see below
+bin/mnemosyne install --help
+```
+
+- **Home.** Config, `vectors/`, `logs/` as `--home` makes them, plus
+  `layers.json` (written only when missing: a `quick` and a `subject` layer
+  that `--program` may write, or your own with `--layer-file`) and
+  `install.json` (port, service name, local-only).
+- **Tokens.** `<home>/secrets/api-token` and `admin-token`, mode 0600 in a
+  0700 directory. They come from the secret store when you pass
+  `--api-token-file` / `--admin-token-file`, or `--tokens-from-env` (reads
+  `MNEMOSYNE_API_TOKEN` and `MNEMOSYNE_ADMIN_TOKEN`, as `with-secrets` or
+  Portunus inject them); a token already in the home is kept; otherwise one
+  is generated. The two must differ. No token is ever printed, and the
+  service file names none.
+- **Service.** A systemd user unit (`~/.config/systemd/user/<name>.service`,
+  or a launchd agent on macOS) that runs `node src/server.mjs --home H --host
+  127.0.0.1 --port P`, then `systemctl --user enable --now`. `--no-start`
+  only writes it. The name is `mnemosyne-<home folder name>` unless `--name`
+  says otherwise.
+- **Local address only.** `--host` takes a loopback address (127.0.0.1 by
+  default, or ::1); anything else is refused before a file is written.
+- **Run it twice.** The second run finds the same home and the same service
+  (by `install.json`, or by a unit whose ExecStart has that `--home`),
+  keeps the tokens and prints `nothing changed`. A different `--name` for an
+  installed home is refused, so one home never gets two services.
+
+**Tokens from the home.** When `MNEMOSYNE_HOME` (or `--home`) is set and no
+`MNEMOSYNE_API_TOKEN[_FILE]` / `MNEMOSYNE_ADMIN_TOKEN[_FILE]` is given, the
+server reads `<home>/secrets/api-token` and `admin-token`; env always wins.
+Clients do the same: `clientAuthHeader()` (JS) and `mnemosyneAuthHeader()`
+(TS) send the admin token, else the API token, from env or from
+`MNEMOSYNE_HOME`. So an installed instance needs a token on every call but
+`GET /health`, and a call from another machine cannot reach it at all.
+
+**Local-only.** `--local-only` marks the instance (in `install.json`, and
+`MNEMOSYNE_LOCAL_ONLY=1` in the unit; the env var wins when set). A marked
+instance refuses to start, exit 2, when it is bound to an address that is
+not loopback, when its embedder is hosted (the default OpenAI base, or any
+`MNEMOSYNE_EMBEDDING_BASE_URL` that is not loopback), or, on the swarm
+backend, when its Qdrant is not loopback. Use ollama on 127.0.0.1 or
+`MNEMOSYNE_EMBEDDING_PROVIDER=none`. `--no-local-only` clears the mark.
+
 ### Vector backend (`MNEMOSYNE_VECTOR_BACKEND`)
 
 PANT-2175 (mnemosyne#45). A standalone instance no longer needs Qdrant or
