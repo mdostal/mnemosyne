@@ -85,9 +85,11 @@ function searchLinks(dir, q, k) {
     if (!hasLinks) return [];
     const n = norm(q);
     const tail = likeEscape(n);
+    // mn-04 records who wrote a link; older stores have no writer column.
+    const hasWriter = db.prepare("SELECT 1 FROM pragma_table_info('links') WHERE name = 'writer'").get();
     return db
       .prepare(
-        `SELECT source AS "from", target AS "to", kind, since, level FROM links
+        `SELECT source AS "from", target AS "to", kind, since, level${hasWriter ? ", writer" : ""} FROM links
          WHERE lower(source) = @n OR lower(target) = @n
             OR lower(source) LIKE '%:' || @tail ESCAPE '\\' OR lower(target) LIKE '%:' || @tail ESCAPE '\\'
             OR lower(source) LIKE '%/' || @tail ESCAPE '\\' OR lower(target) LIKE '%/' || @tail ESCAPE '\\'

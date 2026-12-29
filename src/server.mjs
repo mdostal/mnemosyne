@@ -154,6 +154,7 @@ import {
 } from "../bin/graphify-bridge.mjs";
 import { readNote } from "./refs.mjs";
 import { peopleVectors } from "./people-vectors.mjs";
+import { forgetLinkEnd } from "./people.mjs";
 import { createSpaces, createSpacesHandler, isSpaceKeyBearer, parseSpacesPath } from "./spaces.mjs";
 import {
   collectionExists as qdrantCollectionExists,
@@ -541,7 +542,7 @@ export function createMnemosyneServer(overrides = {}) {
   }
   function getSpacesHandler() {
     if (!spacesHandler) {
-      spacesHandler = createSpacesHandler({ adminToken, vectors, spaces: getSpaces(), apiGate, writeGate, send, readJson });
+      spacesHandler = createSpacesHandler({ adminToken, vectors, spaces: getSpaces(), apiGate, writeGate, send, readJson, layerFile });
     }
     return spacesHandler;
   }
@@ -975,6 +976,16 @@ export function createMnemosyneServer(overrides = {}) {
           if (layerDenied) return send(res, ...layerDenied);
         }
         const result = await forgetLinkFn(b.link);
+        // mn-04: a forgotten end leaves no link behind in any links layer.
+        if (layerFile && typeof b.link === "string") {
+          const spaces = getSpaces();
+          let removed = 0;
+          for (const layer of layerFile.layers.filter((l) => l.store === "spaces")) {
+            const space = spaces.list().find((sp) => sp.name === layer.space);
+            if (space) removed += forgetLinkEnd(spaces.dirOf(space.id), b.link);
+          }
+          result.links_removed = removed;
+        }
         return send(res, 200, { ...result, took_ms: Date.now() - t0 });
       }
 

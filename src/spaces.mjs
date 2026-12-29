@@ -24,6 +24,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import { homedir } from "node:os";
 import path from "node:path";
 import { peopleRequest, LEVEL_RE } from "./people.mjs";
+import { requestWriter } from "./layer-file.mjs";
 
 /** Every space key starts with this, so the gate can tell one from any other bearer. */
 export const SPACE_KEY_PREFIX = "mnsk_";
@@ -238,7 +239,7 @@ export function parseSpacesPath(pathname) {
  * src/server.mjs); `send(res, status, body)` and `readJson(req)` its helpers.
  * Returns an async (req, res, url) -> handled function.
  */
-export function createSpacesHandler({ adminToken, vectors, spaces, apiGate, writeGate, send, readJson }) {
+export function createSpacesHandler({ adminToken, vectors, spaces, apiGate, writeGate, send, readJson, layerFile = null }) {
   const queues = new Map();
   const NOT_FOUND = { error: "not found", code: "not_found" };
 
@@ -313,12 +314,29 @@ export function createSpacesHandler({ adminToken, vectors, spaces, apiGate, writ
         }
       }
       const dir = spaces.dirOf(grant.space);
+      // mn-04: a space the layer file names as a links layer takes that
+      // layer's link kinds (any pair of them) and records the writer, which
+      // must be one the layer names. Other spaces (Cardea) are unchanged.
+      const spaceName = spaces.get(grant.space)?.name;
+      const layer = links && layerFile
+        ? layerFile.layers.find((l) => l.store === "spaces" && l.space === spaceName) || null
+        : null;
+      const writer = layer ? requestWriter(req, body) : "";
+      if (layer && req.method !== "GET" && !layer.writers.includes(writer)) {
+        return send(res, 403, {
+          error: writer
+            ? `writer ${JSON.stringify(writer)} may not write layer ${layer.name} (writers: ${layer.writers.join(", ")})`
+            : `layer ${layer.name} needs a writer (body "writer" or X-Mnemosyne-Writer); allowed: ${layer.writers.join(", ")}`,
+          code: writer ? "writer_not_allowed" : "writer_required",
+          layer: layer.name,
+        });
+      }
       // Serialize changes and forget across async embedding/Qdrant calls in this space.
       const current = () => grant.admin || spaces.resolveKey(bearerOf(req));
       const run = async () => {
         if (!current()) return [401, { error: "revoked key" }];
         const backend = { ...vectors, remote: vectors.forSpace(grant.space), current };
-        return peopleRequest(dir, grant, req.method, parsed.rest, url.searchParams, body, backend);
+        return peopleRequest(dir, grant, req.method, parsed.rest, url.searchParams, body, backend, layer, writer || null);
       };
       const task = (queues.get(dir) ?? Promise.resolve()).then(run, run);
       queues.set(dir, task);
