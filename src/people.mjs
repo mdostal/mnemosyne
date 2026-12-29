@@ -1,6 +1,7 @@
 // People live exclusively in the directory selected by the space registry.
 import { initSearch, indexPerson, removeSearch, searchPerson } from "./people-search.mjs";
 import Database from "better-sqlite3";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 export const LEVEL_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -26,6 +27,10 @@ async function openPeopleDb(dir, backend, operation) {
       );
       CREATE INDEX IF NOT EXISTS person_day ON conversations(person, day);
     `);
+    // mn-04: who wrote a link (layer spaces); older stores gain the column.
+    if (!db.prepare("SELECT 1 FROM pragma_table_info('links') WHERE name = 'writer'").get()) {
+      db.exec("ALTER TABLE links ADD COLUMN writer TEXT");
+    }
     initSearch(db, backend.endpoint);
     return await operation(db);
   } catch (error) {
@@ -100,25 +105,65 @@ function nodeType(node) {
   return match[1];
 }
 
+function refused(message) {
+  throw Object.assign(new Error(message), { status: 400, expose: true });
+}
+
+// mn-04: in a space the layer file names, a node is `program:kind/id` (a link,
+// as notes are saved) or `kind:id`, and its kind must be one the layer names.
+const LAYER_NODE_RE = /^(?:([A-Za-z0-9_-]{1,64}):)?([A-Za-z0-9_-]{1,64})[/:]([^\0]{1,256})$/u;
+export function layerNodeKind(node, layer) {
+  if (typeof node !== "string" || !node.isWellFormed()) refused("a link end must be a string");
+  const m = LAYER_NODE_RE.exec(node);
+  // `kind:id` has no program; `program:kind/id` has one; `a:b:c` is neither.
+  const ok = m && (m[1] ? node.startsWith(`${m[1]}:${m[2]}/`) : node.startsWith(`${m[2]}:`));
+  if (!ok || m[3] === "." || m[3] === "..") {
+    refused(`link end ${JSON.stringify(node)} must look like program:kind/id or kind:id`);
+  }
+  if (!layer.link_kinds.includes(m[2])) {
+    refused(`link kind ${JSON.stringify(m[2])} is not named by layer ${layer.name} in the layer file ` +
+      `(allowed: ${layer.link_kinds.join(", ") || "none"})`);
+  }
+  return m[2];
+}
+
 // Nodes are just endpoints. Deleting the last edge leaves no node to scrub.
-function linkRequest(db, grant, method, params, body) {
+// `layer` is the layer-file layer this space holds (mn-04), or null for a
+// space the file does not name (Cardea): those keep their fixed pairs.
+function linkRequest(db, grant, method, params, body, layer = null, writer = null) {
+  const kindOf = layer ? (node) => layerNodeKind(node, layer) : nodeType;
   if (method === "GET") {
     const node = params.get("node");
     if (!node && !grant.admin) return [403, { error: "node required" }];
-    if (node !== null) nodeType(node);
+    if (node !== null) kindOf(node);
     const levels = grant.admin ? null : JSON.stringify(grant.read_levels);
-    const links = db.prepare(`SELECT source AS "from", target AS "to", kind, since, level
+    const cols = layer ? `, writer` : "";
+    const links = db.prepare(`SELECT source AS "from", target AS "to", kind, since, level${cols}
       FROM links WHERE (@node IS NULL OR source = @node OR target = @node)
       AND (@levels IS NULL OR level IN (SELECT value FROM json_each(@levels)))
       ORDER BY source, target, kind, level`).all({ node, levels });
     return [200, { links }];
   }
   if (method !== "POST" && method !== "DELETE") return missing;
-  const { from, to, kind, level, since } = body ?? {};
-  const pair = [nodeType(from), nodeType(to)].sort().join("-");
-  if (!["company-person", "file-person", "conversation-person", "company-file"].includes(pair) ||
-      typeof kind !== "string" || !LEVEL_RE.test(kind) ||
-      typeof level !== "string" || !LEVEL_RE.test(level)) badRequest();
+  const { from, to, kind, level, since, node } = body ?? {};
+  // mn-04: forget an end. Every link to or from it goes, so none remains.
+  if (layer && method === "DELETE" && node !== undefined && from === undefined && to === undefined) {
+    kindOf(node);
+    if (!grant.admin) return forbidden;
+    const { changes } = db.prepare("DELETE FROM links WHERE source = ? OR target = ?").run(node, node);
+    return [200, { node, removed: changes }];
+  }
+  if (layer) {
+    kindOf(from);
+    kindOf(to);
+    if (typeof kind !== "string" || !LEVEL_RE.test(kind) ||
+        typeof level !== "string" || !LEVEL_RE.test(level)) badRequest();
+  } else {
+    const pair = [nodeType(from), nodeType(to)].sort().join("-");
+    if (!["company-person", "file-person", "conversation-person", "company-file"].includes(pair) ||
+        typeof kind !== "string" || !LEVEL_RE.test(kind) ||
+        typeof level !== "string" || !LEVEL_RE.test(level)) badRequest();
+  }
   if (!grant.admin && !grant.write_levels.includes(level)) return forbidden;
 
   // Preserve the caller's orientation but match the same edge either way.
@@ -134,15 +179,32 @@ function linkRequest(db, grant, method, params, body) {
     if (db.prepare("SELECT 1 FROM links WHERE " + match).get(edge)) {
       return [409, { error: "link already exists" }];
     }
-    db.prepare("INSERT INTO links(source,target,kind,level,since) VALUES (?,?,?,?,?)")
-      .run(from, to, kind, level, since);
-    return [201, { ...edge, since }];
+    db.prepare("INSERT INTO links(source,target,kind,level,since,writer) VALUES (?,?,?,?,?,?)")
+      .run(from, to, kind, level, since, layer ? writer : null);
+    return [201, { ...edge, since, ...(layer && writer ? { writer } : {}) }];
   }).immediate();
 }
 
-export function peopleRequest(dir, grant, method, rest, params, body, backend) {
+/**
+ * mn-04: drops every link to or from `node` in one space's store (used by
+ * POST /forget {link} so a forgotten note leaves no link behind). A space
+ * that never stored a link has nothing to drop. Returns the count removed.
+ */
+export function forgetLinkEnd(dir, node) {
+  const file = path.join(dir, "people.sqlite");
+  if (!existsSync(file)) return 0;
+  const db = new Database(file);
+  try {
+    if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'links'").get()) return 0;
+    return db.prepare("DELETE FROM links WHERE source = ? OR target = ?").run(node, node).changes;
+  } finally {
+    db.close();
+  }
+}
+
+export function peopleRequest(dir, grant, method, rest, params, body, backend, layer = null, writer = null) {
   const withPeopleDb = operation => openPeopleDb(dir, backend, operation);
-  if (rest[0] === "links") return withPeopleDb(db => linkRequest(db, grant, method, params, body));
+  if (rest[0] === "links") return withPeopleDb(db => linkRequest(db, grant, method, params, body, layer, writer));
   const [, rawPerson, resource, rawKey] = rest;
   if (rest.length === 2 && method === "DELETE") {
     if (!grant.admin && !grant.write_levels.length) return forbidden;
