@@ -1,0 +1,33 @@
+{
+  "owner": "owner",
+  "programs": ["gigradar", "suada", "sosia"],
+  "layers": [
+    {
+      "name": "quick",
+      "level": "quick",
+      "description": "Names of jobs, companies and skills; words only, tried first",
+      "writers": ["gigradar"],
+      "link_kinds": ["job", "company", "skill"]
+    },
+    {
+      "name": "jobs-skills",
+      "level": "subject",
+      "description": "A short summary and the link for each job, company and skill",
+      "writers": ["gigradar"],
+      "link_kinds": ["job", "company", "skill"]
+    },
+    {
+      "name": "links",
+      "level": "links",
+      "description": "From, relation, to: skill -> project, job -> company",
+      "writers": ["gigradar"],
+      "link_kinds": ["job", "company", "skill", "project"]
+    },
+    {
+      "name": "record",
+      "level": "record",
+      "store": "program",
+      "description": "GigRadar's own database, opened by link"
+    }
+  ]
+}

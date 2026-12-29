@@ -399,6 +399,59 @@ alongside the existing `provenance.layer` (`"vector"` | `"file"`, unchanged).
 successful call. `opts.escalate` and the vector-error `provenance.degraded`
 marker behavior are unchanged.
 
+### Layer file (`<home>/layers.json`, mnemosyne#101 mn-02)
+
+A program's own instance (GigRadar, the twin) names its layers in one file in
+its home, `<home>/layers.json`. It replaces the two GigRadar layer lists that
+disagreed (`mnemosyne.layers.yaml` in GigRadar and
+`plugin/examples/gigradar.layers.yaml` here); see
+`docs/examples/gigradar.layers.json`. Adding a level, or moving one level to
+another store, is a change to this file, not to a program.
+
+```json
+{
+  "owner": "owner",
+  "programs": ["gigradar", "suada"],
+  "layers": [
+    { "name": "quick",       "level": "quick",   "writers": ["gigradar"], "link_kinds": ["job", "skill"] },
+    { "name": "jobs-skills", "level": "subject", "writers": ["gigradar"], "link_kinds": ["job", "skill"] },
+    { "name": "links",       "level": "links",   "writers": ["gigradar"], "link_kinds": ["skill", "project"] },
+    { "name": "record",      "level": "record",  "store": "program" }
+  ]
+}
+```
+
+| field | meaning |
+|---|---|
+| `name` | the layer; for a notes layer also its scope. Letters, digits, `-`, `_` only (a link is `program:kind/id`, so no `:` or `/`) |
+| `level` | `quick` (words), `subject` (meaning plus words), `links` (from, relation, to), `record` (the program's own database) |
+| `store` | `notes` for quick/subject (default), `spaces` for links (default), `program` for record (nothing stored here) |
+| `collection` | notes layers: the collection (default: the layer name, under the instance's prefix) |
+| `space` | links layers: the space name (default: the layer name) |
+| `writers` | plain names of the programs that may write it; required except for `record` |
+| `link_kinds` | the `kind` parts of the links it holds |
+| `owner`, `programs` (top level) | the person the instance belongs to and our own programs, as plain names |
+
+The order of `layers` is the lookup order.
+
+- **At start** the server reads the file. A bad file stops it (exit 2) with one
+  line naming the field, the value and what is allowed, e.g.
+  `layers[0] name "gigradar:jobs-skills" is not allowed: use only letters, digits, '-' and '_'`.
+  Then every layer is created: a `[scopes]` entry in `config.toml` for each
+  notes layer and a space for each links layer. Existing ones are kept, so a
+  restart creates nothing twice.
+- **`GET /health`** gains `layers: [{name, level, store, collection | space, space_id, writers, link_kinds, exists}]`.
+- **Writes to a layer** (`POST /remember`, `POST /remember/batch`, `POST /forget`)
+  name the writer: body `"writer": "gigradar"` or header `X-Mnemosyne-Writer`.
+  No writer, or one the layer does not list, is refused with 403
+  (`writer_required` / `writer_not_allowed`) and nothing is stored. A batch
+  touching several layers is refused whole if any of them refuses the writer.
+  This sits behind the usual write gate (admin token or loopback): it keeps
+  programs sharing one instance out of each other's layers, it does not
+  replace the token.
+- Scopes that are not layers keep today's rules, and **with no file nothing
+  changes** (no `layers` in `/health`, no writer needed).
+
 ### Save by link (`link`, mnemosyne#101 mn-01)
 
 A program that owns its own keys (GigRadar, Sosia; links look like
