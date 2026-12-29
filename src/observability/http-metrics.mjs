@@ -16,11 +16,11 @@
 //   mnemosyne_scope_missing{scope}    gauge: 1 if the latest request naming
 //                                     this scope found it unconfigured, else 0
 //
-// op: recall | remember | grep | reindex. outcome: ok | empty | error.
+// op: recall | remember | grep | reindex | forget. outcome: ok | empty | error.
 // `scope` is caller input, so distinct scope labels are capped (maxScopes);
 // anything past the cap is folded into scope="__other__".
 
-export const OPS = ["recall", "remember", "grep", "reindex"];
+export const OPS = ["recall", "remember", "grep", "reindex", "forget"];
 export const OUTCOMES = ["ok", "empty", "error"];
 export const DEFAULT_SCOPE_LABEL = "default";
 export const OVERFLOW_SCOPE_LABEL = "__other__";

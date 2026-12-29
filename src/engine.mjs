@@ -17,7 +17,7 @@ import { promisify } from "node:util";
 import { writeFile, mkdir, readFile, rename, stat, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   autoDetectWriteContext,
@@ -478,23 +478,15 @@ async function writeNewNoteFile(base, content) {
   throw new Error(`could not allocate a unique note file name for ${base}`);
 }
 
-export async function remember(text, scope, opts = {}) {
-  if (!text || !String(text).trim()) {
-    const err = new Error("text is required");
-    err.status = 400;
-    throw err;
-  }
-  const m = await scopeMap();
-  const useScope = scope || "personal";
-  const collection = m.scopes[useScope];
-  if (!collection) {
-    const err = new Error(
-      `unknown scope '${useScope}'. known: ${Object.keys(m.scopes).join(", ")}`
-    );
-    err.status = 400;
-    throw err;
-  }
+function badRequest(message, status = 400) {
+  const err = new Error(message);
+  err.status = status;
+  return err;
+}
 
+// Flight status + source_ref for a write: both explicit, or auto-detected
+// from the caller's git cwd (la-04). Shared by remember() and rememberBatch().
+async function resolveWriteContext(opts) {
   const explicitStatus = opts.status;
   const explicitSourceRef = opts.sourceRef || opts.source_ref;
   let status;
@@ -537,13 +529,194 @@ export async function remember(text, scope, opts = {}) {
       throw e;
     }
   }
+  return { status, sourceRef };
+}
+
+// ---- mn-01 (mnemosyne#101): save by link -----------------------------------
+// A caller that owns its own keys (GigRadar, Sosia: `program:kind/id`) sends
+// `link`. The note file is named from the link, so saving the same link again
+// overwrites that one file and re-indexes it with pruning: one note per link,
+// never an old version ranking beside the new one. forgetLink() removes the
+// file as well as the chunks, so neither recall nor a later reindex of the
+// notes folder can bring it back. Embedded backend only for now: the Qdrant
+// path has no way to drop a note's points and refuses a link loudly.
+
+export const LINK_MAX_LENGTH = 512;
+
+/** Validates a caller's link; returns it trimmed, or throws 400. */
+export function validateLink(link) {
+  if (typeof link !== "string") throw badRequest("link must be a string");
+  const v = link.trim();
+  if (!v) throw badRequest("link must not be empty");
+  if (v.length > LINK_MAX_LENGTH) throw badRequest(`link is longer than ${LINK_MAX_LENGTH} characters`);
+  // eslint-disable-next-line no-control-regex
+  if (/[\s\u0000-\u001f\u007f]/.test(v)) throw badRequest("link must not contain spaces or control characters");
+  return v;
+}
+
+/** The note file a link is saved in: one file per link, named by its hash. */
+export function linkNoteFile(link) {
+  return path.join(notesDirPath(), `link-${createHash("sha256").update(link).digest("hex").slice(0, 40)}.md`);
+}
+
+function refuseLinkWithoutEmbedded() {
+  return badRequest(
+    "save-by-link needs the embedded backend (MNEMOSYNE_VECTOR_BACKEND=embedded or MNEMOSYNE_HOME): " +
+      "the Qdrant path cannot drop a note's old chunks yet, so a link would leave old versions behind",
+    501
+  );
+}
+
+function noteHeader(useScope, status, sourceRef, link) {
+  return (
+    `<!-- remembered via Mnemosyne @ ${new Date().toISOString()} scope=${useScope} ` +
+    `status=${status} branch=${sourceRef.branch} commit=${sourceRef.commit_sha ?? NO_COMMIT}` +
+    (link ? ` link=${encodeURIComponent(link)}` : "") +
+    ` -->\n`
+  );
+}
+
+// Writes a link's note file in place (temp file + rename, so a reader never
+// sees half a note). Returns {file, replaced}.
+async function writeLinkNoteFile(link, content) {
+  const file = linkNoteFile(link);
+  let replaced = false;
+  try {
+    await stat(file);
+    replaced = true;
+  } catch {
+    /* new link */
+  }
+  const tmp = `${file}.${randomBytes(4).toString("hex")}.tmp`;
+  await writeFile(tmp, content, "utf8");
+  await rename(tmp, file);
+  return { file, replaced };
+}
+
+function resolveWriteScope(m, scope) {
+  const useScope = scope || "personal";
+  const collection = m.scopes[useScope];
+  if (!collection) throw badRequest(`unknown scope '${useScope}'. known: ${Object.keys(m.scopes).join(", ")}`);
+  return { useScope, collection };
+}
+
+async function rememberByLink(text, link, useScope, collection, status, sourceRef) {
+  await mkdir(notesDirPath(), { recursive: true });
+  const { file, replaced } = await writeLinkNoteFile(link, noteHeader(useScope, status, sourceRef, link) + String(text) + "\n");
+  const s = embedded.store();
+  // Saved again under another scope: the old copy goes.
+  s.deleteSource(file, { exceptCollection: collection });
+  let res;
+  try {
+    res = await embedded.indexFiles(collection, [file], { prune: true });
+  } catch (e) {
+    const err = new Error(`write-through failed: embedded index errored, file kept at ${file} for recovery: ${e.message}`);
+    err.status = 500;
+    err.file = file;
+    throw err;
+  }
+  if (!(res.chunks_upserted > 0)) {
+    const err = new Error(`write-through failed: embedded store did not confirm chunks_upserted, file kept at ${file} for recovery`);
+    err.status = 500;
+    err.file = file;
+    throw err;
+  }
+  return {
+    remembered: true,
+    link,
+    replaced,
+    scope: useScope,
+    collection,
+    file,
+    chunks_upserted: res.chunks_upserted,
+    engine_output:
+      `embedded: ${replaced ? "replaced" : "saved"} ${link} as ${res.chunks_upserted} chunks in ${collection}` +
+      (res.embed_failures ? ` (${res.embed_failures} embed failures: stored lexical-only, backfilled on recall)` : ""),
+    embed_failures: res.embed_failures,
+    status,
+    source_ref: sourceRef,
+  };
+}
+
+/**
+ * forgetLink(link) — removes a note saved by link: its file and its chunks in
+ * every collection. Idempotent: an unknown link answers forgotten:false.
+ */
+export async function forgetLink(link) {
+  const v = validateLink(link);
+  if (!isEmbeddedBackend()) throw refuseLinkWithoutEmbedded();
+  const file = linkNoteFile(v);
+  let fileRemoved = false;
+  try {
+    await unlink(file);
+    fileRemoved = true;
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+  }
+  const s = embedded.store();
+  const chunksDeleted = s.deleteLink(v) + s.deleteSource(file);
+  return { link: v, forgotten: fileRemoved || chunksDeleted > 0, file_removed: fileRemoved, chunks_deleted: chunksDeleted };
+}
+
+export const BATCH_MAX_ENTRIES = Number(process.env.MNEMOSYNE_BATCH_MAX_ENTRIES || 5000);
+
+/**
+ * rememberBatch(entries, {status, sourceRef, cwd, defaultBranch}) — saves many
+ * notes by link in one call. Each entry is {link, text, scope?, tag?}. Every
+ * valid entry is saved; a bad one is named in `errors` ({index, link, error})
+ * and does not stop the rest. The write context (status/source_ref) is
+ * resolved once for the whole batch.
+ */
+export async function rememberBatch(entries, opts = {}) {
+  if (!Array.isArray(entries) || !entries.length) throw badRequest("entries must be a non-empty array");
+  if (entries.length > BATCH_MAX_ENTRIES) throw badRequest(`at most ${BATCH_MAX_ENTRIES} entries per call (got ${entries.length})`);
+  if (!isEmbeddedBackend()) throw refuseLinkWithoutEmbedded();
+  const m = await scopeMap();
+  const { status, sourceRef } = await resolveWriteContext(opts);
+  const errors = [];
+  const results = [];
+  const seen = new Map();
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    const rawLink = e && typeof e === "object" ? e.link : undefined;
+    try {
+      if (!e || typeof e !== "object" || Array.isArray(e)) throw badRequest("entry must be an object {link, text, scope?}");
+      const link = validateLink(e.link);
+      if (seen.has(link)) throw badRequest(`duplicate link: also at index ${seen.get(link)}`);
+      if (typeof e.text !== "string" || !e.text.trim()) throw badRequest("text is required");
+      const { useScope, collection } = resolveWriteScope(m, e.scope ?? opts.scope);
+      seen.set(link, i);
+      const r = await rememberByLink(e.text, link, useScope, collection, status, sourceRef);
+      results.push({ index: i, link, scope: useScope, replaced: r.replaced, chunks_upserted: r.chunks_upserted });
+    } catch (err) {
+      if (!err.status || err.status >= 500) console.error(`[mnemosyne] ERROR remember batch entry ${i}: ${err.message}`);
+      errors.push({ index: i, link: typeof rawLink === "string" ? rawLink : null, error: err.message });
+    }
+  }
+  return {
+    saved: results.length,
+    replaced: results.filter((r) => r.replaced).length,
+    failed: errors.length,
+    errors,
+    results,
+    status,
+    source_ref: sourceRef,
+  };
+}
+
+export async function remember(text, scope, opts = {}) {
+  if (!text || !String(text).trim()) throw badRequest("text is required");
+  const link = opts.link == null ? null : validateLink(opts.link);
+  if (link && !isEmbeddedBackend()) throw refuseLinkWithoutEmbedded();
+  const m = await scopeMap();
+  const { useScope, collection } = resolveWriteScope(m, scope);
+  const { status, sourceRef } = await resolveWriteContext(opts);
+  if (link) return rememberByLink(text, link, useScope, collection, status, sourceRef);
 
   await mkdir(notesDirPath(), { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const tag = (opts.tag || "note").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40);
-  const header =
-    `<!-- remembered via Mnemosyne @ ${new Date().toISOString()} scope=${useScope} ` +
-    `status=${status} branch=${sourceRef.branch} commit=${sourceRef.commit_sha ?? NO_COMMIT} -->\n`;
+  const header = noteHeader(useScope, status, sourceRef, null);
   const file = await writeNewNoteFile(`${stamp}-${tag}`, header + String(text) + "\n");
 
   if (isEmbeddedBackend()) {

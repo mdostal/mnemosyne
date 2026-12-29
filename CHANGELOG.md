@@ -6,6 +6,13 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Save by link** (mnemosyne#101 mn-01, PANT-3853) — `POST /remember` takes an
+  optional `link`; saving the same link again replaces the note instead of
+  adding a second one. `POST /remember/batch` saves many linked notes in one
+  call and names each bad entry; `POST /forget {link}` removes the note file
+  and its chunks so a reindex cannot bring it back. Embedded backend only; the
+  Qdrant path answers 501.
+
 - **Person records and conversations** (PANT-3187) — store exact JSON and
   dated conversations locally in each space, with separate read and write
   levels. Space request logs omit identifiers.

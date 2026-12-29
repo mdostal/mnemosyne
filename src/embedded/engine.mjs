@@ -18,6 +18,20 @@ const RRF_K = 60;
 const CANDIDATE_FACTOR = 4;
 const BACKFILL_LIMIT = Number(process.env.MNEMOSYNE_EMBEDDED_BACKFILL_LIMIT || 256);
 const HEADER_RE = /^<!--[\s\S]*?-->\s*/;
+// mn-01: remember() writes ` link=<uri-encoded link>` into a note's header
+// when the note was saved by link; reindex reads it back from the file.
+const LINK_HEADER_RE = /^<!--[^\n]*?\slink=(\S+)[^\n]*?-->/;
+
+/** The link a note file was saved under (from its header), or null. */
+export function linkFromNoteText(text) {
+  const m = LINK_HEADER_RE.exec(String(text));
+  if (!m) return null;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return null;
+  }
+}
 
 function httpError(status, message) {
   return Object.assign(new Error(message), { status });
@@ -89,6 +103,7 @@ async function backfill(s, collections, embedder) {
 
 function toHit(row, extra, s, radius) {
   const hit = {
+    ...(row.link ? { link: row.link } : {}),
     full_path: row.source,
     location: row.start_line != null ? `${row.source}:${row.start_line}-${row.end_line}` : row.source,
     chunk_index: row.chunk_index,
@@ -278,7 +293,11 @@ export async function indexFiles(collection, files, { prune = true } = {}) {
         }
       }
     }
-    chunksUpserted += s.writeSource(String(collection), file, chunks, { embedModel: embedder?.id ?? null, prune });
+    chunksUpserted += s.writeSource(String(collection), file, chunks, {
+      embedModel: embedder?.id ?? null,
+      prune,
+      link: linkFromNoteText(text),
+    });
     filesIndexed += 1;
   }
   const total = s.stats().find((c) => c.collection === String(collection));

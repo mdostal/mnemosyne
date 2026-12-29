@@ -399,6 +399,27 @@ alongside the existing `provenance.layer` (`"vector"` | `"file"`, unchanged).
 successful call. `opts.escalate` and the vector-error `provenance.degraded`
 marker behavior are unchanged.
 
+### Save by link (`link`, mnemosyne#101 mn-01)
+
+A program that owns its own keys (GigRadar, Sosia; links look like
+`program:kind/id`) sends `link` with `POST /remember`. The note is keyed by
+that link: it lives in one file, `<notes>/link-<sha256 prefix>.md`, and saving
+the same link again overwrites that file and re-indexes it, so recall finds
+one note with the new text, never an old version beside it. Saving it under
+another scope moves it. Hits from a linked note carry `link`.
+
+- `POST /remember/batch` `{entries:[{link, text, scope?}], scope?, status?, source_ref?}`
+  saves many notes in one call (up to `MNEMOSYNE_BATCH_MAX_ENTRIES`, default
+  5000). A bad entry does not stop the rest; the answer is
+  `{saved, replaced, failed, errors:[{index, link, error}], results}`. 422 when
+  every entry failed. Always behind the write gate.
+- `POST /forget` `{link}` deletes the note file and every chunk saved under the
+  link in every collection, so neither recall (meaning or word) nor a later
+  reindex of the notes folder brings it back. Forgetting an unknown link
+  answers `forgotten: false`.
+- Embedded backend only for now. On the swarm-memory/Qdrant path a request with
+  a link answers 501 and writes nothing. Without a link nothing changes.
+
 ### Bulk reindex
 
 For initial index builds or recovering a stale index — e.g. after adding a new
