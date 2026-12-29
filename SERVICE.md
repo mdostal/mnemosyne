@@ -544,6 +544,23 @@ The scan never follows a symlink (file or directory), skips dotfiles (`.env`,
 `.github`, and keeps only files whose real path is under `directory`
 (`src/index-guard.mjs`).
 
+#### In an instance home: a safe rebuild (mnemosyne#101 mn-05)
+
+When the service runs with `--home` / `MNEMOSYNE_HOME` on the embedded backend, a bulk reindex works differently:
+
+- **`directory` is required** and must sit inside the home. With no folder → `400 {code: "directory_required"}` and no job starts; a folder outside the home → 403. If `MNEMOSYNE_REINDEX_ROOTS` is unset, the home is the only root.
+- **It rebuilds, it doesn't add on top.** The job fills a new copy of the scope's collection from the folder, plus the scope's own remembered notes from `<home>/notes`. Notes remembered under another scope are left out. A note deleted from disk is therefore gone after the rebuild. Vectors of unchanged chunks are reused, not embedded again.
+- **Count check, then swap.** The new copy's count of sources must match `expected_count` (body, optional; default: the number of files the job planned). Only then does it replace the live copy, in one transaction. A count that differs means no swap: the job ends `failed`, and `rebuild: {swapped: false, expected, indexed, difference, missing}` shows the difference.
+- **Stopped half way** (crash, kill): the live copy is untouched and keeps answering. The leftover copy (`~rebuild~<collection>`) is never searched or listed, and the next rebuild drops it.
+
+```bash
+curl -sX POST localhost:8477/reindex -H "authorization: Bearer $ADMIN" \
+  -d '{"scope":"notes","directory":"'"$HOME_DIR"'/docs","expected_count":120}'
+curl -s localhost:8477/reindex/<job_id>   # ... "rebuild": {"swapped": true, "expected": 120, "indexed": 120}
+```
+
+Without a home, nothing changes.
+
 `directory` must sit under `MNEMOSYNE_REINDEX_ROOTS` (`:`-separated; unset
 means only the service's cwd), so set it to cover every checkout you reindex,
 including repos passed to `mnemosyne onboard`. A job never creates a missing
