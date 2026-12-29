@@ -567,13 +567,26 @@ function refuseLinkWithoutEmbedded() {
   );
 }
 
-function noteHeader(useScope, status, sourceRef, link) {
+function noteHeader(useScope, status, sourceRef, link, writer = null) {
   return (
     `<!-- remembered via Mnemosyne @ ${new Date().toISOString()} scope=${useScope} ` +
     `status=${status} branch=${sourceRef.branch} commit=${sourceRef.commit_sha ?? NO_COMMIT}` +
     (link ? ` link=${encodeURIComponent(link)}` : "") +
+    (writer ? ` writer=${encodeURIComponent(writer)}` : "") +
     ` -->\n`
   );
+}
+
+// mn-03: the writer a note is saved by is a plain name (the layer file's rule).
+const WRITER_NAME_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Validates an optional writer name; returns it or null, or throws 400. */
+export function validateWriter(writer) {
+  if (writer == null || writer === "") return null;
+  if (typeof writer !== "string" || !WRITER_NAME_RE.test(writer)) {
+    throw badRequest("writer must be a plain name: letters, digits, '-' and '_' (at most 64)");
+  }
+  return writer;
 }
 
 // Writes a link's note file in place (temp file + rename, so a reader never
@@ -600,9 +613,12 @@ function resolveWriteScope(m, scope) {
   return { useScope, collection };
 }
 
-async function rememberByLink(text, link, useScope, collection, status, sourceRef) {
+async function rememberByLink(text, link, useScope, collection, status, sourceRef, writer = null) {
   await mkdir(notesDirPath(), { recursive: true });
-  const { file, replaced } = await writeLinkNoteFile(link, noteHeader(useScope, status, sourceRef, link) + String(text) + "\n");
+  const { file, replaced } = await writeLinkNoteFile(
+    link,
+    noteHeader(useScope, status, sourceRef, link, writer) + String(text) + "\n"
+  );
   const s = embedded.store();
   // Saved again under another scope: the old copy goes.
   s.deleteSource(file, { exceptCollection: collection });
@@ -671,6 +687,7 @@ export async function rememberBatch(entries, opts = {}) {
   if (!Array.isArray(entries) || !entries.length) throw badRequest("entries must be a non-empty array");
   if (entries.length > BATCH_MAX_ENTRIES) throw badRequest(`at most ${BATCH_MAX_ENTRIES} entries per call (got ${entries.length})`);
   if (!isEmbeddedBackend()) throw refuseLinkWithoutEmbedded();
+  const writer = validateWriter(opts.writer);
   const m = await scopeMap();
   const { status, sourceRef } = await resolveWriteContext(opts);
   const errors = [];
@@ -686,7 +703,7 @@ export async function rememberBatch(entries, opts = {}) {
       if (typeof e.text !== "string" || !e.text.trim()) throw badRequest("text is required");
       const { useScope, collection } = resolveWriteScope(m, e.scope ?? opts.scope);
       seen.set(link, i);
-      const r = await rememberByLink(e.text, link, useScope, collection, status, sourceRef);
+      const r = await rememberByLink(e.text, link, useScope, collection, status, sourceRef, writer);
       results.push({ index: i, link, scope: useScope, replaced: r.replaced, chunks_upserted: r.chunks_upserted });
     } catch (err) {
       if (!err.status || err.status >= 500) console.error(`[mnemosyne] ERROR remember batch entry ${i}: ${err.message}`);
@@ -708,15 +725,16 @@ export async function remember(text, scope, opts = {}) {
   if (!text || !String(text).trim()) throw badRequest("text is required");
   const link = opts.link == null ? null : validateLink(opts.link);
   if (link && !isEmbeddedBackend()) throw refuseLinkWithoutEmbedded();
+  const writer = validateWriter(opts.writer);
   const m = await scopeMap();
   const { useScope, collection } = resolveWriteScope(m, scope);
   const { status, sourceRef } = await resolveWriteContext(opts);
-  if (link) return rememberByLink(text, link, useScope, collection, status, sourceRef);
+  if (link) return rememberByLink(text, link, useScope, collection, status, sourceRef, writer);
 
   await mkdir(notesDirPath(), { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const tag = (opts.tag || "note").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40);
-  const header = noteHeader(useScope, status, sourceRef, null);
+  const header = noteHeader(useScope, status, sourceRef, null, writer);
   const file = await writeNewNoteFile(`${stamp}-${tag}`, header + String(text) + "\n");
 
   if (isEmbeddedBackend()) {

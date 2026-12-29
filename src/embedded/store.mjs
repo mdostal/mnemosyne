@@ -88,6 +88,23 @@ export function ftsQuery(query) {
   return unique.length ? unique.map((t) => `"${t}"`).join(" OR ") : null;
 }
 
+/** The distinct word tokens of a text, lower-cased (the same tokens ftsQuery matches on). */
+export function wordTokens(text) {
+  return new Set(String(text).toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []);
+}
+
+/**
+ * mn-03: a word hit's score in [0, 1]: the share of the query's distinct
+ * words found in the text. It lets min_score cover word hits too, so one
+ * word that matches by chance does not make an unrelated note a hit.
+ */
+export function wordCoverage(query, text) {
+  const q = [...wordTokens(query)];
+  if (!q.length) return 0;
+  const t = wordTokens(text);
+  return q.filter((w) => t.has(w)).length / q.length;
+}
+
 export class EmbeddedStore {
   constructor(dir) {
     const Database = require("better-sqlite3");
@@ -139,6 +156,10 @@ export class EmbeddedStore {
     const cols = this.db.prepare("PRAGMA table_info(chunks)").all().map((c) => c.name);
     if (!cols.includes("link")) this.db.exec("ALTER TABLE chunks ADD COLUMN link TEXT");
     this.db.exec("CREATE INDEX IF NOT EXISTS chunks_link ON chunks (link)");
+    // mn-03: who saved the note (a plain name from the layer file), so a
+    // lookup hit can say whether the owner, one of our programs or an
+    // outsider wrote it.
+    if (!cols.includes("writer")) this.db.exec("ALTER TABLE chunks ADD COLUMN writer TEXT");
   }
 
   close() {
@@ -160,16 +181,16 @@ export class EmbeddedStore {
    * (a file that shrank); without it nothing else is touched.
    * Returns the number of chunks written.
    */
-  writeSource(collection, source, chunks, { embedModel = null, prune = true, link = null } = {}) {
+  writeSource(collection, source, chunks, { embedModel = null, prune = true, link = null, writer = null } = {}) {
     const now = new Date().toISOString();
     const select = this.db.prepare(
       "SELECT id, content_sha256, embed_model, embedding FROM chunks WHERE collection = ? AND source = ? AND chunk_index = ?"
     );
     const insert = this.db.prepare(`INSERT INTO chunks
-      (collection, source, chunk_index, start_line, end_line, text, content_sha256, indexed_at, embed_model, dim, embedding, link)
-      VALUES (@collection, @source, @chunk_index, @start_line, @end_line, @text, @sha, @now, @model, @dim, @embedding, @link)`);
+      (collection, source, chunk_index, start_line, end_line, text, content_sha256, indexed_at, embed_model, dim, embedding, link, writer)
+      VALUES (@collection, @source, @chunk_index, @start_line, @end_line, @text, @sha, @now, @model, @dim, @embedding, @link, @writer)`);
     const update = this.db.prepare(`UPDATE chunks SET start_line = @start_line, end_line = @end_line, text = @text,
-      content_sha256 = @sha, indexed_at = @now, embed_model = @model, dim = @dim, embedding = @embedding, link = @link WHERE id = @id`);
+      content_sha256 = @sha, indexed_at = @now, embed_model = @model, dim = @dim, embedding = @embedding, link = @link, writer = @writer WHERE id = @id`);
     const pruneStmt = this.db.prepare("DELETE FROM chunks WHERE collection = ? AND source = ? AND chunk_index >= ?");
 
     const tx = this.db.transaction(() => {
@@ -198,6 +219,7 @@ export class EmbeddedStore {
           dim: embedding ? embedding.length / 4 : null,
           embedding,
           link,
+          writer,
         };
         if (row) update.run({ ...params, id: row.id });
         else insert.run(params);
@@ -311,7 +333,7 @@ export class EmbeddedStore {
     const marks = ids.map(() => "?").join(",");
     const rows = this.db
       .prepare(
-        `SELECT id, collection, source, chunk_index, start_line, end_line, text, content_sha256, indexed_at, embed_model, link
+        `SELECT id, collection, source, chunk_index, start_line, end_line, text, content_sha256, indexed_at, embed_model, link, writer
          FROM chunks WHERE id IN (${marks})`
       )
       .all(...ids);

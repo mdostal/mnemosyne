@@ -162,6 +162,7 @@ import {
 } from "./collection-exists.mjs";
 import { isEmbeddedBackend, resolveEmbeddingConfig, resolveVectorBackend } from "./embedded/config.mjs";
 import { listCollections as embeddedListCollections } from "./embedded/engine.mjs";
+import { lookup as lookupLayers } from "./lookup.mjs";
 import { createScopeHealthCheck, healthStatus } from "./scope-health.mjs";
 import {
   checkLayerWriter,
@@ -691,6 +692,7 @@ export function createMnemosyneServer(overrides = {}) {
             "POST /remember/batch": "{entries:[{link, text, scope?}], scope?, status?, source_ref?, writer?} -> save many notes by link in one call; {saved, replaced, failed, errors:[{index, link, error}]}; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /forget": "{link, writer?} -> remove a note saved by link (file + every chunk), so neither recall nor reindex finds it; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /grep": "{query, scope?, hits?, escalate?, radius?} -> KEYWORD hits (exact-string, no embedder)",
+            "POST /lookup": "{query, hits?, min_score?} -> one lookup over the layer file's layers in its order (quick: words; subject: meaning+words; links: ids, admin token), stopping at the first exact match; hits carry layer, level, link, indexed_at, writer {name, kind: owner|program|outsider}; meaning {on, reason} says when meaning search was off; needs a layer file (409 otherwise) and the embedded backend",
             "POST /ingest": "{scope, docs:[{path, text, metadata?}], status?, source_ref?} -> chunked .md/.txt ingest into a client or repo scope, deduped by content hash; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /lanes": "{name, collection, ladder?} -> add-only atomic write of a new scope to config.toml; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /collections": "{scope} -> create a registered scope's Qdrant collection (additive, idempotent); needs MNEMOSYNE_ADMIN_TOKEN as a Bearer token",
@@ -843,6 +845,29 @@ export function createMnemosyneServer(overrides = {}) {
         return send(res, 200, { ...result, took_ms: Date.now() - t0 });
       }
 
+      // mn-03 (mnemosyne#101): one lookup across the layer file's layers.
+      if (route === "POST /lookup") {
+        if (!isEmbeddedBackend()) {
+          return send(res, 501, { error: "lookup needs the embedded backend (MNEMOSYNE_HOME or MNEMOSYNE_VECTOR_BACKEND=embedded)" });
+        }
+        const b = await readJson(req);
+        const m = await resolveScopes();
+        const spaces = layerFile && layerFile.layers.some((l) => l.store === "spaces") ? getSpaces() : null;
+        const result = await lookupLayers({
+          layerFile,
+          query: b.query,
+          hits: b.hits,
+          minScore: b.min_score,
+          scopes: m.scopes || {},
+          spaceDir: (name) => {
+            const sp = spaces?.list().find((x) => x.name === name);
+            return sp ? spaces.dirOf(sp.id) : null;
+          },
+          linksAllowed: Boolean(adminToken) && adminTokenMatches(req, adminToken),
+        });
+        return send(res, 200, { ...result, took_ms: Date.now() - t0 });
+      }
+
       if (route === "POST /recall") {
         const b = await readJson(req);
         meter.scope = b.scope;
@@ -907,6 +932,7 @@ export function createMnemosyneServer(overrides = {}) {
           status: b.status,
           sourceRef,
           ...(b.link != null ? { link: b.link } : {}),
+          writer: requestWriter(req, b) || null,
         });
         return send(res, 200, {
           ...result,
@@ -932,6 +958,7 @@ export function createMnemosyneServer(overrides = {}) {
           cwd: b.cwd,
           status: b.status,
           sourceRef: b.source_ref ?? b.sourceRef,
+          writer: requestWriter(req, b) || null,
         });
         meter.hits = result.saved;
         return send(res, result.saved > 0 || !result.failed ? 200 : 422, { ...result, took_ms: Date.now() - t0 });
