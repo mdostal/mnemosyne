@@ -3,6 +3,8 @@
 # Usage: bin/mnemosyne                         # start service (foreground)
 #        bin/mnemosyne [--home <dir>] [--host <addr>] [--port <n|0>] [--collection-prefix <p>]
 #                                              # one isolated instance per home (see SERVICE.md)
+#        bin/mnemosyne install --home <dir> [--port <n>] [--local-only] [--no-start] [--help]
+#                                              # home + tokens + layer file + user service, 127.0.0.1 only
 #        bin/mnemosyne reindex <scope> [--dir <path>] [--url <base-url>]
 #        bin/mnemosyne ingest --file <path> [--scope <scope>] [--tag <tag>] [--url <base-url>]
 #        bin/mnemosyne crawl <url> [--scope <scope>] [--tag <tag>] [--max-pages <n>] [--url-api <base-url>]
@@ -34,6 +36,13 @@ while [ -h "$SOURCE" ]; do
   [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE"
 done
 HERE="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+
+if [ "${1:-}" = "install" ]; then
+  shift
+  # mn-06 (mnemosyne#101): plain node; writes the home, its tokens, a default
+  # layer file and a user service (systemd/launchd) bound to 127.0.0.1.
+  exec node "$HERE/bin/mnemosyne-install.mjs" "$@"
+fi
 
 if [ "${1:-}" = "reindex" ]; then
   shift
@@ -100,7 +109,7 @@ if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ] || [ "${1:-}" = "version" ]
 fi
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
-  sed -n '2,14p' "$HERE/bin/mnemosyne" | sed 's/^# \{0,1\}//'
+  sed -n '2,16p' "$HERE/bin/mnemosyne" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 

@@ -174,6 +174,13 @@ env equivalents are `MNEMOSYNE_PORT`, `MNEMOSYNE_HOST` and
 `MNEMOSYNE_COLLECTION_PREFIX`. The API token rules (PANT-2074) apply
 unchanged. Details: [SERVICE.md, "Instances"](./SERVICE.md#instances---home---port---host---collection-prefix).
 
+To give a program its own instance as a service, run `bin/mnemosyne install
+--home <dir> --program <name>`: it makes the home, its API and admin tokens
+(0600, from the secret store or generated), a layer file and a user service
+on 127.0.0.1. Running it again changes nothing; `--local-only` makes the
+instance refuse to start with a hosted embedder. Details: [SERVICE.md,
+"Install an instance"](./SERVICE.md#install-an-instance-mnemosyne-install-mnemosyne101-mn-06).
+
 For [person records and conversations](./SERVICE.md#person-records-and-conversations),
 use a space key. Each install has a separate local SQLite file and each key
 grants read and write access by level.

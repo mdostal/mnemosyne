@@ -33,13 +33,51 @@
 // request; see hooks/lib/mnemo-client.mjs and bin/mnemosyne-skill-helper.mjs.
 
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { timingSafeEqual } from "node:crypto";
 
 export const DEFAULT_HOST = "127.0.0.1";
 
+// mn-06 (mnemosyne#101): `mnemosyne install` keeps an instance's tokens in
+// <home>/secrets/api-token and <home>/secrets/admin-token (mode 0600). With
+// nothing in the env, the server and every in-repo client that knows the home
+// (MNEMOSYNE_HOME) read them from there, so the installed service and its
+// clients agree without the token ever being typed or printed.
+export const SECRETS_DIR = "secrets";
+export const TOKEN_FILES = Object.freeze({ api: "api-token", admin: "admin-token" });
+
+/** <home>/secrets/<kind>-token, or "" with no home. */
+export function homeTokenPath(home, kind) {
+  const h = String(home || "").trim();
+  return h ? join(h, SECRETS_DIR, TOKEN_FILES[kind]) : "";
+}
+
+function readTokenFile(file, envName) {
+  let token;
+  try {
+    token = readFileSync(file, "utf8").trim();
+  } catch (e) {
+    throw new Error(`${envName}=${file} could not be read: ${e.code || e.message}`);
+  }
+  if (!token) throw new Error(`${envName}=${file} is empty`);
+  return token;
+}
+
+/** The home's token file for `kind`, or "" when it is missing or empty. */
+function readHomeToken(env, kind) {
+  const file = homeTokenPath(env.MNEMOSYNE_HOME, kind);
+  if (!file) return "";
+  try {
+    return readFileSync(file, "utf8").trim();
+  } catch {
+    return "";
+  }
+}
+
 /**
  * The API token from the environment: MNEMOSYNE_API_TOKEN, else the trimmed
- * contents of MNEMOSYNE_API_TOKEN_FILE. Returns "" when neither is set.
+ * contents of MNEMOSYNE_API_TOKEN_FILE, else <MNEMOSYNE_HOME>/secrets/api-token
+ * when it exists (mn-06). Returns "" when none is set.
  * Throws when MNEMOSYNE_API_TOKEN_FILE is set but unreadable or empty: a
  * configured-but-missing token must not silently fall back to "no token".
  */
@@ -47,15 +85,21 @@ export function readApiToken(env = process.env) {
   const direct = String(env.MNEMOSYNE_API_TOKEN || "").trim();
   if (direct) return direct;
   const file = String(env.MNEMOSYNE_API_TOKEN_FILE || "").trim();
-  if (!file) return "";
-  let token;
-  try {
-    token = readFileSync(file, "utf8").trim();
-  } catch (e) {
-    throw new Error(`MNEMOSYNE_API_TOKEN_FILE=${file} could not be read: ${e.code || e.message}`);
-  }
-  if (!token) throw new Error(`MNEMOSYNE_API_TOKEN_FILE=${file} is empty`);
-  return token;
+  if (file) return readTokenFile(file, "MNEMOSYNE_API_TOKEN_FILE");
+  return readHomeToken(env, "api");
+}
+
+/**
+ * The admin token: MNEMOSYNE_ADMIN_TOKEN, else MNEMOSYNE_ADMIN_TOKEN_FILE,
+ * else <MNEMOSYNE_HOME>/secrets/admin-token when it exists (mn-06).
+ * Throws when MNEMOSYNE_ADMIN_TOKEN_FILE is set but unreadable or empty.
+ */
+export function readAdminToken(env = process.env) {
+  const direct = String(env.MNEMOSYNE_ADMIN_TOKEN || "").trim();
+  if (direct) return direct;
+  const file = String(env.MNEMOSYNE_ADMIN_TOKEN_FILE || "").trim();
+  if (file) return readTokenFile(file, "MNEMOSYNE_ADMIN_TOKEN_FILE");
+  return readHomeToken(env, "admin");
 }
 
 /** The host to bind: MNEMOSYNE_HOST, default 127.0.0.1. */
@@ -200,7 +244,12 @@ export function createApiGate({ apiToken, adminToken, isLocalPeer }) {
  * token file; the server's 401/403 names what is missing.
  */
 export function clientAuthHeader(env = process.env) {
-  let token = String(env.MNEMOSYNE_ADMIN_TOKEN || "").trim();
+  let token = "";
+  try {
+    token = readAdminToken(env);
+  } catch {
+    token = "";
+  }
   if (!token) {
     try {
       token = readApiToken(env);

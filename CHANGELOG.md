@@ -6,6 +6,16 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Install an instance** (mnemosyne#101 mn-06, covers mnemosyne#100,
+  PANT-3853) — `mnemosyne install --home <dir>` makes the home, API and admin
+  tokens (`<home>/secrets/`, 0600; from the secret store with
+  `--api-token-file` / `--admin-token-file` / `--tokens-from-env`, else kept
+  or generated), a layer file and a systemd user service (launchd on macOS)
+  bound to a loopback address. Running it again changes nothing, and one home
+  gets one service. The server and clients read the tokens from
+  `MNEMOSYNE_HOME` when no token env is set. `--local-only` marks the
+  instance: it then refuses to start bound off loopback or with a hosted
+  embedder or vector store.
 - **Safe rebuild** (mnemosyne#101 mn-05, PANT-3853) — in an instance home,
   `POST /reindex` needs a folder inside the home (no folder used to index the
   service's cwd). The run fills a new copy of the collection, checks its count

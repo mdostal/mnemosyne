@@ -328,3 +328,88 @@ export function warnReservedPort(port) {
     ? `[mnemosyne] WARNING: port ${port} is reserved for the Multica frontend on this host; pick another --port`
     : "";
 }
+
+// --- local-only instances (mnemosyne#101 mn-06) -----------------------------
+//
+// An instance marked local-only keeps every byte on this machine: it binds a
+// loopback address and calls no hosted embedder or vector host. The mark is
+// MNEMOSYNE_LOCAL_ONLY=1, or `local_only: true` in <home>/install.json (what
+// `mnemosyne install --local-only` writes). Start stops (exit 2) and names
+// what is not local, instead of quietly sending notes to a hosted embedder.
+
+export const INSTALL_FILE = "install.json";
+
+function truthy(v) {
+  return /^(1|true|yes|on)$/i.test(String(v || "").trim());
+}
+
+/** <home>/install.json, or null when it is missing or unreadable. */
+export function readInstallRecord(home) {
+  if (!home) return null;
+  try {
+    return JSON.parse(readFileSync(path.join(home, INSTALL_FILE), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Whether this instance is marked local-only, and by what. */
+export function localOnlyMark(home, env = process.env) {
+  if (nonEmpty(env.MNEMOSYNE_LOCAL_ONLY)) {
+    return truthy(env.MNEMOSYNE_LOCAL_ONLY) ? "MNEMOSYNE_LOCAL_ONLY" : null;
+  }
+  const rec = readInstallRecord(home);
+  return rec && rec.local_only === true ? path.join(home, INSTALL_FILE) : null;
+}
+
+/** True when `url` points at this machine (a loopback host). A bad URL is not local. */
+export function isLoopbackUrl(url) {
+  try {
+    const host = new URL(String(url)).hostname.replace(/^\[|\]$/g, "");
+    return isLoopbackHost(host);
+  } catch {
+    return false;
+  }
+}
+
+function origin(url) {
+  try {
+    return new URL(String(url)).origin;
+  } catch {
+    return "(unparseable URL)";
+  }
+}
+
+/**
+ * What keeps a local-only instance from being local: [] when it is local.
+ * `embedding` is resolveEmbeddingConfig()'s result; `vectorHosts` are the
+ * Qdrant URLs in play (only checked on the swarm backend). Messages name the
+ * origin only, never a path or a key.
+ */
+export function localOnlyProblems({ host, embedding, vectorBackend, vectorHosts = [] }) {
+  const problems = [];
+  if (!isLoopbackHost(host)) problems.push(`it is bound to ${host}, not a loopback address`);
+  if (embedding && embedding.provider && embedding.provider !== "none" && !isLoopbackUrl(embedding.baseUrl)) {
+    problems.push(
+      `the ${embedding.provider} embedder at ${origin(embedding.baseUrl)} is hosted ` +
+        "(use a local one such as ollama at http://127.0.0.1:11434, or MNEMOSYNE_EMBEDDING_PROVIDER=none)"
+    );
+  }
+  if (vectorBackend === "swarm") {
+    for (const url of vectorHosts.filter(nonEmpty)) {
+      if (!isLoopbackUrl(url)) problems.push(`the vector host at ${origin(url)} is not on this machine`);
+    }
+  }
+  return problems;
+}
+
+/** Throws a usage error (exit 2 at start) when a local-only instance is not local. */
+export function assertLocalOnly(instance, { env = process.env, embedding, vectorHosts } = {}) {
+  const mark = localOnlyMark(instance.home, env);
+  if (!mark) return null;
+  const problems = localOnlyProblems({ host: instance.host, embedding, vectorBackend: instance.vectorBackend, vectorHosts });
+  if (problems.length) {
+    throw usageError(`this instance is marked local-only (${mark}) but ${problems.join("; and ")}; refusing to start`);
+  }
+  return mark;
+}
