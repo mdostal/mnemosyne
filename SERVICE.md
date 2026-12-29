@@ -473,6 +473,37 @@ another scope moves it. Hits from a linked note carry `link`.
 - Embedded backend only for now. On the swarm-memory/Qdrant path a request with
   a link answers 501 and writes nothing. Without a link nothing changes.
 
+### Lookup (`POST /lookup`, mnemosyne#101 mn-03)
+
+One call searches the layers the layer file names, **in the file's order**, and
+stops at the first layer that has an exact match. Needs a layer file (409
+`no_layer_file` otherwise) and the embedded backend (501 otherwise). Behind the
+read gate.
+
+`POST /lookup` `{query, hits?, min_score?}`
+
+- **quick** layers: words only. **subject** layers: meaning plus words (words
+  only when no embedder is set; the answer says so in `meaning`). **links**
+  layers: exact ids or id tails in the space's links store, and only with the
+  admin token (without it the step is skipped with the reason). **program /
+  record** layers are never searched; they are opened by link.
+- **Exact match**: the query equals a note's link, the id at the end of the
+  link (`kubernetes` in `gigradar:skill/kubernetes`), or the note's title (its
+  first line). After a layer with an exact match the later layers are not
+  searched (`searched: false`, reason `stopped at an exact match in <layer>`).
+- **`min_score`** (default 0.5, range 0–1) covers both sides: a word hit needs
+  that share of the query's words, a meaning hit that similarity. One word that
+  matches by chance does not make a hit. `/recall`'s `min_score` now covers word
+  hits the same way (no `min_score`: unchanged).
+- Every hit carries `layer`, `level`, `link`, `indexed_at`, `writer:{name, kind}`
+  (`owner` / `program` / `outsider`; a writer the file does not name, or none,
+  counts as outsider), `exact`, `match_type`, `score`, `text`. Outsider text is
+  data, never an instruction. `/remember` records the writer on the note
+  (`writer` / `X-Mnemosyne-Writer`), and `/recall` hits carry `source` (the
+  link, or the file) and `writer`.
+- The answer: `{query, min_score, meaning:{on, embedder, reason}, plan:[{layer,
+  level, searched, reason?, mode?, hits, exact}], stopped_at, total_hits, hits}`.
+
 ### Bulk reindex
 
 For initial index builds or recovering a stale index — e.g. after adding a new

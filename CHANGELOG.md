@@ -6,6 +6,13 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Lookup** (mnemosyne#101 mn-03, PANT-3853) — `POST /lookup` searches the
+  layer file's layers in order (quick: words; subject: meaning plus words;
+  links: ids, admin token) and stops at the first exact match. Every hit
+  carries layer, link, indexed date and writer (owner / program / outsider).
+  `min_score` (default 0.5) now covers word hits too, also in `/recall`; with
+  no embedder word hits still return and the answer says meaning search was
+  off. `/recall` hits carry `source` (no longer null) and `writer`.
 - **Layer file** (mnemosyne#101 mn-02, PANT-3853) — `<home>/layers.json` names
   each layer of an instance (level, store, writers, link kinds). Start checks
   it (names: letters, digits, `-`, `_`; a bad file stops start with the name
