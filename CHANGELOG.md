@@ -6,6 +6,12 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Layer file** (mnemosyne#101 mn-02, PANT-3853) — `<home>/layers.json` names
+  each layer of an instance (level, store, writers, link kinds). Start checks
+  it (names: letters, digits, `-`, `_`; a bad file stops start with the name
+  and the rule), creates every layer, and `/health` lists them. Writes to a
+  layer need a writer the file names (`writer` / `X-Mnemosyne-Writer`). No
+  file: nothing changes.
 - **Save by link** (mnemosyne#101 mn-01, PANT-3853) — `POST /remember` takes an
   optional `link`; saving the same link again replaces the note instead of
   adding a second one. `POST /remember/batch` saves many linked notes in one

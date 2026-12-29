@@ -1098,6 +1098,31 @@ export async function addLane(name, collection, ladder) {
   return withConfigLock(() => writeLane(name, collection, ladderArr));
 }
 
+/**
+ * mn-02 (mnemosyne#101): makes sure a layer's scope is in config.toml at
+ * start. Keeps an existing mapping (returns its collection); otherwise adds
+ * `name -> collection` the same way POST /lanes does. Layer names follow the
+ * layer file's rule (letters, digits, '-', '_'), which also allows a leading digit.
+ */
+export async function ensureLayerScope(name, collection) {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(name))) {
+    throw badRequest("invalid layer name: use only letters, digits, '-' and '_'");
+  }
+  if (!COLLECTION_NAME_RE.test(String(collection))) {
+    throw badRequest("invalid collection name: must start with a letter and contain only letters, digits, '-' or '_'");
+  }
+  return withConfigLock(async () => {
+    const configPath = defaultConfigPath();
+    const text = await readFile(configPath, "utf8");
+    if (tableKeys(text, "scopes").includes(String(name))) {
+      _scopeMap = null;
+      const m = await scopeMap();
+      return { added: false, name: String(name), collection: m.scopes[String(name)] };
+    }
+    return writeLane(String(name), String(collection), undefined);
+  });
+}
+
 async function writeLane(name, collection, ladderArr) {
   const configPath = defaultConfigPath();
   const original = await readFile(configPath, "utf8");
