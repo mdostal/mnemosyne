@@ -421,7 +421,15 @@ async function linkNoteScope(link) {
 }
 
 export function createMnemosyneServer(overrides = {}) {
-  const reindexRoots = overrides.reindexRoots || parseReindexRoots(process.env.MNEMOSYNE_REINDEX_ROOTS);
+  // mn-05 (mnemosyne#101): an instance home only reindexes folders inside
+  // itself, and a reindex there is a safe rebuild (new copy, count check,
+  // swap). With no MNEMOSYNE_REINDEX_ROOTS the home is the only root.
+  const instanceHome = overrides.home !== undefined ? overrides.home : process.env.MNEMOSYNE_HOME || null;
+  const reindexRoots =
+    overrides.reindexRoots ||
+    (instanceHome && !String(process.env.MNEMOSYNE_REINDEX_ROOTS || "").trim()
+      ? [path.resolve(instanceHome)]
+      : parseReindexRoots(process.env.MNEMOSYNE_REINDEX_ROOTS));
   const repoScopes = overrides.repoScopes || parseRepoScopes(process.env.MNEMOSYNE_REPO_SCOPES);
   const resolveScopes = overrides.scopeMap || scopeMap;
   // mn-02 (mnemosyne#101): the instance's layer file (<home>/layers.json),
@@ -566,7 +574,15 @@ export function createMnemosyneServer(overrides = {}) {
   // Shared by POST /reindex and POST /events/repo-merged: resolve the scope's
   // collection (400 if unknown), gate the directory on the allowed roots
   // (403), then start — or join — the scope's job.
-  async function startReindexJob(scope, requestedDirectory, trigger) {
+  async function startReindexJob(scope, requestedDirectory, trigger, { expectedCount = null } = {}) {
+    // mn-05: in a home, no folder means no reindex (it used to index the
+    // service's cwd), and the folder must sit inside the home.
+    if (instanceHome && !requestedDirectory) {
+      throw Object.assign(
+        new Error(`directory is required: this instance (home ${instanceHome}) only reindexes a folder inside its home`),
+        { status: 400, code: "directory_required" }
+      );
+    }
     const m = await resolveScopes();
     const collection = m.scopes[scope];
     if (!collection) {
@@ -574,8 +590,15 @@ export function createMnemosyneServer(overrides = {}) {
       err.status = 400;
       throw err;
     }
-    const directory = await resolveAllowedDirectory(requestedDirectory, reindexRoots);
-    const { job, deduplicated, done } = reindexJobs.start({ scope, collection, directory, trigger });
+    let directory = await resolveAllowedDirectory(requestedDirectory, reindexRoots);
+    if (instanceHome) {
+      directory = await resolveAllowedDirectory(directory, [path.resolve(instanceHome)]).catch((e) => {
+        if (e.status === 403) e.message = `directory '${directory}' is outside this instance's home (${instanceHome})`;
+        throw e;
+      });
+    }
+    const options = instanceHome ? { rebuild: true, ...(expectedCount != null ? { expectedCount } : {}) } : null;
+    const { job, deduplicated, done } = reindexJobs.start({ scope, collection, directory, trigger, options });
     // Count each run once, when it finishes (a deduplicated call joined a run
     // that's already counted). `done` never rejects.
     if (!deduplicated) {
@@ -705,7 +728,7 @@ export function createMnemosyneServer(overrides = {}) {
             "GET /graph/deps/:node": "?depth= -> forward closure: what :node depends on",
             "POST /index": "{collection, paths[]} -> TARGETED: swarm-memory index <collection> <paths...> (default pruning, never --no-prune), synchronous; paths under MNEMOSYNE_REINDEX_ROOTS, symlinks and dotfiles skipped; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /cache/refresh": "clears ONLY the in-memory config cache (local, zero subprocesses, zero external state)",
-            "POST /reindex": "{scope, directory?} -> BULK (re)index a directory under MNEMOSYNE_REINDEX_ROOTS; 202 {job_id, scope, status}, deduped per scope; needs MNEMOSYNE_ADMIN_TOKEN",
+            "POST /reindex": "{scope, directory?, expected_count?} -> BULK (re)index a directory under MNEMOSYNE_REINDEX_ROOTS; in an instance home the directory is required, must be inside the home, and the run is a safe rebuild (new copy, count check against expected_count, swap); 202 {job_id, scope, status}, deduped per scope; needs MNEMOSYNE_ADMIN_TOKEN",
             "GET /reindex": "recent reindex jobs, newest first (in memory)",
             "GET /reindex/:job_id": "job status: running|succeeded|failed, files_scanned, files_indexed, errors, started_at, finished_at",
             [`POST ${DEFAULT_EVENTS_PATH}`]:
@@ -1144,8 +1167,15 @@ export function createMnemosyneServer(overrides = {}) {
         // Reindex can take minutes: the request returns 202 with a job_id at
         // once and the caller polls GET /reindex/:job_id for the outcome.
         const directory = b.directory ? String(b.directory) : undefined;
+        let expectedCount = null;
+        if (b.expected_count !== undefined && b.expected_count !== null) {
+          expectedCount = Number(b.expected_count);
+          if (!Number.isInteger(expectedCount) || expectedCount < 0) {
+            throw Object.assign(new Error("expected_count must be a whole number >= 0"), { status: 400 });
+          }
+        }
         meter.scopeMissing = await isScopeMissing(b.scope);
-        return send(res, 202, await startReindexJob(String(b.scope), directory, { type: "api" }));
+        return send(res, 202, await startReindexJob(String(b.scope), directory, { type: "api" }, { expectedCount }));
       }
 
       if (route === "GET /reindex") {
@@ -1270,7 +1300,7 @@ export function createMnemosyneServer(overrides = {}) {
           req.resume();
         });
       }
-      return send(res, status, { error: String(e.message || e), route });
+      return send(res, status, { error: String(e.message || e), ...(e.code && typeof e.code === "string" && status < 500 ? { code: e.code } : {}), route });
     }
   });
 }
