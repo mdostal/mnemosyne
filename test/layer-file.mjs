@@ -116,6 +116,8 @@ try {
     bad({ layers: [{ name: "q", level: "quick", store: "spaces", writers: ["g"] }] }, /store "spaces"/, "store that cannot hold the level");
     bad({ layers: [{ name: "q", level: "quick", writers: ["g"] }, { name: "q", level: "subject", writers: ["g"] }] }, /used twice/, "a name used twice");
     bad({ layers: [{ name: "q", level: "quick", writers: ["g"], owner: "x" }] }, /unknown field "owner"/, "a misspelt field");
+    const example = JSON.parse(readFileSync(path.join(ROOT, "docs", "examples", "gigradar.layers.json"), "utf8"));
+    ok(validateLayerFile(example).layers.length === 4, "docs/examples/gigradar.layers.json is a valid layer file");
   }
 
   console.log("fresh home with the file -> every layer exists and /health lists it");
