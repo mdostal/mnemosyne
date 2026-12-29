@@ -134,6 +134,11 @@ export class EmbeddedStore {
       END;
     `);
     this.db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)").run(SCHEMA_VERSION);
+    // mn-01 (mnemosyne#101): a note saved by link carries that link on each
+    // chunk, so a hit can name it and a delete by link finds every copy.
+    const cols = this.db.prepare("PRAGMA table_info(chunks)").all().map((c) => c.name);
+    if (!cols.includes("link")) this.db.exec("ALTER TABLE chunks ADD COLUMN link TEXT");
+    this.db.exec("CREATE INDEX IF NOT EXISTS chunks_link ON chunks (link)");
   }
 
   close() {
@@ -155,16 +160,16 @@ export class EmbeddedStore {
    * (a file that shrank); without it nothing else is touched.
    * Returns the number of chunks written.
    */
-  writeSource(collection, source, chunks, { embedModel = null, prune = true } = {}) {
+  writeSource(collection, source, chunks, { embedModel = null, prune = true, link = null } = {}) {
     const now = new Date().toISOString();
     const select = this.db.prepare(
       "SELECT id, content_sha256, embed_model, embedding FROM chunks WHERE collection = ? AND source = ? AND chunk_index = ?"
     );
     const insert = this.db.prepare(`INSERT INTO chunks
-      (collection, source, chunk_index, start_line, end_line, text, content_sha256, indexed_at, embed_model, dim, embedding)
-      VALUES (@collection, @source, @chunk_index, @start_line, @end_line, @text, @sha, @now, @model, @dim, @embedding)`);
+      (collection, source, chunk_index, start_line, end_line, text, content_sha256, indexed_at, embed_model, dim, embedding, link)
+      VALUES (@collection, @source, @chunk_index, @start_line, @end_line, @text, @sha, @now, @model, @dim, @embedding, @link)`);
     const update = this.db.prepare(`UPDATE chunks SET start_line = @start_line, end_line = @end_line, text = @text,
-      content_sha256 = @sha, indexed_at = @now, embed_model = @model, dim = @dim, embedding = @embedding WHERE id = @id`);
+      content_sha256 = @sha, indexed_at = @now, embed_model = @model, dim = @dim, embedding = @embedding, link = @link WHERE id = @id`);
     const pruneStmt = this.db.prepare("DELETE FROM chunks WHERE collection = ? AND source = ? AND chunk_index >= ?");
 
     const tx = this.db.transaction(() => {
@@ -192,6 +197,7 @@ export class EmbeddedStore {
           model,
           dim: embedding ? embedding.length / 4 : null,
           embedding,
+          link,
         };
         if (row) update.run({ ...params, id: row.id });
         else insert.run(params);
@@ -201,6 +207,26 @@ export class EmbeddedStore {
     tx();
     this.generation++;
     return chunks.length;
+  }
+
+  /**
+   * Drops every chunk of `source` (in every collection, or all but
+   * `exceptCollection`). Returns the number of chunks removed.
+   */
+  deleteSource(source, { exceptCollection = null } = {}) {
+    const info =
+      exceptCollection == null
+        ? this.db.prepare("DELETE FROM chunks WHERE source = ?").run(source)
+        : this.db.prepare("DELETE FROM chunks WHERE source = ? AND collection != ?").run(source, exceptCollection);
+    if (info.changes) this.generation++;
+    return info.changes;
+  }
+
+  /** Drops every chunk saved under `link`, in every collection. Returns the number removed. */
+  deleteLink(link) {
+    const info = this.db.prepare("DELETE FROM chunks WHERE link = ?").run(link);
+    if (info.changes) this.generation++;
+    return info.changes;
   }
 
   /** Chunks in `collections` without an embedding from `embedModel` (oldest first). */
@@ -285,7 +311,7 @@ export class EmbeddedStore {
     const marks = ids.map(() => "?").join(",");
     const rows = this.db
       .prepare(
-        `SELECT id, collection, source, chunk_index, start_line, end_line, text, content_sha256, indexed_at, embed_model
+        `SELECT id, collection, source, chunk_index, start_line, end_line, text, content_sha256, indexed_at, embed_model, link
          FROM chunks WHERE id IN (${marks})`
       )
       .all(...ids);

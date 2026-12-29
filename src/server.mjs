@@ -129,6 +129,8 @@ import {
   scopes,
   recall,
   remember,
+  rememberBatch,
+  forgetLink,
   grep,
   scopeMap,
   addLane,
@@ -231,6 +233,8 @@ const INDEX_BATCH_FILES = 200;
 const METERED_ROUTES = {
   "POST /recall": "recall",
   "POST /remember": "remember",
+  "POST /remember/batch": "remember",
+  "POST /forget": "forget",
   "POST /grep": "grep",
   "POST /reindex": "reindex",
 };
@@ -412,6 +416,8 @@ export function createMnemosyneServer(overrides = {}) {
   const recallFn = overrides.recall || recall;
   const grepFn = overrides.grep || grep;
   const rememberFn = overrides.remember || remember;
+  const rememberBatchFn = overrides.rememberBatch || rememberBatch;
+  const forgetLinkFn = overrides.forgetLink || forgetLink;
   const addLaneFn = overrides.addLane || addLane;
   const loadClientApi = overrides.loadClientApi || loadDefaultClientApi;
   const reindexPathsFn = overrides.reindexPaths || reindexPaths;
@@ -619,7 +625,9 @@ export function createMnemosyneServer(overrides = {}) {
             "GET /scopes": "configured scopes + escalation ladders",
             "GET /config": "read-only effective config (qdrant_url, embedder, default_scope, fallback_collection)",
             "POST /recall": "{query, scope?, hits?, escalate?, min_score?, radius?} -> ranked hits w/ provenance",
-            "POST /remember": "{text, scope?, tag?, cwd?, status?, source_ref?} -> write-back (index into scope collection); needs MNEMOSYNE_ADMIN_TOKEN unless MNEMOSYNE_OPEN_REMEMBER is on",
+            "POST /remember": "{text, scope?, tag?, cwd?, status?, source_ref?, link?} -> write-back (index into scope collection); with link (embedded backend) the note is keyed by it and saving the link again replaces it; needs MNEMOSYNE_ADMIN_TOKEN unless MNEMOSYNE_OPEN_REMEMBER is on",
+            "POST /remember/batch": "{entries:[{link, text, scope?}], scope?, status?, source_ref?} -> save many notes by link in one call; {saved, replaced, failed, errors:[{index, link, error}]}; needs MNEMOSYNE_ADMIN_TOKEN",
+            "POST /forget": "{link} -> remove a note saved by link (file + every chunk), so neither recall nor reindex finds it; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /grep": "{query, scope?, hits?, escalate?, radius?} -> KEYWORD hits (exact-string, no embedder)",
             "POST /ingest": "{scope, docs:[{path, text, metadata?}], status?, source_ref?} -> chunked .md/.txt ingest into a client or repo scope, deduped by content hash; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /lanes": "{name, collection, ladder?} -> add-only atomic write of a new scope to config.toml; needs MNEMOSYNE_ADMIN_TOKEN",
@@ -832,12 +840,39 @@ export function createMnemosyneServer(overrides = {}) {
           cwd: b.cwd,
           status: b.status,
           sourceRef,
+          ...(b.link != null ? { link: b.link } : {}),
         });
         return send(res, 200, {
           ...result,
           ...(guarded.rerouted ? { rerouted: guarded.rerouted } : {}),
           took_ms: Date.now() - t0,
         });
+      }
+
+      // mn-01 (mnemosyne#101): many notes by link in one call. Always behind
+      // the write gate (MNEMOSYNE_OPEN_REMEMBER covers single hook notes only).
+      if (route === "POST /remember/batch") {
+        const denied = writeGate(req, route);
+        if (denied) return send(res, ...denied);
+        const b = await readJson(req);
+        meter.scope = b.scope;
+        const result = await rememberBatchFn(b.entries, {
+          scope: b.scope,
+          cwd: b.cwd,
+          status: b.status,
+          sourceRef: b.source_ref ?? b.sourceRef,
+        });
+        meter.hits = result.saved;
+        return send(res, result.saved > 0 || !result.failed ? 200 : 422, { ...result, took_ms: Date.now() - t0 });
+      }
+
+      // mn-01: drop a note saved by link (its file and every chunk of it).
+      if (route === "POST /forget") {
+        const denied = writeGate(req, route);
+        if (denied) return send(res, ...denied);
+        const b = await readJson(req);
+        const result = await forgetLinkFn(b.link);
+        return send(res, 200, { ...result, took_ms: Date.now() - t0 });
       }
 
       if (route === "POST /ingest") {
