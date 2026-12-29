@@ -6,6 +6,13 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Safe rebuild** (mnemosyne#101 mn-05, PANT-3853) — in an instance home,
+  `POST /reindex` needs a folder inside the home (no folder used to index the
+  service's cwd). The run fills a new copy of the collection, checks its count
+  against `expected_count` (default: the files it planned), and swaps it in, in
+  one transaction. A rebuild stopped half way leaves the old copy answering; a
+  count that differs means no swap, and the job shows the difference. A note
+  deleted from disk is no longer found after a reindex.
 - **Links for all kinds** (mnemosyne#101 mn-04, PANT-3853) — a space the
   layer file names as a links layer stores links between any of the layer's
   `link_kinds` (`program:kind/id` or `kind:id`), refuses other kinds, records

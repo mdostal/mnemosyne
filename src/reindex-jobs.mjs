@@ -153,10 +153,18 @@ export function createReindexJobs({
             `mnemosyne onboard <path> --collection ${job.collection} --create)`
         );
       }
-      const result = await reindex(job.scope, { directory: job.directory });
+      const result = await reindex(job.scope, { directory: job.directory, ...(job.options || {}) });
       job.files_scanned = result.files_scanned;
       job.files_indexed = result.files_indexed;
       job.errors = result.errors || [];
+      if (result.rebuild) job.rebuild = result.rebuild;
+      if (result.rebuild && !result.rebuild.swapped) {
+        // mn-05: the new copy's count didn't match the record, so the old
+        // copy stays. That is a failed run, and the job shows the difference.
+        throw new Error(
+          `rebuild not swapped: indexed ${result.rebuild.indexed} source(s), the record says ${result.rebuild.expected}; the old copy still answers`
+        );
+      }
       job.status = "succeeded";
       console.log(
         `[mnemosyne] reindex job ${job.job_id} succeeded scope=${job.scope} files_indexed=${job.files_indexed}/${job.files_scanned} errors=${job.errors.length}`
@@ -178,7 +186,7 @@ export function createReindexJobs({
      * Resolves `{ job, deduplicated, done }`; `done` settles when the job
      * finishes (never rejects — failures land on the job).
      */
-    start({ scope, collection, directory, trigger = { type: "api" } }) {
+    start({ scope, collection, directory, trigger = { type: "api" }, options = null }) {
       const runningId = runningByScope.get(scope);
       if (runningId) {
         const existing = jobs.get(runningId);
@@ -190,6 +198,7 @@ export function createReindexJobs({
         collection,
         directory,
         trigger,
+        options,
         status: "running",
         files_scanned: null,
         files_indexed: null,

@@ -12,7 +12,7 @@
 import { readFile } from "node:fs/promises";
 import { readConfig, resolveEmbeddingConfig, vectorsDir } from "./config.mjs";
 import { createEmbedder, embeddingUnavailableReason } from "./embedding.mjs";
-import { chunkText, openStore, sha256, wordCoverage } from "./store.mjs";
+import { REBUILD_PREFIX, chunkText, fromBlob, openStore, sha256, wordCoverage } from "./store.mjs";
 
 const RRF_K = 60;
 const CANDIDATE_FACTOR = 4;
@@ -301,7 +301,7 @@ export async function grep(query, scope, opts = {}) {
  * is counted in embed_failures. With prune (the default) a file's stale tail
  * chunks are dropped, scoped to that one file, like `swarm-memory index`.
  */
-export async function indexFiles(collection, files, { prune = true } = {}) {
+export async function indexFiles(collection, files, { prune = true, reuseFrom = null } = {}) {
   if (!collection || !String(collection).trim()) throw httpError(400, "collection is required");
   const s = store();
   const { embedder } = embeddingState();
@@ -318,11 +318,21 @@ export async function indexFiles(collection, files, { prune = true } = {}) {
       continue;
     }
     const chunks = chunkText(text);
+    if (embedder && chunks.length && reuseFrom) {
+      // A rebuild copy starts empty: take the live copy's vector for every
+      // chunk whose text and model are unchanged instead of embedding again.
+      const live = s.existingEmbeddings(String(reuseFrom), file);
+      chunks.forEach((c, i) => {
+        const row = live.get(i);
+        if (row && row.content_sha256 === sha256(c.text) && row.embed_model === embedder.id) c.embedding = fromBlob(row.embedding);
+      });
+    }
     if (embedder && chunks.length) {
       const existing = s.existingChunks(String(collection), file);
       const need = chunks
         .map((c, i) => ({ c, i }))
         .filter(({ c, i }) => {
+          if (c.embedding) return false;
           const row = existing.get(i);
           return !row || row.content_sha256 !== sha256(c.text) || row.embed_model !== embedder.id;
         });
@@ -354,6 +364,48 @@ export async function indexFiles(collection, files, { prune = true } = {}) {
     total_points: total ? total.chunks : 0,
     errors,
   };
+}
+
+/**
+ * mn-05 (mnemosyne#101): a safe rebuild. Fills a fresh copy of the
+ * collection (`~rebuild~<collection>`) from `files`, checks its count of
+ * sources against `expected` (the record), and only then swaps it in, in one
+ * transaction. The live copy answers until the swap, and a rebuild stopped
+ * half way (crash, kill) leaves it untouched; the leftover copy is dropped by
+ * the next rebuild and is never searched or listed. A count that differs ->
+ * no swap; the answer shows the difference.
+ */
+export async function rebuildCollection(collection, files, { expected = files.length } = {}) {
+  if (!collection || !String(collection).trim()) throw httpError(400, "collection is required");
+  const live = String(collection);
+  const shadow = `${REBUILD_PREFIX}${live}`;
+  const s = store();
+  s.dropCollection(shadow);
+  const res = await indexFiles(shadow, files, { prune: true, reuseFrom: live });
+  const indexedSources = s.sources(shadow);
+  const indexed = indexedSources.length;
+  const base = {
+    collection: live,
+    files_indexed: res.files_indexed,
+    embed_failures: res.embed_failures,
+    errors: res.errors,
+    expected,
+    indexed,
+  };
+  if (indexed !== expected) {
+    s.dropCollection(shadow);
+    const got = new Set(indexedSources);
+    const missing = files.filter((f) => !got.has(f));
+    return {
+      ...base,
+      swapped: false,
+      difference: indexed - expected,
+      missing: missing.slice(0, 50),
+      missing_count: missing.length,
+    };
+  }
+  const chunks = s.swapCollection(shadow, live);
+  return { ...base, swapped: true, chunks };
 }
 
 /** {names, points} for scope-health: every configured collection exists in an embedded home (created on first write). */

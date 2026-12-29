@@ -14,7 +14,7 @@
 
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { writeFile, mkdir, readFile, rename, stat, unlink } from "node:fs/promises";
+import { writeFile, mkdir, readFile, readdir, realpath, rename, stat, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { createHash, randomBytes } from "node:crypto";
@@ -1221,6 +1221,52 @@ export function walkReindexable(directory, opts = {}) {
   return walkIndexable(directory, { extensions: REINDEX_EXTENSIONS, ...opts });
 }
 
+const NOTE_SCOPE_RE = /^<!-- remembered via Mnemosyne @ \S+ scope=(\S+)/;
+
+async function noteScope(file) {
+  try {
+    const head = (await readFile(file, "utf8")).slice(0, 1024);
+    const m = NOTE_SCOPE_RE.exec(head);
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * mn-05: the files a rebuild of `scope` indexes. Notes remembered under
+ * another scope are left out (an instance home keeps every scope's notes in
+ * one folder), and this scope's own notes are added when the folder being
+ * rebuilt doesn't hold them, so a rebuild never drops a remembered note.
+ */
+async function rebuildPlan(scope, files) {
+  const planned = [];
+  const seen = new Set();
+  const add = async (file) => {
+    const real = await realpath(file).catch(() => path.resolve(file));
+    if (seen.has(real)) return;
+    seen.add(real);
+    planned.push(file);
+  };
+  for (const file of files) {
+    const s = await noteScope(file);
+    if (s !== null && s !== scope) continue;
+    await add(file);
+  }
+  let names = [];
+  try {
+    names = await readdir(notesDirPath());
+  } catch {
+    names = [];
+  }
+  for (const name of names.sort()) {
+    if (!name.endsWith(".md")) continue;
+    const file = path.join(notesDirPath(), name);
+    if ((await noteScope(file)) === scope) await add(file);
+  }
+  return planned;
+}
+
 // reindex(scope, {directory}) — scans `directory` (default cwd) for
 // .ts/.md/.yaml(.yml) files and indexes each one into the scope's Qdrant
 // collection, one file at a time (mirrors `remember`'s file-by-file
@@ -1245,6 +1291,32 @@ export async function reindex(scope, opts = {}) {
   const files = [];
   for await (const file of walkReindexable(directory)) {
     files.push(file);
+  }
+
+  // mn-05 (mnemosyne#101): an instance home rebuilds instead of adding on top
+  // (a note deleted from disk must not survive in the index), and only from
+  // this scope's own notes.
+  if (opts.rebuild && isEmbeddedBackend()) {
+    const planned = await rebuildPlan(useScope, files);
+    const expected = opts.expectedCount != null ? Number(opts.expectedCount) : planned.length;
+    const res = await embedded.rebuildCollection(collection, planned, { expected });
+    return {
+      scope: useScope,
+      collection,
+      directory,
+      files_scanned: files.length,
+      files_indexed: res.files_indexed,
+      embed_failures: res.embed_failures,
+      errors: res.errors,
+      rebuild: {
+        swapped: res.swapped,
+        expected: res.expected,
+        indexed: res.indexed,
+        ...(res.swapped
+          ? { chunks: res.chunks }
+          : { difference: res.difference, missing: res.missing, missing_count: res.missing_count }),
+      },
+    };
   }
 
   if (isEmbeddedBackend()) {

@@ -22,6 +22,8 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 
 export const STORE_FILE = "index.sqlite";
+// mn-05: a rebuild fills `~rebuild~<collection>` and swaps it in when its count checks out.
+export const REBUILD_PREFIX = "~rebuild~";
 const SCHEMA_VERSION = "1";
 const CHUNK_TARGET_CHARS = Number(process.env.MNEMOSYNE_EMBEDDED_CHUNK_CHARS || 1500);
 
@@ -351,14 +353,52 @@ export class EmbeddedStore {
       .all(collection, source, chunkIndex - radius, chunkIndex + radius, chunkIndex);
   }
 
-  /** Per-collection chunk counts: [{collection, chunks, embedded, sources}]. */
+  /** Per-collection chunk counts: [{collection, chunks, embedded, sources}]. Rebuild copies are hidden. */
   stats() {
     return this.db
       .prepare(
         `SELECT collection, COUNT(*) AS chunks, COUNT(embedding) AS embedded, COUNT(DISTINCT source) AS sources
-         FROM chunks GROUP BY collection ORDER BY collection`
+         FROM chunks WHERE substr(collection, 1, ${REBUILD_PREFIX.length}) != '${REBUILD_PREFIX}'
+         GROUP BY collection ORDER BY collection`
       )
       .all();
+  }
+
+  /** {chunk_index -> {content_sha256, embed_model, embedding}} for one source, to reuse vectors in a rebuild. */
+  existingEmbeddings(collection, source) {
+    const rows = this.db
+      .prepare(
+        "SELECT chunk_index, content_sha256, embed_model, embedding FROM chunks WHERE collection = ? AND source = ? AND embedding IS NOT NULL"
+      )
+      .all(collection, source);
+    return new Map(rows.map((r) => [r.chunk_index, r]));
+  }
+
+  /** Distinct sources in a collection. */
+  sources(collection) {
+    return this.db.prepare("SELECT DISTINCT source FROM chunks WHERE collection = ?").all(collection).map((r) => r.source);
+  }
+
+  /** Drops every chunk of a collection (used for a leftover or refused rebuild copy). */
+  dropCollection(collection) {
+    const info = this.db.prepare("DELETE FROM chunks WHERE collection = ?").run(collection);
+    if (info.changes) this.generation++;
+    return info.changes;
+  }
+
+  /**
+   * mn-05 (mnemosyne#101): puts a finished rebuild copy in place of the live
+   * collection in one transaction. Until it commits, the old rows answer; a
+   * crash before it leaves them untouched.
+   */
+  swapCollection(shadow, live) {
+    const tx = this.db.transaction(() => {
+      this.db.prepare("DELETE FROM chunks WHERE collection = ?").run(live);
+      return this.db.prepare("UPDATE chunks SET collection = ? WHERE collection = ?").run(live, shadow).changes;
+    });
+    const moved = tx();
+    this.generation++;
+    return moved;
   }
 
   listCollections() {
