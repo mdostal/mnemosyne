@@ -248,7 +248,7 @@ try {
   ok(readApiToken(clientEnv) === apiToken && readAdminToken(clientEnv) === adminToken, "readApiToken/readAdminToken find the home's tokens");
   const header = clientAuthHeader(clientEnv);
   const withClient = await call(rec.url, "POST", "/remember", {
-    body: { text: "install check note", scope: "quick", writer: "gigradar", link: "gigradar:job/1" },
+    body: { text: "install check note", scope: "quick", writer: "gigradar", link: "gigradar:job/1", status: "confirmed", source_ref: { branch: "main", commit_sha: "abcdef1" } },
     headers: header,
   });
   ok(withClient.status === 200, `a client with only MNEMOSYNE_HOME writes through both gates (${withClient.status} ${JSON.stringify(withClient.body).slice(0, 120)})`);
