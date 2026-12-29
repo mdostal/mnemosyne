@@ -268,6 +268,23 @@ For example, POST this JSON to create a link (201).
 Run `npx playwright test test/browser/links.spec.mjs --workers=2` for the
 headless two-space check.
 
+#### Links in a layer space (mnemosyne#101 mn-04)
+
+A space the layer file names as a `links` layer (its `space`, or the layer's
+name) takes that layer's `link_kinds` instead of the people pairs above:
+
+- An end is `program:kind/id` (a link, as notes are saved) or `kind:id`. Any
+  pair of the layer's kinds may be linked (skill→project, job→skill, ...). A
+  kind the layer does not name is refused (400, the answer names the kind and
+  the allowed ones), on GET `?node=` too.
+- POST and DELETE need a writer the layer names (`writer` in the body or
+  `X-Mnemosyne-Writer`; 403 `writer_required` / `writer_not_allowed`). The
+  writer is stored with the link and returned by GET and `/lookup`.
+- DELETE `{node}` (no `from`/`to`) forgets an end: every link to or from it is
+  removed (`{node, removed}`). `POST /forget {link}` does the same in every
+  links layer, so a forgotten note leaves no link behind (`links_removed`).
+- Spaces the layer file does not name (Cardea) are unchanged.
+
 ### Forget a person
 
 `DELETE /spaces/:space/people/:person` accepts the admin token or a key for

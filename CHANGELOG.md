@@ -6,6 +6,11 @@ All notable changes to Mnemosyne are documented here.
 
 ### Added
 
+- **Links for all kinds** (mnemosyne#101 mn-04, PANT-3853) — a space the
+  layer file names as a links layer stores links between any of the layer's
+  `link_kinds` (`program:kind/id` or `kind:id`), refuses other kinds, records
+  the writer, and forgets an end (`DELETE {node}`; `POST /forget {link}` also
+  drops the note's links). Cardea spaces are unchanged.
 - **Lookup** (mnemosyne#101 mn-03, PANT-3853) — `POST /lookup` searches the
   layer file's layers in order (quick: words; subject: meaning plus words;
   links: ids, admin token) and stops at the first exact match. Every hit

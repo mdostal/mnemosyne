@@ -257,11 +257,11 @@ try {
     const spaces = await get(recA, "/spaces");
     const space = (spaces.body.spaces || []).find((s) => s.name === "links");
     ok(space, "the links space exists");
-    const l = await post(recA, `/spaces/${space.id}/links`, { from: "company:acme", to: "person:jane", kind: "employs", level: "work", since: "2026-12-01" });
+    const l = await post(recA, `/spaces/${space.id}/links`, { from: "company:acme", to: "person:jane", kind: "employs", level: "work", since: "2026-12-01", writer: "gigradar" });
     ok(l.status === 201, `a link is stored (${l.status} ${JSON.stringify(l.body)})`);
     let r = await post(recA, "/lookup", { query: "company:acme" });
     const linkHit = r.body.hits.find((h) => h.layer === "links");
-    ok(linkHit && linkHit.link === "person:jane" && linkHit.relation === "employs" && linkHit.indexed_at === "2026-12-01" && linkHit.writer.kind,
+    ok(linkHit && linkHit.link === "person:jane" && linkHit.relation === "employs" && linkHit.indexed_at === "2026-12-01" && linkHit.writer.kind === "program",
       `links hit: from, relation, to (${JSON.stringify(linkHit)})`);
     ok(r.body.stopped_at === "links", "an exact node stops at the links layer");
     r = await post(recA, "/lookup", { query: "company:acme" }, { token: "" });
