@@ -12,7 +12,7 @@
 import { readFile } from "node:fs/promises";
 import { readConfig, resolveEmbeddingConfig, vectorsDir } from "./config.mjs";
 import { createEmbedder, embeddingUnavailableReason } from "./embedding.mjs";
-import { chunkText, openStore, sha256 } from "./store.mjs";
+import { chunkText, openStore, sha256, wordCoverage } from "./store.mjs";
 
 const RRF_K = 60;
 const CANDIDATE_FACTOR = 4;
@@ -25,6 +25,20 @@ const LINK_HEADER_RE = /^<!--[^\n]*?\slink=(\S+)[^\n]*?-->/;
 /** The link a note file was saved under (from its header), or null. */
 export function linkFromNoteText(text) {
   const m = LINK_HEADER_RE.exec(String(text));
+  if (!m) return null;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return null;
+  }
+}
+
+// mn-03: ` writer=<uri-encoded name>` in the header names who saved the note.
+const WRITER_HEADER_RE = /^<!--[^\n]*?\swriter=(\S+)[^\n]*?-->/;
+
+/** The writer a note file was saved by (from its header), or null. */
+export function writerFromNoteText(text) {
+  const m = WRITER_HEADER_RE.exec(String(text));
   if (!m) return null;
   try {
     return decodeURIComponent(m[1]);
@@ -51,7 +65,7 @@ export function embeddingState() {
 // The text an embedder sees: remember()'s provenance header comment is
 // bookkeeping, not meaning, so it is left out of the vector (it stays in the
 // stored text, where the status filter and grep can see it).
-function embeddable(text) {
+export function embeddable(text) {
   return String(text).replace(HEADER_RE, "").trim() || String(text);
 }
 
@@ -101,9 +115,13 @@ async function backfill(s, collections, embedder) {
   return missing.length;
 }
 
-function toHit(row, extra, s, radius) {
+export function toHit(row, extra, s, radius) {
   const hit = {
     ...(row.link ? { link: row.link } : {}),
+    // mn-03: `source` was null in hits (2026-12-26 trial); it is the link
+    // when the note was saved by one, otherwise the file it came from.
+    source: row.link || row.source,
+    ...(row.writer ? { writer: row.writer } : {}),
     full_path: row.source,
     location: row.start_line != null ? `${row.source}:${row.start_line}-${row.end_line}` : row.source,
     chunk_index: row.chunk_index,
@@ -128,6 +146,55 @@ function toHit(row, extra, s, radius) {
     hit.context_after = around.filter((n) => n.chunk_index > row.chunk_index).map((n) => n.text);
   }
   return hit;
+}
+
+/**
+ * Ranks chunks of `collections` for `q`: BM25 word hits, plus cosine meaning
+ * hits when `queryVec` is given, fused with RRF. With `minScore`, a meaning
+ * hit needs that cosine similarity and a word hit needs that share of the
+ * query's words (wordCoverage), so min_score covers both sides (mn-03).
+ * `words: false` drops the word side; `queryVec: null` drops the meaning side.
+ * Returns the top k as [{row, score, vector_rank?, lexical_rank?, similarity?, bm25?, word_score}].
+ */
+export function rankChunks(s, collections, q, { k, minScore = null, queryVec = null, embedderId = null, words = true }) {
+  let lexical = words ? s.lexicalSearch(collections, q, k * CANDIDATE_FACTOR) : [];
+  const lexRows = new Map(s.getChunks(lexical.map((l) => l.id)).map((r) => [r.id, r]));
+  const coverage = new Map(lexical.map((l) => [l.id, wordCoverage(q, embeddable(lexRows.get(l.id)?.text ?? ""))]));
+  if (minScore != null) lexical = lexical.filter((l) => coverage.get(l.id) >= minScore);
+  let vector = queryVec ? s.vectorSearch(collections, queryVec, embedderId, k * CANDIDATE_FACTOR) : [];
+  if (minScore != null) vector = vector.filter((v) => v.similarity >= minScore);
+
+  const fused = new Map();
+  const entry = (id) => {
+    let e = fused.get(id);
+    if (!e) fused.set(id, (e = { id, score: 0 }));
+    return e;
+  };
+  vector.forEach((v, i) => {
+    const e = entry(v.id);
+    e.score += 1 / (RRF_K + i + 1);
+    e.vector_rank = i + 1;
+    e.similarity = v.similarity;
+  });
+  lexical.forEach((l, i) => {
+    const e = entry(l.id);
+    e.score += 1 / (RRF_K + i + 1);
+    e.lexical_rank = i + 1;
+    e.bm25 = -l.bm25;
+  });
+  const top = [...fused.values()].sort((a, b) => b.score - a.score).slice(0, k);
+  const rows = new Map(s.getChunks(top.map((e) => e.id)).map((r) => [r.id, r]));
+  return top
+    .filter((e) => rows.has(e.id))
+    .map((e) => {
+      const row = rows.get(e.id);
+      return { ...e, row, word_score: coverage.get(e.id) ?? wordCoverage(q, embeddable(row.text)) };
+    });
+}
+
+/** Embeds chunks still missing a vector in `collections` (bounded); exposed for lookup. */
+export async function backfillCollections(collections, embedder) {
+  return backfill(store(), collections, embedder);
 }
 
 /**
@@ -162,35 +229,11 @@ export async function recall(query, scope, opts = {}) {
 
   const scopes = [];
   for (const t of targets) {
-    const lexical = s.lexicalSearch([t.collection], q, k * CANDIDATE_FACTOR);
-    let vector = queryVec ? s.vectorSearch([t.collection], queryVec, embedder.id, k * CANDIDATE_FACTOR) : [];
-    if (minScore != null) vector = vector.filter((v) => v.similarity >= minScore);
-
-    const fused = new Map();
-    const entry = (id) => {
-      let e = fused.get(id);
-      if (!e) fused.set(id, (e = { id, score: 0 }));
-      return e;
-    };
-    vector.forEach((v, i) => {
-      const e = entry(v.id);
-      e.score += 1 / (RRF_K + i + 1);
-      e.vector_rank = i + 1;
-      e.similarity = v.similarity;
-    });
-    lexical.forEach((l, i) => {
-      const e = entry(l.id);
-      e.score += 1 / (RRF_K + i + 1);
-      e.lexical_rank = i + 1;
-      e.bm25 = -l.bm25;
-    });
-    const top = [...fused.values()].sort((a, b) => b.score - a.score).slice(0, k);
-    const rows = s.getChunks(top.map((e) => e.id));
-    const hits = rows.map((row, i) => {
-      const e = top[i];
+    const ranked = rankChunks(s, [t.collection], q, { k, minScore, queryVec, embedderId: embedder?.id });
+    const hits = ranked.map((e) => {
       const matchType = e.vector_rank && e.lexical_rank ? "hybrid" : e.vector_rank ? "semantic" : "keyword";
       return toHit(
-        row,
+        e.row,
         {
           score: Number(e.score.toFixed(6)),
           match_type: matchType,
@@ -200,6 +243,7 @@ export async function recall(query, scope, opts = {}) {
             lexical_rank: e.lexical_rank ?? null,
             similarity: e.similarity != null ? Number(e.similarity.toFixed(6)) : null,
             bm25: e.bm25 != null ? Number(e.bm25.toFixed(6)) : null,
+            word_score: e.word_score != null ? Number(e.word_score.toFixed(6)) : null,
             ...(degraded ? { degraded: true } : {}),
           },
         },
@@ -297,6 +341,7 @@ export async function indexFiles(collection, files, { prune = true } = {}) {
       embedModel: embedder?.id ?? null,
       prune,
       link: linkFromNoteText(text),
+      writer: writerFromNoteText(text),
     });
     filesIndexed += 1;
   }
