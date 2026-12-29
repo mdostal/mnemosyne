@@ -544,6 +544,13 @@ The scan never follows a symlink (file or directory), skips dotfiles (`.env`,
 `.github`, and keeps only files whose real path is under `directory`
 (`src/index-guard.mjs`).
 
+`directory` must sit under `MNEMOSYNE_REINDEX_ROOTS` (`:`-separated; unset
+means only the service's cwd), so set it to cover every checkout you reindex,
+including repos passed to `mnemosyne onboard`. A job never creates a missing
+collection; it fails and names `POST /collections` (token-gated) and the
+`mnemosyne onboard --create` command instead. Jobs, dedup, the `POST /events/repo-merged` trigger and its
+`MNEMOSYNE_REPO_SCOPES` map are documented in `docs/http-api.md`.
+
 #### In an instance home: a safe rebuild (mnemosyne#101 mn-05)
 
 When the service runs with `--home` / `MNEMOSYNE_HOME` on the embedded backend, a bulk reindex works differently:
@@ -560,13 +567,6 @@ curl -s localhost:8477/reindex/<job_id>   # ... "rebuild": {"swapped": true, "ex
 ```
 
 Without a home, nothing changes.
-
-`directory` must sit under `MNEMOSYNE_REINDEX_ROOTS` (`:`-separated; unset
-means only the service's cwd), so set it to cover every checkout you reindex,
-including repos passed to `mnemosyne onboard`. A job never creates a missing
-collection; it fails and names `POST /collections` (token-gated) and the
-`mnemosyne onboard --create` command instead. Jobs, dedup, the `POST /events/repo-merged` trigger and its
-`MNEMOSYNE_REPO_SCOPES` map are documented in `docs/http-api.md`.
 
 ### Document ingest
 
