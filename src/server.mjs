@@ -131,6 +131,9 @@ import {
   remember,
   rememberBatch,
   forgetLink,
+  ensureLayerScope,
+  linkNoteFile,
+  validateLink,
   grep,
   scopeMap,
   addLane,
@@ -160,6 +163,13 @@ import {
 import { isEmbeddedBackend, resolveEmbeddingConfig, resolveVectorBackend } from "./embedded/config.mjs";
 import { listCollections as embeddedListCollections } from "./embedded/engine.mjs";
 import { createScopeHealthCheck, healthStatus } from "./scope-health.mjs";
+import {
+  checkLayerWriter,
+  describeLayers,
+  ensureLayers,
+  loadLayerFile,
+  requestWriter,
+} from "./layer-file.mjs";
 import {
   createReindexJobs,
   normalizeRepo,
@@ -395,10 +405,28 @@ function createCollectionAndScope(name, scope) {
   });
 }
 
+// mn-02: the scope a note saved by link lives in (its header's scope=), or
+// null when there is no such note or the link is not valid.
+async function linkNoteScope(link) {
+  try {
+    validateLink(link);
+    const head = (await readFile(linkNoteFile(link), "utf8")).split("\n", 1)[0];
+    const m = /\sscope=(\S+)/.exec(head);
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createMnemosyneServer(overrides = {}) {
   const reindexRoots = overrides.reindexRoots || parseReindexRoots(process.env.MNEMOSYNE_REINDEX_ROOTS);
   const repoScopes = overrides.repoScopes || parseRepoScopes(process.env.MNEMOSYNE_REPO_SCOPES);
   const resolveScopes = overrides.scopeMap || scopeMap;
+  // mn-02 (mnemosyne#101): the instance's layer file (<home>/layers.json),
+  // or null. The entry point validates it and creates the layers before
+  // listening, then hands both in; with no file nothing changes.
+  const layerFile = overrides.layerFile !== undefined ? overrides.layerFile : loadLayerFile(process.env.MNEMOSYNE_HOME || null);
+  const layerState = overrides.layerState || {};
   const adminToken = overrides.adminToken !== undefined ? overrides.adminToken : process.env.MNEMOSYNE_ADMIN_TOKEN || "";
   const openRemember =
     overrides.openRemember !== undefined ? overrides.openRemember : isTruthyEnv(process.env.MNEMOSYNE_OPEN_REMEMBER);
@@ -474,16 +502,50 @@ export function createMnemosyneServer(overrides = {}) {
     ];
   }
 
+  // mn-02: what /health lists for each layer of the layer file, with whether
+  // its scope or space is there right now.
+  async function layersHealth() {
+    let mapped = {};
+    try {
+      mapped = (await resolveScopes()).scopes || {};
+    } catch {
+      mapped = null;
+    }
+    let spaceNames = null;
+    return describeLayers(layerFile, layerState).map((l) => {
+      let exists = true;
+      if (l.store === "notes") exists = mapped ? Object.prototype.hasOwnProperty.call(mapped, l.name) : null;
+      if (l.store === "spaces") {
+        if (!spaceNames) spaceNames = new Set(listSpaceNames());
+        exists = spaceNames.has(l.space);
+      }
+      return { ...l, ...(l.store === "notes" && mapped && mapped[l.name] ? { collection: mapped[l.name] } : {}), exists };
+    });
+  }
+
+  // mn-02: a write to a layer's scope must name a writer the layer file lists.
+  function layerWriteDenied(req, body, scopes) {
+    if (!layerFile) return null;
+    return checkLayerWriter(layerFile, scopes, requestWriter(req, body));
+  }
+
   // PANT-3186: spaces with their own keys (src/spaces.mjs). Built lazily so
   // a server that never sees /spaces never touches the spaces directory.
   const vectors = peopleVectors(overrides.people, overrides.peopleEmbedder);
   let spacesHandler = null;
+  let spacesStore = null;
+  function getSpaces() {
+    if (!spacesStore) spacesStore = overrides.spaces || createSpaces(overrides.spacesRoot ? { root: overrides.spacesRoot } : {});
+    return spacesStore;
+  }
   function getSpacesHandler() {
     if (!spacesHandler) {
-      const spaces = overrides.spaces || createSpaces(overrides.spacesRoot ? { root: overrides.spacesRoot } : {});
-      spacesHandler = createSpacesHandler({ adminToken, vectors, spaces, apiGate, writeGate, send, readJson });
+      spacesHandler = createSpacesHandler({ adminToken, vectors, spaces: getSpaces(), apiGate, writeGate, send, readJson });
     }
     return spacesHandler;
+  }
+  function listSpaceNames() {
+    return getSpaces().list().map((sp) => sp.name);
   }
 
   // true/false when the configured scope map could be read, undefined when it
@@ -620,14 +682,14 @@ export function createMnemosyneServer(overrides = {}) {
             "GET /ui": "standalone UI shell (browser)",
             "GET /client/*": "MnemosyneClient API reads: /client/health, /client/layers, /client/memory-levels, /client/persona[/draft]/...",
             "POST /client/*": "MnemosyneClient API writes: /client/recall, /client/remember, /client/ingest, /client/crawl, /client/persona[/draft]/...; needs MNEMOSYNE_ADMIN_TOKEN like every write route",
-            "GET /health": "engine self-test (Qdrant + embedder + graph) + per-scope collection existence; status ok|degraded|checking",
+            "GET /health": "engine self-test (Qdrant + embedder + graph) + per-scope collection existence; status ok|degraded|checking; with a layer file (<home>/layers.json) also layers:[{name, level, store, writers, link_kinds, exists}]",
             "GET /healthz": "liveness alias (always 200) for external checkers",
             "GET /scopes": "configured scopes + escalation ladders",
             "GET /config": "read-only effective config (qdrant_url, embedder, default_scope, fallback_collection)",
             "POST /recall": "{query, scope?, hits?, escalate?, min_score?, radius?} -> ranked hits w/ provenance",
-            "POST /remember": "{text, scope?, tag?, cwd?, status?, source_ref?, link?} -> write-back (index into scope collection); with link (embedded backend) the note is keyed by it and saving the link again replaces it; needs MNEMOSYNE_ADMIN_TOKEN unless MNEMOSYNE_OPEN_REMEMBER is on",
-            "POST /remember/batch": "{entries:[{link, text, scope?}], scope?, status?, source_ref?} -> save many notes by link in one call; {saved, replaced, failed, errors:[{index, link, error}]}; needs MNEMOSYNE_ADMIN_TOKEN",
-            "POST /forget": "{link} -> remove a note saved by link (file + every chunk), so neither recall nor reindex finds it; needs MNEMOSYNE_ADMIN_TOKEN",
+            "POST /remember": "{text, scope?, tag?, cwd?, status?, source_ref?, link?, writer?} -> write-back (index into scope collection); with link (embedded backend) the note is keyed by it and saving the link again replaces it; needs MNEMOSYNE_ADMIN_TOKEN unless MNEMOSYNE_OPEN_REMEMBER is on",
+            "POST /remember/batch": "{entries:[{link, text, scope?}], scope?, status?, source_ref?, writer?} -> save many notes by link in one call; {saved, replaced, failed, errors:[{index, link, error}]}; needs MNEMOSYNE_ADMIN_TOKEN",
+            "POST /forget": "{link, writer?} -> remove a note saved by link (file + every chunk), so neither recall nor reindex finds it; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /grep": "{query, scope?, hits?, escalate?, radius?} -> KEYWORD hits (exact-string, no embedder)",
             "POST /ingest": "{scope, docs:[{path, text, metadata?}], status?, source_ref?} -> chunked .md/.txt ingest into a client or repo scope, deduped by content hash; needs MNEMOSYNE_ADMIN_TOKEN",
             "POST /lanes": "{name, collection, ladder?} -> add-only atomic write of a new scope to config.toml; needs MNEMOSYNE_ADMIN_TOKEN",
@@ -677,7 +739,9 @@ export function createMnemosyneServer(overrides = {}) {
       // with `missing_scopes` when one doesn't — see scope-health.mjs.
       if (route === "GET /health") {
         const [h, sc] = await Promise.all([engineHealth(), checkScopes()]);
-        return send(res, h.ok ? 200 : 503, { ...SERVICE, ...h, status: healthStatus(h.ok, sc), ...sc });
+        const body = { ...SERVICE, ...h, status: healthStatus(h.ok, sc), ...sc };
+        if (layerFile) body.layers = await layersHealth();
+        return send(res, h.ok ? 200 : 503, body);
       }
 
       // Liveness alias: process-up check only, no CLI shell-out. Deliberately
@@ -832,6 +896,8 @@ export function createMnemosyneServer(overrides = {}) {
           );
         }
         meter.scope = guarded.scope;
+        const layerDenied = layerWriteDenied(req, b, [guarded.scope || "personal"]);
+        if (layerDenied) return send(res, ...layerDenied);
         meter.scopeMissing = await isScopeMissing(guarded.scope);
         // PANT-977: explicit provenance for callers with no git cwd. Both or
         // neither; remember() validates them and answers 400 on a bad value.
@@ -856,6 +922,11 @@ export function createMnemosyneServer(overrides = {}) {
         if (denied) return send(res, ...denied);
         const b = await readJson(req);
         meter.scope = b.scope;
+        if (Array.isArray(b.entries)) {
+          const scopes = b.entries.map((e) => (e && typeof e === "object" && e.scope != null ? e.scope : b.scope ?? "personal"));
+          const layerDenied = layerWriteDenied(req, b, scopes);
+          if (layerDenied) return send(res, ...layerDenied);
+        }
         const result = await rememberBatchFn(b.entries, {
           scope: b.scope,
           cwd: b.cwd,
@@ -871,6 +942,11 @@ export function createMnemosyneServer(overrides = {}) {
         const denied = writeGate(req, route);
         if (denied) return send(res, ...denied);
         const b = await readJson(req);
+        if (layerFile) {
+          const scope = await linkNoteScope(b.link);
+          const layerDenied = scope ? layerWriteDenied(req, b, [scope]) : null;
+          if (layerDenied) return send(res, ...layerDenied);
+        }
         const result = await forgetLinkFn(b.link);
         return send(res, 200, { ...result, took_ms: Date.now() - t0 });
       }
@@ -1271,11 +1347,36 @@ if (isDirectRun()) {
     console.error(`[mnemosyne] ${err.message}`);
     process.exit(2);
   }
+  // mn-02 (mnemosyne#101): read <home>/layers.json, stop on a bad one, and
+  // create every layer before listening. No file: nothing changes.
+  let layerFile = null;
+  let layerState = {};
+  const startSpaces = instance.home ? createSpaces() : null;
+  try {
+    layerFile = loadLayerFile(instance.home);
+    if (layerFile) {
+      layerState = await ensureLayers(layerFile, { ensureScope: ensureLayerScope, spaces: startSpaces });
+      const made = Object.entries(layerState).filter(([, v]) => v.created).map(([k]) => k);
+      console.log(
+        `[mnemosyne] layer file ${layerFile.path}: ${layerFile.layers.map((l) => `${l.name}(${l.level})`).join(", ")}` +
+          (made.length ? `; created ${made.join(", ")}` : "")
+      );
+    }
+  } catch (err) {
+    console.error(`[mnemosyne] ${err.message}`);
+    process.exit(2);
+  }
   const reserved = warnReservedPort(instance.port);
   if (reserved) console.warn(reserved);
   const pantheonClient = createDefaultPantheonClient();
   const HOST = instance.host;
-  const server = createMnemosyneServer({ pantheonClient, host: HOST });
+  const server = createMnemosyneServer({
+    pantheonClient,
+    host: HOST,
+    layerFile,
+    layerState,
+    ...(startSpaces ? { spaces: startSpaces } : {}),
+  });
   const stop = (signal) => {
     if (instance.home) removeInstanceFile(instance.paths.instanceFile);
     shutdown(server, signal);
