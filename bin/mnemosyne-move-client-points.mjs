@@ -64,7 +64,7 @@ export function qdrantUrlFromToml(toml) {
   return /^\s*url\s*=\s*["']?([^"'\n]+)["']?/m.exec(section)?.[1]?.trim() || "";
 }
 
-async function qdrantConfig() {
+export async function qdrantConfig() {
   let url = process.env.SWARM_MEMORY_QDRANT_URL || "";
   let key = process.env.SWARM_MEMORY_QDRANT_API_KEY || "";
   const dir = path.join(homedir(), ".config", "swarm-memory");

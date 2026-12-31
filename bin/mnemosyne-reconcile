@@ -4,9 +4,9 @@
 //
 //   mnemosyne-reconcile [--json] [--limit N] [--full]
 //
-// One `grep` lookup per note file is unavoidable, so (PANT-2983) the lookups
-// run with bounded concurrency, each with its own timeout, and files already
-// confirmed synced are recorded in a manifest and skipped on later runs.
+// Qdrant notes are checked against paginated provenance metadata across the
+// configured collections. Embedded/legacy grep lookups use bounded concurrency.
+// Files confirmed synced are recorded in a manifest and skipped on later runs.
 // A steady-state run therefore only checks notes written since the last run.
 // The manifest is saved as lookups complete and on SIGTERM/SIGINT, so a run
 // killed by the daemon's timeout still keeps what it confirmed.
@@ -20,6 +20,7 @@
 //                                        oldest first (default 20; 0 = no cap)
 //   MNEMOSYNE_RECONCILE_MANIFEST         manifest path (default
 //                                        <notes dir>/.reconcile-manifest.json)
+//   MNEMOSYNE_RECONCILE_LOOKUP=grep      opt into legacy ranked lookups
 //
 // A lookup that fails or times out is neither "synced" nor "missing": it is
 // listed under unchecked_files and retried next run. If every lookup fails
@@ -29,7 +30,9 @@ import fs from "node:fs/promises";
 import fsSync from "node:fs";
 import path from "node:path";
 import { homedir } from "node:os";
-import { grep } from "../src/engine.mjs";
+import { grep, scopeMap } from "../src/engine.mjs";
+import { isEmbeddedBackend } from "../src/embedded/config.mjs";
+import { indexedNoteNames } from "../src/reconcile-provenance.mjs";
 
 const args = process.argv.slice(2);
 const isJson = args.includes("--json");
@@ -244,6 +247,18 @@ async function run() {
   const missingFiles = [];
   const unchecked = [];
 
+  // grep is ranked and capped (swarm-memory scans only 400 points), so it
+  // cannot prove absence. One paginated metadata pass also recognizes notes
+  // deliberately migrated out of their original scope, without reindexing
+  // client data into a shared scope. Keep grep for embedded/legacy installs.
+  let indexedNames;
+  if (toCheck.length && !isEmbeddedBackend() && process.env.MNEMOSYNE_RECONCILE_LOOKUP !== "grep") {
+    const config = await scopeMap();
+    const collections = Object.values(config.scopes);
+    if (!collections.length) throw new Error("no configured collections for provenance reconciliation");
+    indexedNames = await indexedNoteNames(collections, { signal: abort.signal });
+  }
+
   // Save every SAVE_EVERY confirmations (covers SIGKILL too); saves are
   // chained so two never race on the tmp file.
   let pendingSave = Promise.resolve();
@@ -256,7 +271,7 @@ async function run() {
 
   await mapLimit(toCheck, CONCURRENCY, async ({ file, st }) => {
     try {
-      if (await isSynced(file, abort.signal)) {
+      if (indexedNames ? indexedNames.has(file) : await isSynced(file, abort.signal)) {
         manifest[file] = { size: st.size, mtimeMs: st.mtimeMs, confirmedAt: Date.now() };
         confirmed();
       } else {

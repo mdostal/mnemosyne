@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mkdtemp, writeFile, readFile, rm, chmod, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { createServer } from "node:http";
 
 const execFileP = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,7 @@ test("reconcile helper", async (t) => {
   const runReconcile = async (args = [], extraEnv = {}) => {
     try {
       const { stdout, stderr } = await execFileP(BIN, args, {
-        env: { ...process.env, MNEMOSYNE_NOTES_DIR: tempDir, SWARM_MEMORY_BIN: mockBinPath, ...extraEnv }
+        env: { ...process.env, MNEMOSYNE_RECONCILE_LOOKUP: "grep", MNEMOSYNE_NOTES_DIR: tempDir, SWARM_MEMORY_BIN: mockBinPath, ...extraEnv }
       });
       return { code: 0, stdout, stderr };
     } catch (err) {
@@ -82,6 +83,39 @@ test("reconcile helper", async (t) => {
     assert.strictEqual(parsed.drift_count, 1);
     assert.strictEqual(parsed.missing_files.length, 1);
     assert.strictEqual(parsed.missing_files[0], path.join(tempDir, filename));
+  });
+
+  await t.test("default Qdrant reconciliation uses paginated metadata and caches only present notes", async () => {
+    await writeFile(path.join(tempDir, "present.md"), "legacy note");
+    await writeFile(path.join(tempDir, "missing.md"), "missing note");
+    await writeFile(mockBinPath, `#!/bin/bash\necho '{"scopes":{"top":"top","client":"client"}}'\n`);
+    const server = createServer((req, res) => {
+      let raw = "";
+      req.on("data", chunk => { raw += chunk; });
+      req.on("end", () => {
+        const body = JSON.parse(raw);
+        assert.equal(body.with_vector, false);
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ result: {
+          points: req.url.includes("/client/") ? [{ payload: { source: "present.md" } }] : [],
+          next_page_offset: null,
+        } }));
+      });
+    });
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const res = await runReconcile(["--json"], {
+        MNEMOSYNE_RECONCILE_LOOKUP: "",
+        SWARM_MEMORY_QDRANT_URL: `http://127.0.0.1:${server.address().port}`,
+        SWARM_MEMORY_QDRANT_API_KEY: "test-key",
+      });
+      assert.equal(res.code, 1, res.stderr);
+      assert.deepEqual(JSON.parse(res.stdout).missing_files, [path.join(tempDir, "missing.md")]);
+      const manifest = JSON.parse(await readFile(path.join(tempDir, ".reconcile-manifest.json"), "utf8"));
+      assert.deepEqual(Object.keys(manifest.files), ["present.md"]);
+    } finally {
+      await new Promise(resolve => server.close(resolve));
+    }
   });
 
   await t.test("--limit flag -> restricts number of processed files", async () => {
@@ -204,7 +238,7 @@ test("reconcile helper", async (t) => {
     // Started the way the daemon starts it, then killed before it can finish
     // (40 x 1s lookups at concurrency 8 need about 5s).
     const child = spawn(BIN, ["--json"], {
-      env: { ...process.env, MNEMOSYNE_NOTES_DIR: tempDir, SWARM_MEMORY_BIN: mockBinPath, MNEMOSYNE_RECONCILE_CONCURRENCY: "8" },
+      env: { ...process.env, MNEMOSYNE_RECONCILE_LOOKUP: "grep", MNEMOSYNE_NOTES_DIR: tempDir, SWARM_MEMORY_BIN: mockBinPath, MNEMOSYNE_RECONCILE_CONCURRENCY: "8" },
       stdio: "ignore",
     });
     const exited = new Promise((resolve) => child.on("exit", (code, signal) => resolve({ code, signal })));
