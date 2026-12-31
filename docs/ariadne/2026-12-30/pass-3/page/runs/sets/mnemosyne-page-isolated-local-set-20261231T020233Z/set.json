@@ -1,0 +1,42 @@
+{
+  "setVersion": 1,
+  "id": "mnemosyne-page-isolated-local-set-20261231T020233Z",
+  "target": "mnemosyne-page",
+  "role": "isolated-local",
+  "mode": "bounded",
+  "configPath": "$WORKSPACE/mnemosyne/docs/ariadne/2026-12-30/pass-3/page/config.json",
+  "configHash": "405b683a5a4e165eafc92f8ce404090b290e06fc8eb9181aff68cf4626e55ef3",
+  "createdAt": "2026-12-31T02:02:33.193Z",
+  "viewports": [
+    {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "class": "custom",
+      "source": "custom"
+    },
+    {
+      "name": "1280x900",
+      "width": 1280,
+      "height": 900,
+      "class": "custom",
+      "source": "custom"
+    }
+  ],
+  "members": [
+    {
+      "viewportName": "390x844",
+      "snapshotId": "mnemosyne-page-isolated-local-390x844-20261231T020233Z",
+      "runDir": "$WORKSPACE/mnemosyne/docs/ariadne/2026-12-30/pass-3/page/runs/mnemosyne-page-isolated-local-390x844-20261231T020233Z",
+      "status": "complete"
+    },
+    {
+      "viewportName": "1280x900",
+      "snapshotId": "mnemosyne-page-isolated-local-1280x900-20261231T020236Z",
+      "runDir": "$WORKSPACE/mnemosyne/docs/ariadne/2026-12-30/pass-3/page/runs/mnemosyne-page-isolated-local-1280x900-20261231T020236Z",
+      "status": "complete"
+    }
+  ],
+  "status": "complete",
+  "breakpoints": null
+}

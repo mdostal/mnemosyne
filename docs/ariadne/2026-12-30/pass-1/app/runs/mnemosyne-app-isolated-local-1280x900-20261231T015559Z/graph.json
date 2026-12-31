@@ -1,0 +1,2192 @@
+{
+  "snapshot": {
+    "id": "mnemosyne-app-isolated-local-1280x900-20261231T015559Z",
+    "schemaVersion": 2,
+    "target": "mnemosyne-app",
+    "startUrl": "http://127.0.0.1:18477/ui/",
+    "appVersion": null,
+    "role": "isolated-local",
+    "usedStorageState": false,
+    "viewport": {
+      "name": "1280x900",
+      "width": 1280,
+      "height": 900,
+      "class": "custom"
+    },
+    "crawlSet": "mnemosyne-app-isolated-local-set-20261231T015555Z",
+    "mode": "bounded",
+    "theme": "default",
+    "configHash": "9d054e1ab14a5896d3fe2795ce9cbb5519f982b334effe1f346a231402659a97",
+    "measureConfigHash": null,
+    "exemplar": null,
+    "robots": {
+      "fetched": true,
+      "status": 404,
+      "optOut": false,
+      "optOutReason": null,
+      "crawlDelaySec": null,
+      "disallowedHits": 0
+    },
+    "startedAt": "2026-12-31T01:55:59.513Z",
+    "finishedAt": "2026-12-31T01:56:02.680Z",
+    "status": "complete",
+    "stopReason": null,
+    "ariadneVersion": "0.3.1",
+    "budget": {
+      "maxStates": 1,
+      "maxDepth": 0,
+      "timeLimitSec": 60,
+      "perRouteCap": 8,
+      "maxActionsPerState": 60,
+      "maxSelectOptions": 3,
+      "replayChainLimit": 10,
+      "hardMaxStates": 5000
+    },
+    "stats": {
+      "actionsPerformed": 0,
+      "actionsFailed": 0,
+      "replays": 0,
+      "unreachableStates": 0,
+      "blockedRequests": 0,
+      "nearDuplicateMerges": 0,
+      "budgetSkips": 0,
+      "elapsedSec": 3,
+      "screenshotSec": 0.240063,
+      "auditSec": 0.170594,
+      "styleSec": 0.004,
+      "checkpointSec": 0.003263
+    }
+  },
+  "states": [
+    {
+      "id": "9fbb04a283bc722c",
+      "url": "http://127.0.0.1:18477/ui/",
+      "route": "/ui",
+      "title": "Overview · Mnemosyne",
+      "headings": [
+        "Mnemosyne memory service",
+        "Connect an agent or harness",
+        "Overview"
+      ],
+      "dialogs": [],
+      "selectedTabs": [],
+      "depth": 0,
+      "entryUrl": "http://127.0.0.1:18477/ui/",
+      "parent": null,
+      "via": null,
+      "textLength": 1026,
+      "wordCount": 152,
+      "sectionCount": 8,
+      "pageHeight": 986,
+      "controls": [
+        {
+          "key": "link|Skip to content|0",
+          "role": "link",
+          "name": "Skip to content",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Skip to content",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > a"
+          },
+          "box": {
+            "x": 16,
+            "y": -48,
+            "width": 147,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/#main-content",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Mnemosyne|0",
+          "role": "link",
+          "name": "Mnemosyne",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Mnemosyne",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > header > h1 > a"
+          },
+          "box": {
+            "x": 24,
+            "y": 11,
+            "width": 153,
+            "height": 30
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Refresh|0",
+          "role": "button",
+          "name": "Refresh",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Refresh",
+            "nth": 0,
+            "testId": null,
+            "css": "#refresh-btn"
+          },
+          "box": {
+            "x": 1170,
+            "y": 8,
+            "width": 86,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Hide|0",
+          "role": "button",
+          "name": "Hide",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Hide",
+            "nth": 0,
+            "testId": null,
+            "css": "#connect-banner-collapse"
+          },
+          "box": {
+            "x": 1199,
+            "y": 69,
+            "width": 57,
+            "height": 36
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Copy: curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash|0",
+          "role": "button",
+          "name": "Copy: curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Copy: curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash",
+            "nth": 0,
+            "testId": null,
+            "css": "#connect-banner-body > pre:nth-of-type(1) > button"
+          },
+          "box": {
+            "x": 1114,
+            "y": 147,
+            "width": 57,
+            "height": 32
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Copy: mnemosyne agent init|0",
+          "role": "button",
+          "name": "Copy: mnemosyne agent init",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Copy: mnemosyne agent init",
+            "nth": 0,
+            "testId": null,
+            "css": "#connect-banner-body > pre:nth-of-type(2) > button"
+          },
+          "box": {
+            "x": 1114,
+            "y": 197,
+            "width": 57,
+            "height": 32
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Connect an agent or harness|0",
+          "role": "button",
+          "name": "Connect an agent or harness",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Connect an agent or harness",
+            "nth": 0,
+            "testId": null,
+            "css": "#connect-banner-reopen"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Overview , loaded|0",
+          "role": "link",
+          "name": "Overview , loaded",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Overview , loaded",
+            "nth": 0,
+            "testId": null,
+            "css": "#jump-chips > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 24,
+            "y": 283,
+            "width": 103,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui#liveliness",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": 2
+        },
+        {
+          "key": "link|Search|0",
+          "role": "link",
+          "name": "Search",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Search",
+            "nth": 0,
+            "testId": null,
+            "css": "#jump-chips > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 131,
+            "y": 283,
+            "width": 71,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/search#search",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": 2
+        },
+        {
+          "key": "link|Graph , failed to load|0",
+          "role": "link",
+          "name": "Graph , failed to load",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Graph , failed to load",
+            "nth": 0,
+            "testId": null,
+            "css": "#jump-chips > a:nth-of-type(3)"
+          },
+          "box": {
+            "x": 206,
+            "y": 283,
+            "width": 81,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/graph#graph",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": 2
+        },
+        {
+          "key": "link|Personas , loaded|0",
+          "role": "link",
+          "name": "Personas , loaded",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Personas , loaded",
+            "nth": 0,
+            "testId": null,
+            "css": "#jump-chips > a:nth-of-type(4)"
+          },
+          "box": {
+            "x": 291,
+            "y": 283,
+            "width": 102,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/personas#personas",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": 2
+        },
+        {
+          "key": "link|Memory levels , loaded|0",
+          "role": "link",
+          "name": "Memory levels , loaded",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Memory levels , loaded",
+            "nth": 0,
+            "testId": null,
+            "css": "#jump-chips > a:nth-of-type(5)"
+          },
+          "box": {
+            "x": 398,
+            "y": 283,
+            "width": 138,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/memory-levels#memory-levels",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": 2
+        },
+        {
+          "key": "link|Lanes , loaded|0",
+          "role": "link",
+          "name": "Lanes , loaded",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Lanes , loaded",
+            "nth": 0,
+            "testId": null,
+            "css": "#jump-chips > a:nth-of-type(6)"
+          },
+          "box": {
+            "x": 539,
+            "y": 283,
+            "width": 80,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/lanes#lanes",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": 2
+        },
+        {
+          "key": "link|Operations|0",
+          "role": "link",
+          "name": "Operations",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Operations",
+            "nth": 0,
+            "testId": null,
+            "css": "#jump-chips > a:nth-of-type(7)"
+          },
+          "box": {
+            "x": 624,
+            "y": 283,
+            "width": 99,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/operations#operations",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": 2
+        },
+        {
+          "key": "link|Settings , loaded|0",
+          "role": "link",
+          "name": "Settings , loaded",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Settings , loaded",
+            "nth": 0,
+            "testId": null,
+            "css": "#jump-chips > a:nth-of-type(8)"
+          },
+          "box": {
+            "x": 726,
+            "y": 283,
+            "width": 97,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/settings#settings",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": 2
+        },
+        {
+          "key": "link|How to turn it on|0",
+          "role": "link",
+          "name": "How to turn it on",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "How to turn it on",
+            "nth": 0,
+            "testId": null,
+            "css": "#overview-callout > a"
+          },
+          "box": {
+            "x": 665,
+            "y": 551,
+            "width": 108,
+            "height": 17
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://mdostal.github.io/mnemosyne/quickstart.html#embedder",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://mdostal.github.io)",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "searchbox|Recall a memory|0",
+          "role": "searchbox",
+          "name": "Recall a memory",
+          "tag": "input",
+          "selector": {
+            "role": "searchbox",
+            "name": "Recall a memory",
+            "nth": 0,
+            "testId": null,
+            "css": "#overview-q"
+          },
+          "box": {
+            "x": 113,
+            "y": 638,
+            "width": 615,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 4,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Search|0",
+          "role": "button",
+          "name": "Search",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Search",
+            "nth": 0,
+            "testId": null,
+            "css": "#overview-search > div > button"
+          },
+          "box": {
+            "x": 736,
+            "y": 638,
+            "width": 81,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": "form-submit",
+          "riskReason": "submit control inside a form",
+          "required": null,
+          "groupId": null,
+          "landmark": 4,
+          "navLandmark": null
+        },
+        {
+          "key": "link|1 Lanes|0",
+          "role": "link",
+          "name": "1 Lanes",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "1 Lanes",
+            "nth": 0,
+            "testId": null,
+            "css": "#overview-stats > li:nth-of-type(1) > a"
+          },
+          "box": {
+            "x": 113,
+            "y": 706,
+            "width": 255,
+            "height": 94
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/lanes#lanes",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:0",
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|0 Personas|0",
+          "role": "link",
+          "name": "0 Personas",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "0 Personas",
+            "nth": 0,
+            "testId": null,
+            "css": "#overview-stats > li:nth-of-type(2) > a"
+          },
+          "box": {
+            "x": 380,
+            "y": 706,
+            "width": 255,
+            "height": 94
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/personas#personas",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:0",
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|— Graph nodes|0",
+          "role": "link",
+          "name": "— Graph nodes",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "— Graph nodes",
+            "nth": 0,
+            "testId": null,
+            "css": "#overview-stats > li:nth-of-type(3) > a"
+          },
+          "box": {
+            "x": 646,
+            "y": 706,
+            "width": 255,
+            "height": 94
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/graph#graph",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:0",
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|4/5 Memory levels ready|0",
+          "role": "link",
+          "name": "4/5 Memory levels ready",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "4/5 Memory levels ready",
+            "nth": 0,
+            "testId": null,
+            "css": "#overview-stats > li:nth-of-type(4) > a"
+          },
+          "box": {
+            "x": 913,
+            "y": 706,
+            "width": 255,
+            "height": 94
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/memory-levels#memory-levels",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:0",
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Engine self-test details|0",
+          "role": "button",
+          "name": "Engine self-test details",
+          "tag": "summary",
+          "selector": {
+            "role": "button",
+            "name": "Engine self-test details",
+            "nth": 0,
+            "testId": null,
+            "css": "#selftest-disclosure > summary"
+          },
+          "box": {
+            "x": 113,
+            "y": 837,
+            "width": 156,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "searchbox|Query|0",
+          "role": "searchbox",
+          "name": "Query",
+          "tag": "input",
+          "selector": {
+            "role": "searchbox",
+            "name": "Query",
+            "nth": 0,
+            "testId": null,
+            "css": "#search-query"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Search|1",
+          "role": "button",
+          "name": "Search",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Search",
+            "nth": 1,
+            "testId": null,
+            "css": "#search-form > div:nth-of-type(1) > button"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": "form-submit",
+          "riskReason": "submit control inside a form",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "combobox|Lane|0",
+          "role": "combobox",
+          "name": "Lane",
+          "tag": "select",
+          "selector": {
+            "role": "combobox",
+            "name": "Lane",
+            "nth": 0,
+            "testId": null,
+            "css": "#search-scope"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "radio|Semantic|0",
+          "role": "radio",
+          "name": "Semantic",
+          "tag": "input",
+          "selector": {
+            "role": "radio",
+            "name": "Semantic",
+            "nth": 0,
+            "testId": null,
+            "css": "#search-form > div:nth-of-type(2) > span > label:nth-of-type(1) > input"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "radio|Keyword|0",
+          "role": "radio",
+          "name": "Keyword",
+          "tag": "input",
+          "selector": {
+            "role": "radio",
+            "name": "Keyword",
+            "nth": 0,
+            "testId": null,
+            "css": "#search-form > div:nth-of-type(2) > span > label:nth-of-type(2) > input"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|View people links by space|0",
+          "role": "link",
+          "name": "View people links by space",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "View people links by space",
+            "nth": 0,
+            "testId": null,
+            "css": "#graph > header > a"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18477/ui/links.html",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "searchbox|Focus node|0",
+          "role": "searchbox",
+          "name": "Focus node",
+          "tag": "input",
+          "selector": {
+            "role": "searchbox",
+            "name": "Focus node",
+            "nth": 0,
+            "testId": null,
+            "css": "#graph-search"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Go|0",
+          "role": "button",
+          "name": "Go",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Go",
+            "nth": 0,
+            "testId": null,
+            "css": "#graph-search-go"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "combobox|Depth|0",
+          "role": "combobox",
+          "name": "Depth",
+          "tag": "select",
+          "selector": {
+            "role": "combobox",
+            "name": "Depth",
+            "nth": 0,
+            "testId": null,
+            "css": "#graph-depth"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Zoom in|0",
+          "role": "button",
+          "name": "Zoom in",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Zoom in",
+            "nth": 0,
+            "testId": null,
+            "css": "#graph-zoom-in"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Zoom out|0",
+          "role": "button",
+          "name": "Zoom out",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Zoom out",
+            "nth": 0,
+            "testId": null,
+            "css": "#graph-zoom-out"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Reset view|0",
+          "role": "button",
+          "name": "Reset view",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Reset view",
+            "nth": 0,
+            "testId": null,
+            "css": "#graph-zoom-reset"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Show whole graph|0",
+          "role": "button",
+          "name": "Show whole graph",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Show whole graph",
+            "nth": 0,
+            "testId": null,
+            "css": "#graph-show-all"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|What do these terms mean?|0",
+          "role": "button",
+          "name": "What do these terms mean?",
+          "tag": "summary",
+          "selector": {
+            "role": "button",
+            "name": "What do these terms mean?",
+            "nth": 0,
+            "testId": null,
+            "css": "#personas-glossary > summary"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "radio|Tier|0",
+          "role": "radio",
+          "name": "Tier",
+          "tag": "input",
+          "selector": {
+            "role": "radio",
+            "name": "Tier",
+            "nth": 0,
+            "testId": null,
+            "css": "#personas-toolbar > span:nth-of-type(2) > label:nth-of-type(1) > input"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "radio|Repo|0",
+          "role": "radio",
+          "name": "Repo",
+          "tag": "input",
+          "selector": {
+            "role": "radio",
+            "name": "Repo",
+            "nth": 0,
+            "testId": null,
+            "css": "#personas-toolbar > span:nth-of-type(2) > label:nth-of-type(2) > input"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "radio|Status|0",
+          "role": "radio",
+          "name": "Status",
+          "tag": "input",
+          "selector": {
+            "role": "radio",
+            "name": "Status",
+            "nth": 0,
+            "testId": null,
+            "css": "#personas-toolbar > span:nth-of-type(2) > label:nth-of-type(3) > input"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "combobox|Status|0",
+          "role": "combobox",
+          "name": "Status",
+          "tag": "select",
+          "selector": {
+            "role": "combobox",
+            "name": "Status",
+            "nth": 0,
+            "testId": null,
+            "css": "#personas-status-filter"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Repo|0",
+          "role": "textbox",
+          "name": "Repo",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Repo",
+            "nth": 0,
+            "testId": null,
+            "css": "#personas-repo-filter"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Approve all|0",
+          "role": "button",
+          "name": "Approve all",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Approve all",
+            "nth": 0,
+            "testId": null,
+            "css": "#personas-batch-approve-btn"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": "destructive",
+          "riskReason": "name matches destructive pattern /approve/",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|New draft and retrieval layer stack|0",
+          "role": "button",
+          "name": "New draft and retrieval layer stack",
+          "tag": "summary",
+          "selector": {
+            "role": "button",
+            "name": "New draft and retrieval layer stack",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-tools > summary"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "combobox|Tier|0",
+          "role": "combobox",
+          "name": "Tier",
+          "tag": "select",
+          "selector": {
+            "role": "combobox",
+            "name": "Tier",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-tier"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Scope ID|0",
+          "role": "textbox",
+          "name": "Scope ID",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Scope ID",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-scope-id"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Display name|0",
+          "role": "textbox",
+          "name": "Display name",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Display name",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-display-name"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Scope (one-line responsibility)|0",
+          "role": "textbox",
+          "name": "Scope (one-line responsibility)",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Scope (one-line responsibility)",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-scope"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Section heading|0",
+          "role": "textbox",
+          "name": "Section heading",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Section heading",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-section-heading"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Section body|0",
+          "role": "textbox",
+          "name": "Section body",
+          "tag": "textarea",
+          "selector": {
+            "role": "textbox",
+            "name": "Section body",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-section-body"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Repo (optional — required for code-architect)|0",
+          "role": "textbox",
+          "name": "Repo (optional — required for code-architect)",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Repo (optional — required for code-architect)",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-repo"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Attach files (optional — context for this draft)|0",
+          "role": "textbox",
+          "name": "Attach files (optional — context for this draft)",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Attach files (optional — context for this draft)",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-file-input"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Save draft|0",
+          "role": "button",
+          "name": "Save draft",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Save draft",
+            "nth": 0,
+            "testId": null,
+            "css": "#persona-form > button"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": "form-submit",
+          "riskReason": "submit control inside a form",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Add a lane|0",
+          "role": "button",
+          "name": "Add a lane",
+          "tag": "summary",
+          "selector": {
+            "role": "button",
+            "name": "Add a lane",
+            "nth": 0,
+            "testId": null,
+            "css": "#add-lane-disclosure > summary"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Name|0",
+          "role": "textbox",
+          "name": "Name",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Name",
+            "nth": 0,
+            "testId": null,
+            "css": "#lane-name"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Collection|0",
+          "role": "textbox",
+          "name": "Collection",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Collection",
+            "nth": 0,
+            "testId": null,
+            "css": "#lane-collection"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Ladder (optional)|0",
+          "role": "textbox",
+          "name": "Ladder (optional)",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Ladder (optional)",
+            "nth": 0,
+            "testId": null,
+            "css": "#lane-ladder"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Add lane|0",
+          "role": "button",
+          "name": "Add lane",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Add lane",
+            "nth": 0,
+            "testId": null,
+            "css": "#add-lane-form > button"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": "form-submit",
+          "riskReason": "submit control inside a form",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "combobox|Lane (collection)|0",
+          "role": "combobox",
+          "name": "Lane (collection)",
+          "tag": "select",
+          "selector": {
+            "role": "combobox",
+            "name": "Lane (collection)",
+            "nth": 0,
+            "testId": null,
+            "css": "#reindex-lane"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Path(s)|0",
+          "role": "textbox",
+          "name": "Path(s)",
+          "tag": "textarea",
+          "selector": {
+            "role": "textbox",
+            "name": "Path(s)",
+            "nth": 0,
+            "testId": null,
+            "css": "#reindex-paths"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": true,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Reindex|0",
+          "role": "button",
+          "name": "Reindex",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Reindex",
+            "nth": 0,
+            "testId": null,
+            "css": "#reindex-submit"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": "form-submit",
+          "riskReason": "submit control inside a form",
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Refresh config cache|0",
+          "role": "button",
+          "name": "Refresh config cache",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Refresh config cache",
+            "nth": 0,
+            "testId": null,
+            "css": "#refresh-cache-btn"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 3,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Docs|0",
+          "role": "link",
+          "name": "Docs",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Docs",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > span:nth-of-type(2) > a"
+          },
+          "box": {
+            "x": 808,
+            "y": 935,
+            "width": 31,
+            "height": 16
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://mdostal.github.io/mnemosyne/",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://mdostal.github.io)",
+          "required": null,
+          "groupId": null,
+          "landmark": 5,
+          "navLandmark": null
+        }
+      ],
+      "discoveredAt": "2026-12-31T01:56:01.280Z",
+      "explored": true,
+      "actionsCapped": 0,
+      "depthCapped": true,
+      "screenshot": {
+        "path": "screens/9fbb04a283bc722c.webp",
+        "kind": "full-page",
+        "format": "webp",
+        "width": 1280,
+        "height": 986,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "landmarks": [
+        {
+          "role": "banner",
+          "name": null,
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 57
+          }
+        },
+        {
+          "role": "region",
+          "name": "Connect an agent",
+          "box": {
+            "x": 0,
+            "y": 57,
+            "width": 1280,
+            "height": 218
+          }
+        },
+        {
+          "role": "navigation",
+          "name": "Views",
+          "box": {
+            "x": 0,
+            "y": 275,
+            "width": 1280,
+            "height": 57
+          }
+        },
+        {
+          "role": "main",
+          "name": null,
+          "box": {
+            "x": 64,
+            "y": 332,
+            "width": 1152,
+            "height": 595
+          }
+        },
+        {
+          "role": "search",
+          "name": null,
+          "box": {
+            "x": 113,
+            "y": 600,
+            "width": 1054,
+            "height": 82
+          }
+        },
+        {
+          "role": "contentinfo",
+          "name": null,
+          "box": {
+            "x": 64,
+            "y": 926,
+            "width": 1152,
+            "height": 60
+          }
+        }
+      ],
+      "stepMarkers": {
+        "ariaCurrentStep": false,
+        "text": null,
+        "current": null,
+        "total": null,
+        "progressbar": false,
+        "stepList": false
+      },
+      "styles": {
+        "sampled": 97,
+        "fontSizes": {
+          "16px": 4,
+          "20px": 2,
+          "14px": 23,
+          "13.6px": 2,
+          "13px": 10,
+          "11.7px": 2,
+          "24px": 1,
+          "12.6px": 3,
+          "32px": 4
+        },
+        "fontFamilies": {
+          "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif": 31,
+          "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Georgia, serif": 7,
+          "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace": 13
+        },
+        "textColors": {
+          "rgb(255, 253, 248)": 2,
+          "rgb(19, 37, 44)": 20,
+          "rgb(77, 90, 95)": 19,
+          "rgb(30, 107, 58)": 2,
+          "rgb(122, 74, 6)": 7,
+          "rgb(122, 83, 0)": 1
+        },
+        "spacing": {
+          "8px": 67,
+          "16px": 32,
+          "24px": 21,
+          "12px": 40,
+          "4px": 29,
+          "13.6px": 2,
+          "0.585px": 4,
+          "4.095px": 4,
+          "64px": 4,
+          "0.63px": 6,
+          "4.41px": 6,
+          "32px": 1,
+          "4.55px": 6
+        }
+      },
+      "contrastSamples": [
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "box": {
+            "x": 131,
+            "y": 283,
+            "width": 71,
+            "height": 40
+          },
+          "controlKey": "link|Search|0"
+        },
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "box": {
+            "x": 206,
+            "y": 283,
+            "width": 81,
+            "height": 40
+          },
+          "controlKey": "link|Graph , failed to load|0"
+        },
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "box": {
+            "x": 291,
+            "y": 283,
+            "width": 102,
+            "height": 40
+          },
+          "controlKey": "link|Personas , loaded|0"
+        },
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "box": {
+            "x": 398,
+            "y": 283,
+            "width": 138,
+            "height": 40
+          },
+          "controlKey": "link|Memory levels , loaded|0"
+        },
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "box": {
+            "x": 539,
+            "y": 283,
+            "width": 80,
+            "height": 40
+          },
+          "controlKey": "link|Lanes , loaded|0"
+        },
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "box": {
+            "x": 624,
+            "y": 283,
+            "width": 99,
+            "height": 40
+          },
+          "controlKey": "link|Operations|0"
+        },
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 14,
+          "fontWeight": 600,
+          "box": {
+            "x": 726,
+            "y": 283,
+            "width": 97,
+            "height": 40
+          },
+          "controlKey": "link|Settings , loaded|0"
+        }
+      ],
+      "audits": {
+        "engines": {
+          "axe": {
+            "engine": "axe",
+            "version": "4.14.1",
+            "sec": 0.170594,
+            "violations": [],
+            "rawPath": null,
+            "error": null
+          },
+          "ibm": null
+        },
+        "contrast": {
+          "wcag2Failures": 0,
+          "apcaFailures": 0,
+          "failing": []
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "9fbb04a283bc722c",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|How to turn it on|0",
+        "value": "https://mdostal.github.io/mnemosyne/quickstart.html#embedder"
+      },
+      "label": "click link \"How to turn it on\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://mdostal.github.io/mnemosyne/quickstart.html#embedder",
+      "note": "link leaves the app (https://mdostal.github.io)"
+    },
+    {
+      "from": "9fbb04a283bc722c",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "button|Search|0",
+        "value": null
+      },
+      "label": "click button \"Search\"",
+      "activated": false,
+      "risk": "form-submit",
+      "targetUrl": null,
+      "note": "submit control inside a form"
+    },
+    {
+      "from": "9fbb04a283bc722c",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|Docs|0",
+        "value": "https://mdostal.github.io/mnemosyne/"
+      },
+      "label": "click link \"Docs\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://mdostal.github.io/mnemosyne/",
+      "note": "link leaves the app (https://mdostal.github.io)"
+    }
+  ]
+}

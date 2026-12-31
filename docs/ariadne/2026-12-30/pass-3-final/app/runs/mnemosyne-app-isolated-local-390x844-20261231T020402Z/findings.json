@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "mnemosyne-app-isolated-local-390x844-20261231T020402Z",
+  "target": "mnemosyne-app",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-6d11a842b34a",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "chrome-share",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 0,
+          "y": 476,
+          "width": 390,
+          "height": 765
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 61
+        },
+        {
+          "x": 0,
+          "y": 415,
+          "width": 390,
+          "height": 61
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0
+      ],
+      "controls": [],
+      "evidence": "main starts at 0.56 of the viewport height; banner and navigation cover 0.14 of the first screen (limit 0.40)"
+    },
+    {
+      "id": "q-6348f2cabb03",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 119,
+          "y": 423,
+          "width": 71,
+          "height": 44
+        },
+        {
+          "x": 194,
+          "y": 423,
+          "width": 81,
+          "height": 44
+        },
+        {
+          "x": 279,
+          "y": 423,
+          "width": 102,
+          "height": 44
+        },
+        {
+          "x": 386,
+          "y": 423,
+          "width": 138,
+          "height": 44
+        },
+        {
+          "x": 527,
+          "y": 423,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "x": 612,
+          "y": 423,
+          "width": 99,
+          "height": 44
+        },
+        {
+          "x": 714,
+          "y": 423,
+          "width": 97,
+          "height": 44
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 7 text elements (text over an image, a gradient or another element)"
+    },
+    {
+      "id": "q-d339906ef435",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 49,
+          "y": 773,
+          "width": 108,
+          "height": 17
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|How to turn it on|0"
+      ],
+      "evidence": "inline link \"How to turn it on\" 108x17 px, under the 24 px inline link minimum for touch"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": [
+    {
+      "state": "593eac220072c3e3",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "593eac220072c3e3",
+      "check": "edge-overflow",
+      "reason": "clipped"
+    },
+    {
+      "state": "593eac220072c3e3",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    },
+    {
+      "state": "593eac220072c3e3",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    },
+    {
+      "state": "593eac220072c3e3",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    }
+  ]
+}

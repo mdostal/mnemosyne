@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "mnemosyne-page-isolated-local-1280x900-20261231T015618Z",
+  "target": "mnemosyne-page",
+  "member": {
+    "name": "1280x900",
+    "width": 1280,
+    "height": 900
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-1c5ffd732f8d",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 121,
+          "y": 529,
+          "width": 479,
+          "height": 36
+        },
+        {
+          "x": 812,
+          "y": 281,
+          "width": 86,
+          "height": 15
+        },
+        {
+          "x": 984,
+          "y": 297,
+          "width": 78,
+          "height": 15
+        },
+        {
+          "x": 997,
+          "y": 562,
+          "width": 70,
+          "height": 15
+        },
+        {
+          "x": 1078,
+          "y": 3604,
+          "width": 65,
+          "height": 40
+        },
+        {
+          "x": 189,
+          "y": 3838,
+          "width": 149,
+          "height": 15
+        },
+        {
+          "x": 1078,
+          "y": 3826,
+          "width": 65,
+          "height": 40
+        },
+        {
+          "x": 293,
+          "y": 3977,
+          "width": 101,
+          "height": 21
+        },
+        {
+          "x": 617,
+          "y": 3977,
+          "width": 125,
+          "height": 20
+        },
+        {
+          "x": 1078,
+          "y": 4021,
+          "width": 65,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 10 text elements (text over an image, a gradient or another element)"
+    },
+    {
+      "id": "q-9473f70388f8",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 104,
+          "y": 3147,
+          "width": 191,
+          "height": 20
+        }
+      ],
+      "tiles": [
+        3
+      ],
+      "controls": [
+        "link|Read the full architecture|0"
+      ],
+      "evidence": "link \"Read the full architecture\" 191x20 px, under 24 px"
+    },
+    {
+      "id": "q-1a6004937ff4",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "text-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [],
+      "tiles": [],
+      "controls": [],
+      "evidence": "text under 0.75 rem (12 px): 10 px on 3 elements"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": [
+    {
+      "state": "c6c444eeb8a5988d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    }
+  ]
+}

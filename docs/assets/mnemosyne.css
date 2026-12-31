@@ -39,6 +39,7 @@ pre { margin: 0; }
 }
 
 .skip-link {
+  min-height: 44px;
   position: absolute; left: 1rem; top: -3rem; z-index: 30;
   background: var(--accent); color: var(--on-accent);
   padding: 0.5rem 1rem; border-radius: var(--radius-md); font-weight: 600;
@@ -57,6 +58,7 @@ nav .wrap {
   gap: var(--space-4); min-height: 4rem; flex-wrap: wrap;
 }
 .brand {
+  min-height: 44px;
   display: inline-flex; align-items: center; gap: 0.6rem;
   color: var(--text); text-decoration: none;
   font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem;
@@ -145,7 +147,7 @@ nav .links a[aria-current="page"] { color: var(--text); }
 .hero-art .orbit { fill: none; stroke: var(--border); stroke-width: 1; }
 .hero-art .mem { fill: var(--accent); opacity: 0.85; }
 .hero-art .glow { fill: var(--brand-gold); opacity: 0.12; }
-.hero-art .mem-label { fill: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+.hero-art .mem-label { fill: var(--muted); font-family: var(--font-mono); font-size: 12px; }
 @media (prefers-reduced-motion: no-preference) {
   /* Three cycles (~21s), then the memories rest at their start points. Paused off-screen (site.js). */
   html:not([data-motion="reduce"]) .hero-art .drift { animation: drift 7s var(--ease-standard) 3; transform-box: fill-box; }
@@ -353,3 +355,19 @@ footer p { margin: 0; }
 }
 html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; }
 html[data-motion="reduce"] .rv-wait { opacity: 1; transform: none; }
+
+/* PANT-4654: standalone links and copy controls need a usable hit area. */
+a.architecture-link { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 720px) {
+  .copy-btn, .copy { min-height: 44px; }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+}
+
+/* Keep fixed actions outside the horizontally scrolling mobile links. */
+.nav-actions { font-size: 0.95rem; display: flex; align-items: center; gap: var(--space-1); }
+@media (max-width: 720px) {
+  nav .nav-actions { position: absolute; top: 0.25rem; right: var(--space-4); }
+  nav .nav-actions .gh-cta { padding: 0.5rem 0.6rem; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; border-radius: var(--radius-md); }
+}
+
+.nav-actions .gh-cta { padding: 0.5rem 0.75rem; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; border-radius: var(--radius-md); font-weight: 600; }

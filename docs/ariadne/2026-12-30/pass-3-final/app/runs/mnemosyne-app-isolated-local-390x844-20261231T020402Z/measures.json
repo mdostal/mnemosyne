@@ -1,0 +1,246 @@
+{
+  "measuresVersion": 1,
+  "snapshotId": "mnemosyne-app-isolated-local-390x844-20261231T020402Z",
+  "target": "mnemosyne-app",
+  "role": "isolated-local",
+  "viewport": "390x844",
+  "contrastThemes": [
+    "light",
+    "dark"
+  ],
+  "config": {
+    "weights": {
+      "controls": 3,
+      "controlsAboveFold": 1,
+      "words": 2,
+      "sections": 1,
+      "fields": 2,
+      "requiredFields": 1,
+      "depth": 1,
+      "modals": 1,
+      "linksOut": 0.5,
+      "contrastFailures": 2
+    },
+    "scales": {
+      "controls": 60,
+      "controlsAboveFold": 25,
+      "words": 600,
+      "sections": 8,
+      "fields": 6,
+      "requiredFields": 4,
+      "depth": 3,
+      "modals": 2,
+      "linksOut": 10,
+      "contrastFailures": 5
+    },
+    "thresholds": {
+      "screen": {
+        "score": 55,
+        "controls": 100,
+        "controlsAboveFold": 40,
+        "words": 1500,
+        "fields": 12,
+        "contrastFailures": 10
+      },
+      "flow": {
+        "steps": 10,
+        "clicks": 10,
+        "typingFields": 8,
+        "screens": 6,
+        "resultMs": 3000
+      }
+    },
+    "flows": [],
+    "laws": {
+      "primaryActionsTarget": 1,
+      "primaryMinRatio": 3,
+      "accentMinChroma": 0.06,
+      "accentMaxShare": 0.15,
+      "progressMinSteps": 3
+    }
+  },
+  "screens": [
+    {
+      "stateId": "593eac220072c3e3",
+      "route": "/ui",
+      "title": "Overview · Mnemosyne",
+      "dialogs": [],
+      "controls": 22,
+      "controlsAboveFold": 12,
+      "controlsHidden": 41,
+      "words": 139,
+      "wordsEstimated": false,
+      "sections": 8,
+      "fields": 1,
+      "requiredFields": 0,
+      "optionalFields": 1,
+      "depth": 0,
+      "modals": 0,
+      "modalsOpen": 0,
+      "modalsReachable": 0,
+      "linksOut": 1,
+      "contrast": {
+        "light": 0,
+        "dark": 0
+      },
+      "contrastFailures": 0,
+      "score": 16.1,
+      "terms": [
+        {
+          "measure": "controls",
+          "value": 22,
+          "weight": 3,
+          "scale": 60,
+          "normalized": 0.2682926829268293,
+          "points": 5.550883095037848
+        },
+        {
+          "measure": "sections",
+          "value": 8,
+          "weight": 1,
+          "scale": 8,
+          "normalized": 0.5,
+          "points": 3.4482758620689653
+        },
+        {
+          "measure": "words",
+          "value": 139,
+          "weight": 2,
+          "scale": 600,
+          "normalized": 0.1880920162381597,
+          "points": 2.59437263776772
+        },
+        {
+          "measure": "controlsAboveFold",
+          "value": 12,
+          "weight": 1,
+          "scale": 25,
+          "normalized": 0.32432432432432434,
+          "points": 2.2367194780987885
+        },
+        {
+          "measure": "fields",
+          "value": 1,
+          "weight": 2,
+          "scale": 6,
+          "normalized": 0.14285714285714285,
+          "points": 1.9704433497536944
+        },
+        {
+          "measure": "linksOut",
+          "value": 1,
+          "weight": 0.5,
+          "scale": 10,
+          "normalized": 0.09090909090909091,
+          "points": 0.31347962382445144
+        },
+        {
+          "measure": "requiredFields",
+          "value": 0,
+          "weight": 1,
+          "scale": 4,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "depth",
+          "value": 0,
+          "weight": 1,
+          "scale": 3,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "modals",
+          "value": 0,
+          "weight": 1,
+          "scale": 2,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "contrastFailures",
+          "value": 0,
+          "weight": 2,
+          "scale": 5,
+          "normalized": 0,
+          "points": 0
+        }
+      ],
+      "heavy": false,
+      "heavyReasons": [],
+      "deadEnd": false,
+      "edgesNotRecorded": null,
+      "uiLaws": {
+        "primaryActions": {
+          "light": {
+            "count": 0,
+            "actions": [],
+            "standout": null
+          },
+          "dark": {
+            "count": 0,
+            "actions": [],
+            "standout": null
+          }
+        },
+        "colourShare": {
+          "light": {
+            "top": [
+              {
+                "hex": "#fffdf8",
+                "share": 0.8977,
+                "chroma": 0.007
+              },
+              {
+                "hex": "#dbd4c3",
+                "share": 0.036,
+                "chroma": 0.024
+              },
+              {
+                "hex": "#596569",
+                "share": 0.0142,
+                "chroma": 0.016
+              }
+            ],
+            "dominant": 0.8977,
+            "secondary": 0.036,
+            "accent": 0.0062,
+            "accentColours": [
+              "#7a5300"
+            ]
+          },
+          "dark": {
+            "top": [
+              {
+                "hex": "#13252c",
+                "share": 0.8968,
+                "chroma": 0.027
+              },
+              {
+                "hex": "#293934",
+                "share": 0.0344,
+                "chroma": 0.023
+              },
+              {
+                "hex": "#ebe5d7",
+                "share": 0.0131,
+                "chroma": 0.02
+              }
+            ],
+            "dominant": 0.8968,
+            "secondary": 0.0344,
+            "accent": 0.0059,
+            "accentColours": [
+              "#e9c46f"
+            ]
+          }
+        },
+        "flags": []
+      }
+    }
+  ],
+  "flows": [],
+  "deadEnds": [],
+  "edgesNotRecorded": []
+}

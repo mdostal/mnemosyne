@@ -1,0 +1,123 @@
+{
+  "featuresVersion": 1,
+  "snapshotId": "mnemosyne-app-isolated-local-1280x900-20261231T020406Z",
+  "graphHash": "a9a1b24bc6115b136f72354d480ff552d29aa0822b334f484ac71abd01afa055",
+  "derivedAt": "2026-12-31T02:04:09.328Z",
+  "features": [
+    {
+      "id": "/ui|overview , loaded",
+      "name": "Overview , loaded",
+      "routePrefix": "/ui",
+      "navLabel": "Overview , loaded",
+      "states": [
+        "9fbb04a283bc722c"
+      ],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 1,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/ui/search|search",
+      "name": "Search",
+      "routePrefix": "/ui/search",
+      "navLabel": "Search",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/ui/graph|graph , failed to load",
+      "name": "Graph , failed to load",
+      "routePrefix": "/ui/graph",
+      "navLabel": "Graph , failed to load",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/ui/personas|personas , loaded",
+      "name": "Personas , loaded",
+      "routePrefix": "/ui/personas",
+      "navLabel": "Personas , loaded",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/ui/memory-levels|memory levels , loaded",
+      "name": "Memory levels , loaded",
+      "routePrefix": "/ui/memory-levels",
+      "navLabel": "Memory levels , loaded",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/ui/lanes|lanes , loaded",
+      "name": "Lanes , loaded",
+      "routePrefix": "/ui/lanes",
+      "navLabel": "Lanes , loaded",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/ui/operations|operations",
+      "name": "Operations",
+      "routePrefix": "/ui/operations",
+      "navLabel": "Operations",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/ui/settings|settings , loaded",
+      "name": "Settings , loaded",
+      "routePrefix": "/ui/settings",
+      "navLabel": "Settings , loaded",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    }
+  ],
+  "unassigned": []
+}

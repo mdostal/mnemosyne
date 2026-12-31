@@ -1,0 +1,518 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "mnemosyne-page-isolated-local-390x844-20261231T015615Z",
+  "target": "mnemosyne-page",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-dc0d90059527",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 378,
+          "y": 35,
+          "width": 77,
+          "height": 44
+        },
+        {
+          "x": 119,
+          "y": 818,
+          "width": 50,
+          "height": 9
+        },
+        {
+          "x": 218,
+          "y": 827,
+          "width": 45,
+          "height": 9
+        },
+        {
+          "x": 225,
+          "y": 980,
+          "width": 41,
+          "height": 9
+        },
+        {
+          "x": 284,
+          "y": 6697,
+          "width": 65,
+          "height": 40
+        },
+        {
+          "x": 89,
+          "y": 7085,
+          "width": 149,
+          "height": 15
+        },
+        {
+          "x": 284,
+          "y": 7037,
+          "width": 65,
+          "height": 40
+        },
+        {
+          "x": 193,
+          "y": 7208,
+          "width": 101,
+          "height": 21
+        },
+        {
+          "x": 73,
+          "y": 7262,
+          "width": 125,
+          "height": 20
+        },
+        {
+          "x": 284,
+          "y": 7306,
+          "width": 65,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0,
+        1,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 10 text elements (text over an image, a gradient or another element)"
+    },
+    {
+      "id": "q-3f17de551cf8",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "overlap",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 219,
+          "y": 35,
+          "width": 95,
+          "height": 44
+        },
+        {
+          "x": 240,
+          "y": 35,
+          "width": 44,
+          "height": 17
+        }
+      ],
+      "tiles": [
+        0,
+        0
+      ],
+      "controls": [
+        "button|Colour theme: auto. Change theme|0",
+        "link|Quickstart|0"
+      ],
+      "evidence": "link \"Quickstart\" and button \"Colour theme: auto. Change theme\" overlap by 100% of the smaller visible box"
+    },
+    {
+      "id": "q-f6b402ebbf0b",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "overlap",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 318,
+          "y": 35,
+          "width": 56,
+          "height": 44
+        },
+        {
+          "x": 302,
+          "y": 35,
+          "width": 72,
+          "height": 17
+        }
+      ],
+      "tiles": [
+        0,
+        0
+      ],
+      "controls": [
+        "link|Docs|0",
+        "link|GitHub|0"
+      ],
+      "evidence": "link \"Docs\" and link \"GitHub\" overlap by 78% of the smaller visible box"
+    },
+    {
+      "id": "q-38de9f09d02c",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 284,
+          "y": 7037,
+          "width": 65,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "button|Copy the agent init command|0"
+      ],
+      "evidence": "button \"Copy the agent init command\" 65x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-19d3e8497c98",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 302,
+          "y": 506,
+          "width": 65,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "button|Copy the install command|0"
+      ],
+      "evidence": "button \"Copy the install command\" 65x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-8ddf2ff5f0d3",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 284,
+          "y": 6697,
+          "width": 65,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        7
+      ],
+      "controls": [
+        "button|Copy the install command|1"
+      ],
+      "evidence": "button \"Copy the install command\" 65x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-d33a12747aad",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 284,
+          "y": 7306,
+          "width": 65,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "button|Copy the start and check commands|0"
+      ],
+      "evidence": "button \"Copy the start and check commands\" 65x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-7dcec2c05752",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 73,
+          "y": 7262,
+          "width": 125,
+          "height": 20
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|127.0.0.1:8477/ui|0"
+      ],
+      "evidence": "inline link \"127.0.0.1:8477/ui\" 125x20 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-b79b0317d341",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 81,
+          "y": 9280,
+          "width": 75,
+          "height": 24
+        }
+      ],
+      "tiles": [
+        10
+      ],
+      "controls": [
+        "link|Changelog|0"
+      ],
+      "evidence": "link \"Changelog\" 75x24 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-b9be2050a53e",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 172,
+          "y": 9280,
+          "width": 74,
+          "height": 24
+        }
+      ],
+      "tiles": [
+        10
+      ],
+      "controls": [
+        "link|Contribute|0"
+      ],
+      "evidence": "link \"Contribute\" 74x24 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-9189aadc32cb",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 16,
+          "y": 9280,
+          "width": 49,
+          "height": 24
+        }
+      ],
+      "tiles": [
+        10
+      ],
+      "controls": [
+        "link|GitHub|1"
+      ],
+      "evidence": "link \"GitHub\" 49x24 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-972a3954edfe",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 16,
+          "y": 4,
+          "width": 146,
+          "height": 31
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Mnemosyne home|0"
+      ],
+      "evidence": "link \"Mnemosyne home\" 146x31 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-ccd72a3ead8f",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 16,
+          "y": 9313,
+          "width": 73,
+          "height": 24
+        }
+      ],
+      "tiles": [
+        11
+      ],
+      "controls": [
+        "link|More tools|0"
+      ],
+      "evidence": "link \"More tools\" 73x24 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-27092bc1481c",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 146,
+          "y": 606,
+          "width": 96,
+          "height": 17
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Read install.sh|0"
+      ],
+      "evidence": "inline link \"Read install.sh\" 96x17 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-157c41f82418",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 16,
+          "y": 6207,
+          "width": 191,
+          "height": 20
+        }
+      ],
+      "tiles": [
+        7
+      ],
+      "controls": [
+        "link|Read the full architecture|0"
+      ],
+      "evidence": "link \"Read the full architecture\" 191x20 px, under 24 px"
+    },
+    {
+      "id": "q-01e64dfbfb57",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 16,
+          "y": -48,
+          "width": 153,
+          "height": 43
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Skip to content|0"
+      ],
+      "evidence": "link \"Skip to content\" 153x43 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-3e0fe7a9b495",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 261,
+          "y": 9280,
+          "width": 58,
+          "height": 24
+        }
+      ],
+      "tiles": [
+        10
+      ],
+      "controls": [
+        "link|Sponsor|0"
+      ],
+      "evidence": "link \"Sponsor\" 58x24 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-bf33d087f21a",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "text-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [],
+      "tiles": [],
+      "controls": [],
+      "evidence": "text under 0.75 rem (12 px): 10 px on 3 elements"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": [
+    {
+      "state": "c6c444eeb8a5988d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "c6c444eeb8a5988d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "c6c444eeb8a5988d",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    }
+  ]
+}

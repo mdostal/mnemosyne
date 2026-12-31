@@ -1,0 +1,1535 @@
+{
+  "snapshot": {
+    "id": "mnemosyne-page-isolated-local-390x844-20261231T015615Z",
+    "schemaVersion": 2,
+    "target": "mnemosyne-page",
+    "startUrl": "http://127.0.0.1:18080/mnemosyne/docs/",
+    "appVersion": null,
+    "role": "isolated-local",
+    "usedStorageState": false,
+    "viewport": {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "class": "custom"
+    },
+    "crawlSet": "mnemosyne-page-isolated-local-set-20261231T015615Z",
+    "mode": "bounded",
+    "theme": "default",
+    "configHash": "405b683a5a4e165eafc92f8ce404090b290e06fc8eb9181aff68cf4626e55ef3",
+    "measureConfigHash": null,
+    "exemplar": null,
+    "robots": {
+      "fetched": true,
+      "status": 404,
+      "optOut": false,
+      "optOutReason": null,
+      "crawlDelaySec": null,
+      "disallowedHits": 0
+    },
+    "startedAt": "2026-12-31T01:56:15.653Z",
+    "finishedAt": "2026-12-31T01:56:18.737Z",
+    "status": "complete",
+    "stopReason": null,
+    "ariadneVersion": "0.3.1",
+    "budget": {
+      "maxStates": 1,
+      "maxDepth": 0,
+      "timeLimitSec": 60,
+      "perRouteCap": 8,
+      "maxActionsPerState": 60,
+      "maxSelectOptions": 3,
+      "replayChainLimit": 10,
+      "hardMaxStates": 5000
+    },
+    "stats": {
+      "actionsPerformed": 0,
+      "actionsFailed": 0,
+      "replays": 0,
+      "unreachableStates": 0,
+      "blockedRequests": 0,
+      "nearDuplicateMerges": 0,
+      "budgetSkips": 0,
+      "elapsedSec": 3,
+      "screenshotSec": 0.186911,
+      "auditSec": 0.110503,
+      "styleSec": 0.0053,
+      "checkpointSec": 0.003148
+    }
+  },
+  "states": [
+    {
+      "id": "c6c444eeb8a5988d",
+      "url": "http://127.0.0.1:18080/mnemosyne/docs/",
+      "route": "/mnemosyne/docs",
+      "title": "Mnemosyne: memory over find, for AI agents",
+      "headings": [
+        "Memory over find.",
+        "Ask, and get the source back",
+        "Everything an agent's memory needs",
+        "One contract in front of every store",
+        "Install, connect, recall",
+        "Built to be trusted with memory",
+        "The memory service in a larger system"
+      ],
+      "dialogs": [],
+      "selectedTabs": [
+        "Recall"
+      ],
+      "depth": 0,
+      "entryUrl": "http://127.0.0.1:18080/mnemosyne/docs/",
+      "parent": null,
+      "via": null,
+      "textLength": 5305,
+      "wordCount": 837,
+      "sectionCount": 26,
+      "pageHeight": 9369,
+      "controls": [
+        {
+          "key": "link|Skip to content|0",
+          "role": "link",
+          "name": "Skip to content",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Skip to content",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > a"
+          },
+          "box": {
+            "x": 16,
+            "y": -48,
+            "width": 153,
+            "height": 43
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/#main",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Mnemosyne home|0",
+          "role": "link",
+          "name": "Mnemosyne home",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Mnemosyne home",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > nav > div > a"
+          },
+          "box": {
+            "x": 16,
+            "y": 4,
+            "width": 146,
+            "height": 31
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": 0
+        },
+        {
+          "key": "link|Features|0",
+          "role": "link",
+          "name": "Features",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Features",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > nav > div > div > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 16,
+            "y": 35,
+            "width": 83,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/#features",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": 0
+        },
+        {
+          "key": "link|How it works|0",
+          "role": "link",
+          "name": "How it works",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "How it works",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > nav > div > div > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 103,
+            "y": 35,
+            "width": 112,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/#how",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": 0
+        },
+        {
+          "key": "link|Quickstart|0",
+          "role": "link",
+          "name": "Quickstart",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Quickstart",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > nav > div > div > a:nth-of-type(3)"
+          },
+          "box": {
+            "x": 219,
+            "y": 35,
+            "width": 95,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/quickstart.html",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": 0
+        },
+        {
+          "key": "link|Docs|0",
+          "role": "link",
+          "name": "Docs",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Docs",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > nav > div > div > a:nth-of-type(4)"
+          },
+          "box": {
+            "x": 318,
+            "y": 35,
+            "width": 56,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/reference/index.html",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": 0
+        },
+        {
+          "key": "link|Process|0",
+          "role": "link",
+          "name": "Process",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Process",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > nav > div > div > a:nth-of-type(5)"
+          },
+          "box": {
+            "x": 378,
+            "y": 35,
+            "width": 77,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/process/index.html",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": 0
+        },
+        {
+          "key": "link|GitHub|0",
+          "role": "link",
+          "name": "GitHub",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "GitHub",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > nav > div > div > a:nth-of-type(6)"
+          },
+          "box": {
+            "x": 302,
+            "y": 8,
+            "width": 72,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/mnemosyne",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": 0
+        },
+        {
+          "key": "button|Colour theme: auto. Change theme|0",
+          "role": "button",
+          "name": "Colour theme: auto. Change theme",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Colour theme: auto. Change theme",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > nav > div > div > button"
+          },
+          "box": {
+            "x": 240,
+            "y": 8,
+            "width": 44,
+            "height": 44
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 0,
+          "navLandmark": 0
+        },
+        {
+          "key": "link|Set it up in 2 minutes|0",
+          "role": "link",
+          "name": "Set it up in 2 minutes",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Set it up in 2 minutes",
+            "nth": 0,
+            "testId": null,
+            "css": "#top > div > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 16,
+            "y": 361,
+            "width": 209,
+            "height": 52
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/quickstart.html",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": null
+        },
+        {
+          "key": "link|View on GitHub|0",
+          "role": "link",
+          "name": "View on GitHub",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "View on GitHub",
+            "nth": 0,
+            "testId": null,
+            "css": "#top > div > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 16,
+            "y": 424,
+            "width": 166,
+            "height": 52
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/mnemosyne",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Copy the install command|0",
+          "role": "button",
+          "name": "Copy the install command",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Copy the install command",
+            "nth": 0,
+            "testId": null,
+            "css": "#top > div > div:nth-of-type(1) > div:nth-of-type(2) > button"
+          },
+          "box": {
+            "x": 302,
+            "y": 506,
+            "width": 65,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Read install.sh|0",
+          "role": "link",
+          "name": "Read install.sh",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Read install.sh",
+            "nth": 0,
+            "testId": null,
+            "css": "#top > div > div:nth-of-type(1) > p:nth-of-type(2) > a"
+          },
+          "box": {
+            "x": 146,
+            "y": 606,
+            "width": 96,
+            "height": 17
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/install.sh",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 1,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|Recall|0",
+          "role": "tab",
+          "name": "Recall",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "Recall",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-recall"
+          },
+          "box": {
+            "x": 16,
+            "y": 1314,
+            "width": 79,
+            "height": 44
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|Remember|0",
+          "role": "tab",
+          "name": "Remember",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "Remember",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-remember"
+          },
+          "box": {
+            "x": 103,
+            "y": 1314,
+            "width": 115,
+            "height": 44
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|Impact graph|0",
+          "role": "tab",
+          "name": "Impact graph",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "Impact graph",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-graph"
+          },
+          "box": {
+            "x": 225,
+            "y": 1314,
+            "width": 133,
+            "height": 44
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|Personas|0",
+          "role": "tab",
+          "name": "Personas",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "Personas",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-personas"
+          },
+          "box": {
+            "x": 16,
+            "y": 1366,
+            "width": 103,
+            "height": 44
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tab|Dashboard|0",
+          "role": "tab",
+          "name": "Dashboard",
+          "tag": "button",
+          "selector": {
+            "role": "tab",
+            "name": "Dashboard",
+            "nth": 0,
+            "testId": null,
+            "css": "#tab-dashboard"
+          },
+          "box": {
+            "x": 127,
+            "y": 1366,
+            "width": 115,
+            "height": 44
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|Recall|0",
+          "role": "tabpanel",
+          "name": "Recall",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "Recall",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-recall"
+          },
+          "box": {
+            "x": 16,
+            "y": 1426,
+            "width": 358,
+            "height": 644
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|Remember|0",
+          "role": "tabpanel",
+          "name": "Remember",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "Remember",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-remember"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|Impact graph|0",
+          "role": "tabpanel",
+          "name": "Impact graph",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "Impact graph",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-graph"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|Personas|0",
+          "role": "tabpanel",
+          "name": "Personas",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "Personas",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-personas"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "tabpanel|Dashboard|0",
+          "role": "tabpanel",
+          "name": "Dashboard",
+          "tag": "div",
+          "selector": {
+            "role": "tabpanel",
+            "name": "Dashboard",
+            "nth": 0,
+            "testId": null,
+            "css": "#panel-dashboard"
+          },
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "visibility": "hidden",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 2,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Read the full architecture|0",
+          "role": "link",
+          "name": "Read the full architecture",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Read the full architecture",
+            "nth": 0,
+            "testId": null,
+            "css": "#how > div > p:nth-of-type(2) > a"
+          },
+          "box": {
+            "x": 16,
+            "y": 6207,
+            "width": 191,
+            "height": 20
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/reference/architecture.html",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 4,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Copy the install command|1",
+          "role": "button",
+          "name": "Copy the install command",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Copy the install command",
+            "nth": 1,
+            "testId": null,
+            "css": "#quickstart > div > ol > li:nth-of-type(1) > div > button"
+          },
+          "box": {
+            "x": 284,
+            "y": 6697,
+            "width": 65,
+            "height": 40
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:2",
+          "landmark": 5,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Copy the agent init command|0",
+          "role": "button",
+          "name": "Copy the agent init command",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Copy the agent init command",
+            "nth": 0,
+            "testId": null,
+            "css": "#quickstart > div > ol > li:nth-of-type(2) > div > button"
+          },
+          "box": {
+            "x": 284,
+            "y": 7037,
+            "width": 65,
+            "height": 40
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:2",
+          "landmark": 5,
+          "navLandmark": null
+        },
+        {
+          "key": "link|127.0.0.1:8477/ui|0",
+          "role": "link",
+          "name": "127.0.0.1:8477/ui",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "127.0.0.1:8477/ui",
+            "nth": 0,
+            "testId": null,
+            "css": "#quickstart > div > ol > li:nth-of-type(3) > p > a"
+          },
+          "box": {
+            "x": 73,
+            "y": 7262,
+            "width": 125,
+            "height": 20
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:8477/ui",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (http://127.0.0.1:8477)",
+          "required": null,
+          "groupId": "list:2",
+          "landmark": 5,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Copy the start and check commands|0",
+          "role": "button",
+          "name": "Copy the start and check commands",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Copy the start and check commands",
+            "nth": 0,
+            "testId": null,
+            "css": "#quickstart > div > ol > li:nth-of-type(3) > div > button"
+          },
+          "box": {
+            "x": 284,
+            "y": 7306,
+            "width": 65,
+            "height": 40
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": "list:2",
+          "landmark": 5,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Full setup guide: MCP config, embeddings, desktop app|0",
+          "role": "link",
+          "name": "Full setup guide: MCP config, embeddings, desktop app",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Full setup guide: MCP config, embeddings, desktop app",
+            "nth": 0,
+            "testId": null,
+            "css": "#quickstart > div > p:nth-of-type(2) > a"
+          },
+          "box": {
+            "x": 16,
+            "y": 7473,
+            "width": 358,
+            "height": 77
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "http://127.0.0.1:18080/mnemosyne/docs/quickstart.html",
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": 5,
+          "navLandmark": null
+        },
+        {
+          "key": "link|GitHub|1",
+          "role": "link",
+          "name": "GitHub",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "GitHub",
+            "nth": 1,
+            "testId": null,
+            "css": "html > body > footer > div > div > a:nth-of-type(1)"
+          },
+          "box": {
+            "x": 16,
+            "y": 9280,
+            "width": 49,
+            "height": 24
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/mnemosyne",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 8,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Changelog|0",
+          "role": "link",
+          "name": "Changelog",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Changelog",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div > a:nth-of-type(2)"
+          },
+          "box": {
+            "x": 81,
+            "y": 9280,
+            "width": 75,
+            "height": 24
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 8,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Contribute|0",
+          "role": "link",
+          "name": "Contribute",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Contribute",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div > a:nth-of-type(3)"
+          },
+          "box": {
+            "x": 172,
+            "y": 9280,
+            "width": 74,
+            "height": 24
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/mdostal/mnemosyne/blob/main/CONTRIBUTING.md",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 8,
+          "navLandmark": null
+        },
+        {
+          "key": "link|Sponsor|0",
+          "role": "link",
+          "name": "Sponsor",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "Sponsor",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div > a:nth-of-type(4)"
+          },
+          "box": {
+            "x": 261,
+            "y": 9280,
+            "width": 58,
+            "height": 24
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://github.com/sponsors/mdostal",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://github.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 8,
+          "navLandmark": null
+        },
+        {
+          "key": "link|More tools|0",
+          "role": "link",
+          "name": "More tools",
+          "tag": "a",
+          "selector": {
+            "role": "link",
+            "name": "More tools",
+            "nth": 0,
+            "testId": null,
+            "css": "html > body > footer > div > div > a:nth-of-type(5)"
+          },
+          "box": {
+            "x": 16,
+            "y": 9313,
+            "width": 73,
+            "height": 24
+          },
+          "visibility": "folded",
+          "disabled": false,
+          "inDialog": false,
+          "href": "https://tools.mdostal.com/",
+          "risk": "outbound",
+          "riskReason": "link leaves the app (https://tools.mdostal.com)",
+          "required": null,
+          "groupId": null,
+          "landmark": 8,
+          "navLandmark": null
+        }
+      ],
+      "discoveredAt": "2026-12-31T01:56:17.318Z",
+      "explored": true,
+      "actionsCapped": 0,
+      "depthCapped": true,
+      "screenshot": {
+        "path": "screens/c6c444eeb8a5988d.webp",
+        "kind": "full-page",
+        "format": "webp",
+        "width": 390,
+        "height": 9369,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "landmarks": [
+        {
+          "role": "navigation",
+          "name": "Site",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 84
+          }
+        },
+        {
+          "role": "main",
+          "name": null,
+          "box": {
+            "x": 0,
+            "y": 84,
+            "width": 390,
+            "height": 9127
+          }
+        },
+        {
+          "role": "region",
+          "name": "Ask, and get the source back",
+          "box": {
+            "x": 0,
+            "y": 1037,
+            "width": 390,
+            "height": 1083
+          }
+        },
+        {
+          "role": "region",
+          "name": "Everything an agent's memory needs",
+          "box": {
+            "x": 0,
+            "y": 2120,
+            "width": 390,
+            "height": 2479
+          }
+        },
+        {
+          "role": "region",
+          "name": "One contract in front of every store",
+          "box": {
+            "x": 0,
+            "y": 4599,
+            "width": 390,
+            "height": 1699
+          }
+        },
+        {
+          "role": "region",
+          "name": "Install, connect, recall",
+          "box": {
+            "x": 0,
+            "y": 6297,
+            "width": 390,
+            "height": 1318
+          }
+        },
+        {
+          "role": "region",
+          "name": "Built to be trusted with memory",
+          "box": {
+            "x": 0,
+            "y": 7615,
+            "width": 390,
+            "height": 924
+          }
+        },
+        {
+          "role": "region",
+          "name": "The memory service in a larger system",
+          "box": {
+            "x": 0,
+            "y": 8538,
+            "width": 390,
+            "height": 673
+          }
+        },
+        {
+          "role": "contentinfo",
+          "name": null,
+          "box": {
+            "x": 0,
+            "y": 9211,
+            "width": 390,
+            "height": 158
+          }
+        }
+      ],
+      "stepMarkers": {
+        "ariaCurrentStep": false,
+        "text": null,
+        "current": null,
+        "total": null,
+        "progressbar": false,
+        "stepList": false
+      },
+      "styles": {
+        "sampled": 275,
+        "fontSizes": {
+          "17px": 14,
+          "19.2px": 1,
+          "15.2px": 30,
+          "13.6px": 17,
+          "41.6px": 2,
+          "20px": 1,
+          "16px": 3,
+          "14.4px": 5,
+          "12.672px": 3,
+          "10px": 3,
+          "28.8px": 6,
+          "18.4px": 22,
+          "15.68px": 13,
+          "13.7984px": 4,
+          "16.192px": 3,
+          "12.8px": 10,
+          "17.6px": 1,
+          "14.72px": 10,
+          "12.3904px": 3,
+          "14.96px": 2
+        },
+        "fontFamilies": {
+          "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif": 116,
+          "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Georgia, serif": 15,
+          "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace": 22
+        },
+        "textColors": {
+          "rgb(255, 253, 248)": 3,
+          "rgb(19, 37, 44)": 57,
+          "rgb(77, 90, 95)": 62,
+          "rgb(122, 74, 6)": 22,
+          "rgb(236, 230, 216)": 4,
+          "rgb(163, 175, 177)": 1,
+          "rgb(226, 184, 101)": 4
+        },
+        "spacing": {
+          "8px": 52,
+          "16px": 73,
+          "4px": 8,
+          "9.6px": 50,
+          "11.2px": 2,
+          "6.4px": 23,
+          "32px": 10,
+          "24px": 61,
+          "12px": 35,
+          "22.4px": 6,
+          "5.6px": 12,
+          "14.4px": 8,
+          "1.2672px": 6,
+          "4.4352px": 6,
+          "20px": 1,
+          "48px": 12,
+          "1.37984px": 8,
+          "4.82944px": 8,
+          "1.6192px": 6,
+          "5.6672px": 6,
+          "13.6px": 30,
+          "17px": 3,
+          "56px": 3,
+          "52px": 3,
+          "1.496px": 4,
+          "5.236px": 4
+        }
+      },
+      "contrastSamples": [
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 15.2,
+          "fontWeight": 600,
+          "box": {
+            "x": 378,
+            "y": 35,
+            "width": 77,
+            "height": 44
+          },
+          "controlKey": "link|Process|0"
+        },
+        {
+          "fg": "rgb(19, 37, 44)",
+          "bg": "",
+          "fontSizePx": 10,
+          "fontWeight": 400,
+          "box": {
+            "x": 119,
+            "y": 818,
+            "width": 50,
+            "height": 9
+          },
+          "controlKey": null
+        },
+        {
+          "fg": "rgb(19, 37, 44)",
+          "bg": "",
+          "fontSizePx": 10,
+          "fontWeight": 400,
+          "box": {
+            "x": 218,
+            "y": 827,
+            "width": 45,
+            "height": 9
+          },
+          "controlKey": null
+        },
+        {
+          "fg": "rgb(19, 37, 44)",
+          "bg": "",
+          "fontSizePx": 10,
+          "fontWeight": 400,
+          "box": {
+            "x": 225,
+            "y": 980,
+            "width": 41,
+            "height": 9
+          },
+          "controlKey": null
+        },
+        {
+          "fg": "rgb(226, 184, 101)",
+          "bg": "",
+          "fontSizePx": 13.6,
+          "fontWeight": 700,
+          "box": {
+            "x": 284,
+            "y": 6697,
+            "width": 65,
+            "height": 40
+          },
+          "controlKey": "button|Copy the install command|1"
+        },
+        {
+          "fg": "rgb(236, 230, 216)",
+          "bg": "",
+          "fontSizePx": 12.39,
+          "fontWeight": 400,
+          "box": {
+            "x": 89,
+            "y": 7085,
+            "width": 149,
+            "height": 15
+          },
+          "controlKey": null
+        },
+        {
+          "fg": "rgb(226, 184, 101)",
+          "bg": "",
+          "fontSizePx": 13.6,
+          "fontWeight": 700,
+          "box": {
+            "x": 284,
+            "y": 7037,
+            "width": 65,
+            "height": 40
+          },
+          "controlKey": "button|Copy the agent init command|0"
+        },
+        {
+          "fg": "rgb(77, 90, 95)",
+          "bg": "",
+          "fontSizePx": 14.96,
+          "fontWeight": 400,
+          "box": {
+            "x": 193,
+            "y": 7208,
+            "width": 101,
+            "height": 21
+          },
+          "controlKey": null
+        },
+        {
+          "fg": "rgb(122, 74, 6)",
+          "bg": "",
+          "fontSizePx": 17,
+          "fontWeight": 400,
+          "box": {
+            "x": 73,
+            "y": 7262,
+            "width": 125,
+            "height": 20
+          },
+          "controlKey": "link|127.0.0.1:8477/ui|0"
+        },
+        {
+          "fg": "rgb(226, 184, 101)",
+          "bg": "",
+          "fontSizePx": 13.6,
+          "fontWeight": 700,
+          "box": {
+            "x": 284,
+            "y": 7306,
+            "width": 65,
+            "height": 40
+          },
+          "controlKey": "button|Copy the start and check commands|0"
+        }
+      ],
+      "audits": {
+        "engines": {
+          "axe": {
+            "engine": "axe",
+            "version": "4.14.1",
+            "sec": 0.110503,
+            "violations": [
+              {
+                "rule": "scrollable-region-focusable",
+                "impact": "serious",
+                "count": 1,
+                "boxes": [
+                  {
+                    "x": 41,
+                    "y": 1600,
+                    "width": 308,
+                    "height": 76
+                  }
+                ]
+              }
+            ],
+            "rawPath": null,
+            "error": null
+          },
+          "ibm": null
+        },
+        "contrast": {
+          "wcag2Failures": 0,
+          "apcaFailures": 0,
+          "failing": []
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "c6c444eeb8a5988d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|GitHub|0",
+        "value": "https://github.com/mdostal/mnemosyne"
+      },
+      "label": "click link \"GitHub\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/mnemosyne",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "c6c444eeb8a5988d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|View on GitHub|0",
+        "value": "https://github.com/mdostal/mnemosyne"
+      },
+      "label": "click link \"View on GitHub\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/mnemosyne",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "c6c444eeb8a5988d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|127.0.0.1:8477/ui|0",
+        "value": "http://127.0.0.1:8477/ui"
+      },
+      "label": "click link \"127.0.0.1:8477/ui\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "http://127.0.0.1:8477/ui",
+      "note": "link leaves the app (http://127.0.0.1:8477)"
+    },
+    {
+      "from": "c6c444eeb8a5988d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|GitHub|1",
+        "value": "https://github.com/mdostal/mnemosyne"
+      },
+      "label": "click link \"GitHub\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/mnemosyne",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "c6c444eeb8a5988d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|Changelog|0",
+        "value": "https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md"
+      },
+      "label": "click link \"Changelog\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/mnemosyne/blob/main/CHANGELOG.md",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "c6c444eeb8a5988d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|Contribute|0",
+        "value": "https://github.com/mdostal/mnemosyne/blob/main/CONTRIBUTING.md"
+      },
+      "label": "click link \"Contribute\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/mdostal/mnemosyne/blob/main/CONTRIBUTING.md",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "c6c444eeb8a5988d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|Sponsor|0",
+        "value": "https://github.com/sponsors/mdostal"
+      },
+      "label": "click link \"Sponsor\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://github.com/sponsors/mdostal",
+      "note": "link leaves the app (https://github.com)"
+    },
+    {
+      "from": "c6c444eeb8a5988d",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "link|More tools|0",
+        "value": "https://tools.mdostal.com/"
+      },
+      "label": "click link \"More tools\"",
+      "activated": false,
+      "risk": "outbound",
+      "targetUrl": "https://tools.mdostal.com/",
+      "note": "link leaves the app (https://tools.mdostal.com)"
+    }
+  ]
+}

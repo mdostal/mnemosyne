@@ -1,0 +1,319 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "mnemosyne-app-isolated-local-390x844-20261231T015555Z",
+  "target": "mnemosyne-app",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-bd45cfd42e73",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "chrome-share",
+      "class": "decisive",
+      "severity": "major",
+      "boxes": [
+        {
+          "x": 0,
+          "y": 456,
+          "width": 390,
+          "height": 761
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 61
+        },
+        {
+          "x": 0,
+          "y": 395,
+          "width": 390,
+          "height": 61
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0
+      ],
+      "controls": [],
+      "evidence": "main starts at 0.54 of the viewport height; banner and navigation cover 0.14 of the first screen (limit 0.40)"
+    },
+    {
+      "id": "q-6541348cf53c",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 119,
+          "y": 403,
+          "width": 71,
+          "height": 44
+        },
+        {
+          "x": 194,
+          "y": 403,
+          "width": 81,
+          "height": 44
+        },
+        {
+          "x": 279,
+          "y": 403,
+          "width": 102,
+          "height": 44
+        },
+        {
+          "x": 386,
+          "y": 403,
+          "width": 138,
+          "height": 44
+        },
+        {
+          "x": 527,
+          "y": 403,
+          "width": 80,
+          "height": 44
+        },
+        {
+          "x": 612,
+          "y": 403,
+          "width": 99,
+          "height": 44
+        },
+        {
+          "x": 714,
+          "y": 403,
+          "width": 97,
+          "height": 44
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 7 text elements (text over an image, a gradient or another element)"
+    },
+    {
+      "id": "q-e423e02ea2a3",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 312,
+          "y": 191,
+          "width": 57,
+          "height": 32
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "button|Copy: curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash|0"
+      ],
+      "evidence": "button \"Copy: curl -fsSL https://mdostal.github.io/mnemosyne/instal…\" 57x32 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-aca61d5eca52",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 312,
+          "y": 259,
+          "width": 57,
+          "height": 32
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "button|Copy: mnemosyne agent init|0"
+      ],
+      "evidence": "button \"Copy: mnemosyne agent init\" 57x32 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-5c963aed5b9d",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 29,
+          "y": 1148,
+          "width": 156,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        1
+      ],
+      "controls": [
+        "button|Engine self-test details|0"
+      ],
+      "evidence": "button \"Engine self-test details\" 156x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-e8f3e34ff499",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 317,
+          "y": 73,
+          "width": 57,
+          "height": 36
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "button|Hide|0"
+      ],
+      "evidence": "button \"Hide\" 57x36 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-9014d06215c2",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 49,
+          "y": 754,
+          "width": 108,
+          "height": 17
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|How to turn it on|0"
+      ],
+      "evidence": "inline link \"How to turn it on\" 108x17 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-d4d65bf2b378",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 16,
+          "y": 15,
+          "width": 153,
+          "height": 30
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Mnemosyne|0"
+      ],
+      "evidence": "link \"Mnemosyne\" 153x30 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-61a8288795a5",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 16,
+          "y": -48,
+          "width": 147,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Skip to content|0"
+      ],
+      "evidence": "link \"Skip to content\" 147x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-d575200a98a7",
+      "state": "593eac220072c3e3",
+      "path": "/ui",
+      "check": "text-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [],
+      "tiles": [],
+      "controls": [],
+      "evidence": "text under 0.75 rem (12 px): 11.7 px on 2 elements"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": [
+    {
+      "state": "593eac220072c3e3",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "593eac220072c3e3",
+      "check": "edge-overflow",
+      "reason": "clipped"
+    },
+    {
+      "state": "593eac220072c3e3",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    },
+    {
+      "state": "593eac220072c3e3",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    },
+    {
+      "state": "593eac220072c3e3",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    }
+  ]
+}

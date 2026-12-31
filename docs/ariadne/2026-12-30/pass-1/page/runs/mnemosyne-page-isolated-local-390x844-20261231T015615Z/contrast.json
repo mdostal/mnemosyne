@@ -1,0 +1,527 @@
+{
+  "contrastVersion": 2,
+  "snapshotId": "mnemosyne-page-isolated-local-390x844-20261231T015615Z",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "rules": [
+    "color-contrast"
+  ],
+  "startedAt": "2026-12-31T01:56:40.501Z",
+  "finishedAt": "2026-12-31T01:56:44.099Z",
+  "skipped": {
+    "no-entry-url": 0,
+    "off-origin": 0,
+    "excluded-route": 0,
+    "robots": 0,
+    "blocked": 0
+  },
+  "blockedRequests": 0,
+  "states": {
+    "c6c444eeb8a5988d": {
+      "light": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 10,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T01:56:40.502Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "colours": [
+            {
+              "hex": "#f7f4ec",
+              "share": 0.8825,
+              "chroma": 0.011
+            },
+            {
+              "hex": "#7a4a06",
+              "share": 0.0335,
+              "chroma": 0.098
+            },
+            {
+              "hex": "#13252c",
+              "share": 0.0169,
+              "chroma": 0.027
+            },
+            {
+              "hex": "#d9d4c6",
+              "share": 0.0157,
+              "chroma": 0.02
+            },
+            {
+              "hex": "#4b585d",
+              "share": 0.0112,
+              "chroma": 0.018
+            },
+            {
+              "hex": "#b7bab7",
+              "share": 0.0105,
+              "chroma": 0.005
+            },
+            {
+              "hex": "#959b99",
+              "share": 0.0094,
+              "chroma": 0.007
+            },
+            {
+              "hex": "#8c8471",
+              "share": 0.0075,
+              "chroma": 0.029
+            },
+            {
+              "hex": "#25353b",
+              "share": 0.0051,
+              "chroma": 0.024
+            }
+          ],
+          "actions": [
+            {
+              "name": "Mnemosyne home",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 4,
+                "width": 146,
+                "height": 31
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.72,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Features",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 35,
+                "width": 83,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.86,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How it works",
+              "tag": "a",
+              "box": {
+                "x": 103,
+                "y": 35,
+                "width": 112,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.87,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart",
+              "tag": "a",
+              "box": {
+                "x": 219,
+                "y": 35,
+                "width": 95,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.82,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Docs",
+              "tag": "a",
+              "box": {
+                "x": 318,
+                "y": 35,
+                "width": 56,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.86,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Process",
+              "tag": "a",
+              "box": {
+                "x": 378,
+                "y": 35,
+                "width": 77,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 1,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "GitHub",
+              "tag": "a",
+              "box": {
+                "x": 302,
+                "y": 8,
+                "width": 72,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.86,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Colour theme: auto. Change theme",
+              "tag": "button",
+              "box": {
+                "x": 240,
+                "y": 8,
+                "width": 44,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.9,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Set it up in 2 minutes",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 361,
+                "width": 209,
+                "height": 52
+              },
+              "fill": "#7a4a06",
+              "fillShare": 0.89,
+              "surround": "#f7f4ec",
+              "ratio": 6.8,
+              "apca": 79.1
+            },
+            {
+              "name": "View on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 424,
+                "width": 166,
+                "height": 52
+              },
+              "fill": "#fffdf8",
+              "fillShare": 0.89,
+              "surround": "#f7f4ec",
+              "ratio": 1.08,
+              "apca": 0
+            },
+            {
+              "name": "Copy the install command",
+              "tag": "button",
+              "box": {
+                "x": 302,
+                "y": 506,
+                "width": 65,
+                "height": 40
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.89,
+              "surround": "#fffdf8",
+              "ratio": 1.08,
+              "apca": 0
+            },
+            {
+              "name": "Read install.sh",
+              "tag": "a",
+              "box": {
+                "x": 146,
+                "y": 606,
+                "width": 96,
+                "height": 17
+              },
+              "fill": "#f7f4eb",
+              "fillShare": 0.55,
+              "surround": "#f6f3eb",
+              "ratio": 1.01,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 12
+        },
+        "uiLawsError": null
+      },
+      "dark": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 10,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T01:56:42.223Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "colours": [
+            {
+              "hex": "#0d1a1f",
+              "share": 0.8783,
+              "chroma": 0.021
+            },
+            {
+              "hex": "#e2b865",
+              "share": 0.0337,
+              "chroma": 0.113
+            },
+            {
+              "hex": "#ece6d8",
+              "share": 0.0196,
+              "chroma": 0.02
+            },
+            {
+              "hex": "#6b8189",
+              "share": 0.0154,
+              "chroma": 0.028
+            },
+            {
+              "hex": "#293538",
+              "share": 0.0128,
+              "chroma": 0.017
+            },
+            {
+              "hex": "#a3afb1",
+              "share": 0.0127,
+              "chroma": 0.014
+            },
+            {
+              "hex": "#394548",
+              "share": 0.0095,
+              "chroma": 0.016
+            },
+            {
+              "hex": "#5a6567",
+              "share": 0.007,
+              "chroma": 0.014
+            }
+          ],
+          "actions": [
+            {
+              "name": "Mnemosyne home",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 4,
+                "width": 146,
+                "height": 31
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.71,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Features",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 35,
+                "width": 83,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.85,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How it works",
+              "tag": "a",
+              "box": {
+                "x": 103,
+                "y": 35,
+                "width": 112,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.86,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart",
+              "tag": "a",
+              "box": {
+                "x": 219,
+                "y": 35,
+                "width": 95,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.81,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Docs",
+              "tag": "a",
+              "box": {
+                "x": 318,
+                "y": 35,
+                "width": 56,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.85,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Process",
+              "tag": "a",
+              "box": {
+                "x": 378,
+                "y": 35,
+                "width": 77,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 1,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "GitHub",
+              "tag": "a",
+              "box": {
+                "x": 302,
+                "y": 8,
+                "width": 72,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.86,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Colour theme: auto. Change theme",
+              "tag": "button",
+              "box": {
+                "x": 240,
+                "y": 8,
+                "width": 44,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.9,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Set it up in 2 minutes",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 361,
+                "width": 209,
+                "height": 52
+              },
+              "fill": "#e2b865",
+              "fillShare": 0.89,
+              "surround": "#0d1a1f",
+              "ratio": 9.52,
+              "apca": -66.3
+            },
+            {
+              "name": "View on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 424,
+                "width": 166,
+                "height": 52
+              },
+              "fill": "#13252c",
+              "fillShare": 0.89,
+              "surround": "#0d1a1f",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "Copy the install command",
+              "tag": "button",
+              "box": {
+                "x": 302,
+                "y": 506,
+                "width": 65,
+                "height": 40
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.89,
+              "surround": "#13252c",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "Read install.sh",
+              "tag": "a",
+              "box": {
+                "x": 146,
+                "y": 606,
+                "width": 96,
+                "height": 17
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.54,
+              "surround": "#0c191f",
+              "ratio": 1.01,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 12
+        },
+        "uiLawsError": null
+      }
+    }
+  },
+  "coverage": {
+    "states": 1,
+    "themes": {
+      "light": {
+        "audited": 1,
+        "failures": 0
+      },
+      "dark": {
+        "audited": 1,
+        "failures": 0
+      }
+    }
+  }
+}
