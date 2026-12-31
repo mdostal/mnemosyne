@@ -207,6 +207,7 @@ import {
   warnReservedPort,
   writeInstanceFile,
 } from "./instance.mjs";
+import { exitWithParent } from "./parent.mjs";
 import { createCallerTokenSource, createPantheonClient, resolvePantheonApiUrl } from "./pantheon-client.mjs";
 import {
   DEFAULT_CALLBACK_URL,
@@ -1458,10 +1459,13 @@ if (isDirectRun()) {
     layerState,
     ...(startSpaces ? { spaces: startSpaces } : {}),
   });
+  let stopParentWatch = () => {};
   const stop = (signal) => {
+    stopParentWatch();
     if (instance.home) removeInstanceFile(instance.paths.instanceFile);
     shutdown(server, signal);
   };
+  stopParentWatch = exitWithParent(process.env, () => stop("PARENT_GONE"));
   process.on("SIGTERM", () => stop("SIGTERM"));
   process.on("SIGINT", () => stop("SIGINT"));
   // Last resort: an instance.json must never outlive its server.
