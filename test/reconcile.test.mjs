@@ -88,6 +88,8 @@ test("reconcile helper", async (t) => {
   await t.test("default Qdrant reconciliation uses paginated metadata and caches only present notes", async () => {
     await writeFile(path.join(tempDir, "present.md"), "legacy note");
     await writeFile(path.join(tempDir, "missing.md"), "missing note");
+    const moreMissing = Array.from({ length: 800 }, (_, i) => path.join(tempDir, `missing-${String(i).padStart(4, "0")}-long-note-filename-for-output-flush.md`));
+    await Promise.all(moreMissing.map(file => writeFile(file, "missing note")));
     await writeFile(mockBinPath, `#!/bin/bash\necho '{"scopes":{"top":"top","client":"client"}}'\n`);
     const server = createServer((req, res) => {
       let raw = "";
@@ -110,7 +112,8 @@ test("reconcile helper", async (t) => {
         SWARM_MEMORY_QDRANT_API_KEY: "test-key",
       });
       assert.equal(res.code, 1, res.stderr);
-      assert.deepEqual(JSON.parse(res.stdout).missing_files, [path.join(tempDir, "missing.md")]);
+      assert.ok(res.stdout.length > 65536, "exercise output larger than a pipe buffer");
+      assert.deepEqual(JSON.parse(res.stdout).missing_files, [...moreMissing, path.join(tempDir, "missing.md")].sort());
       const manifest = JSON.parse(await readFile(path.join(tempDir, ".reconcile-manifest.json"), "utf8"));
       assert.deepEqual(Object.keys(manifest.files), ["present.md"]);
     } finally {
