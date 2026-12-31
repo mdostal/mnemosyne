@@ -10,7 +10,7 @@
 // still answers from BM25 and flags `retrieval.degraded` (loud failure).
 
 import { readFile } from "node:fs/promises";
-import { readConfig, resolveEmbeddingConfig, vectorsDir } from "./config.mjs";
+import { readConfig, resolveEmbeddingConfig, resolveMinScore, vectorsDir } from "./config.mjs";
 import { createEmbedder, embeddingUnavailableReason } from "./embedding.mjs";
 import { REBUILD_PREFIX, chunkText, fromBlob, openStore, sha256, wordCoverage } from "./store.mjs";
 
@@ -206,7 +206,10 @@ export async function recall(query, scope, opts = {}) {
   if (!q) throw httpError(400, "query is required");
   const k = Math.max(1, Number(opts.hits) || 5);
   const radius = Math.max(0, Number(opts.radius) || 0);
-  const minScore = opts.minScore != null && Number.isFinite(Number(opts.minScore)) ? Number(opts.minScore) : null;
+  const minScore =
+    opts.minScore != null && opts.minScore !== "" && Number.isFinite(Number(opts.minScore))
+      ? Number(opts.minScore)
+      : resolveMinScore();
   const targets = resolveSearchScopes(scopeMap(), scope, opts.escalate);
   const s = store();
 

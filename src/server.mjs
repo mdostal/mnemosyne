@@ -161,7 +161,7 @@ import {
   createCollectionAndScope as qdrantCreateCollectionAndScope,
   listCollections as qdrantListCollections,
 } from "./collection-exists.mjs";
-import { isEmbeddedBackend, readConfig, resolveEmbeddingConfig, resolveVectorBackend } from "./embedded/config.mjs";
+import { isEmbeddedBackend, readConfig, resolveEmbeddingConfig, resolveMinScore, resolveVectorBackend } from "./embedded/config.mjs";
 import { listCollections as embeddedListCollections } from "./embedded/engine.mjs";
 import { lookup as lookupLayers } from "./lookup.mjs";
 import { createScopeHealthCheck, healthStatus } from "./scope-health.mjs";
@@ -207,6 +207,7 @@ import {
   warnReservedPort,
   writeInstanceFile,
 } from "./instance.mjs";
+import { exitWithParent } from "./parent.mjs";
 import { createCallerTokenSource, createPantheonClient, resolvePantheonApiUrl } from "./pantheon-client.mjs";
 import {
   DEFAULT_CALLBACK_URL,
@@ -451,6 +452,7 @@ export function createMnemosyneServer(overrides = {}) {
   // address is not trusted at all (container NAT, rootlessport and port
   // forwarders can make every caller look like 127.0.0.1).
   const bindHost = overrides.host !== undefined ? overrides.host : resolveHost();
+  const instanceId = overrides.instanceId || null;
   const isLocalPeer = overrides.isLocalPeer || localPeerCheck(bindHost);
   const apiGate = createApiGate({ apiToken, adminToken, isLocalPeer });
   const scopesFn = overrides.scopes || scopes;
@@ -768,7 +770,7 @@ export function createMnemosyneServer(overrides = {}) {
       // with `missing_scopes` when one doesn't — see scope-health.mjs.
       if (route === "GET /health") {
         const [h, sc] = await Promise.all([engineHealth(), checkScopes()]);
-        const body = { ...SERVICE, ...h, status: healthStatus(h.ok, sc), ...sc };
+        const body = { ...SERVICE, ...(instanceId ? { instance_id: instanceId } : {}), ...h, status: healthStatus(h.ok, sc), ...sc };
         if (layerFile) body.layers = await layersHealth();
         return send(res, h.ok ? 200 : 503, body);
       }
@@ -1405,6 +1407,7 @@ if (isDirectRun()) {
     resolveVectorBackend();
     prep = prepareHome(instance);
     instance.vectorBackend = prep.vectorBackend.backend;
+    instance.id = prep.instanceId || null;
     // ...and on an unknown MNEMOSYNE_EMBEDDING_PROVIDER, before any recall can hit it.
     // (Only resolved for the embedded backend or a local-only instance, as before mn-06.)
     const embedding =
@@ -1412,6 +1415,8 @@ if (isDirectRun()) {
     // mn-06 (mnemosyne#101): an instance marked local-only never starts with
     // a hosted embedder, a hosted vector host or a non-loopback bind.
     const cfg = readConfig();
+    // PANT-4799: fail loud at startup on an invalid MNEMOSYNE_MIN_SCORE or config.toml min_score.
+    resolveMinScore(process.env, cfg);
     const localOnly = assertLocalOnly(instance, {
       embedding,
       vectorHosts: [cfg && cfg.qdrant_url, process.env.QDRANT_URL],
@@ -1454,14 +1459,18 @@ if (isDirectRun()) {
   const server = createMnemosyneServer({
     pantheonClient,
     host: HOST,
+    instanceId: instance.id,
     layerFile,
     layerState,
     ...(startSpaces ? { spaces: startSpaces } : {}),
   });
+  let stopParentWatch = () => {};
   const stop = (signal) => {
+    stopParentWatch();
     if (instance.home) removeInstanceFile(instance.paths.instanceFile);
     shutdown(server, signal);
   };
+  stopParentWatch = exitWithParent(process.env, () => stop("PARENT_GONE"));
   process.on("SIGTERM", () => stop("SIGTERM"));
   process.on("SIGINT", () => stop("SIGINT"));
   // Last resort: an instance.json must never outlive its server.

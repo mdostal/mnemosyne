@@ -30,7 +30,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { isLoopbackHost } from "./api-auth.mjs";
 import { resolveVectorBackend, vectorsDir } from "./embedded/config.mjs";
 
@@ -39,6 +39,7 @@ export const DEFAULT_HOST = "127.0.0.1";
 // Multica's frontend owns 127.0.0.1:3000. Never a default; warned about when chosen.
 export const RESERVED_PORTS = new Set([3000]);
 export const INSTANCE_FILE = "instance.json";
+export const INSTANCE_ID_FILE = "instance-id";
 
 const PREFIX_RE = /^[A-Za-z][A-Za-z0-9_-]*$/;
 
@@ -138,7 +139,32 @@ export function instancePaths(home) {
     logs: path.join(home, "logs"),
     logFile: path.join(home, "logs", "mnemosyne.log"),
     instanceFile: path.join(home, INSTANCE_FILE),
+    instanceIdFile: path.join(home, INSTANCE_ID_FILE),
   };
+}
+
+/**
+ * PANT-4799: returns the persistent instance id stored in <home>/instance-id,
+ * creating one on first start. Returns null when `home` is not set.
+ */
+export function ensureInstanceId(home) {
+  if (!home) return null;
+  mkdirSync(home, { recursive: true });
+  const file = path.join(home, INSTANCE_ID_FILE);
+  try {
+    const existing = readFileSync(file, "utf8").trim();
+    if (existing) return existing;
+  } catch (err) {
+    if (err?.code !== "ENOENT") throw err;
+  }
+  const id = randomUUID();
+  try {
+    writeFileSync(file, `${id}\n`, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    return id;
+  } catch (err) {
+    if (err?.code === "EEXIST") return readFileSync(file, "utf8").trim();
+    throw err;
+  }
 }
 
 /**
@@ -190,7 +216,8 @@ export function prepareHome(instance, env = process.env) {
   const homeEnv = { ...env, MNEMOSYNE_HOME: instance.home, SWARM_MEMORY_CONFIG: configPath };
   const vectorBackend = resolveVectorBackend(homeEnv);
   if (vectorBackend.backend === "embedded") mkdirSync(vectorsDir(homeEnv), { recursive: true });
-  return seeded ? { seeded: true, ...seeded, vectorBackend } : { seeded: false, vectorBackend };
+  const instanceId = ensureInstanceId(instance.home);
+  return seeded ? { seeded: true, ...seeded, vectorBackend, instanceId } : { seeded: false, vectorBackend, instanceId };
 }
 
 export function seedConfig(prefix) {
@@ -258,6 +285,7 @@ function formatHost(host) {
 export function instanceRecord(instance, { port, authRequired, startedAt = new Date().toISOString() }) {
   const urlHost = instance.host === "0.0.0.0" || instance.host === "::" ? "127.0.0.1" : instance.host;
   return {
+    ...(instance.id ? { instance_id: instance.id } : {}),
     pid: process.pid,
     host: instance.host,
     port,
