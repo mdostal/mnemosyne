@@ -671,6 +671,7 @@ export async function forgetLink(link) {
   }
   const s = embedded.store();
   const chunksDeleted = s.deleteLink(v) + s.deleteSource(file);
+  s.wipeDisk();
   return { link: v, forgotten: fileRemoved || chunksDeleted > 0, file_removed: fileRemoved, chunks_deleted: chunksDeleted };
 }
 

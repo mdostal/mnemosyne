@@ -115,6 +115,7 @@ export class EmbeddedStore {
     this.file = path.join(dir, STORE_FILE);
     this.db = new Database(this.file);
     this.db.pragma("journal_mode = WAL");
+    this.db.pragma("secure_delete = ON");
     this.db.pragma("busy_timeout = 5000");
     this.migrate();
     this.generation = 0;
@@ -251,6 +252,18 @@ export class EmbeddedStore {
     const info = this.db.prepare("DELETE FROM chunks WHERE link = ?").run(link);
     if (info.changes) this.generation++;
     return info.changes;
+  }
+
+  /**
+   * PANT-4799: ensures deleted text is not left in FTS5 shadow tables, freed
+   * SQLite pages, or the WAL file. With secure_delete = ON, rebuilding FTS5,
+   * VACUUMing, and truncating the WAL leaves zero bytes of forgotten text on disk.
+   */
+  wipeDisk() {
+    this.db.pragma("secure_delete = ON");
+    this.db.exec("INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')");
+    this.db.exec("VACUUM");
+    this.db.pragma("wal_checkpoint(TRUNCATE)");
   }
 
   /** Chunks in `collections` without an embedding from `embedModel` (oldest first). */
