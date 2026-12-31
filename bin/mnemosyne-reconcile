@@ -67,8 +67,19 @@ function noteIdFor(file) {
 // Query swarm-memory to check if point exists.
 // We use grep (keyword search) which will match the timestamp/ID inside the file's content
 async function isSynced(file, signal) {
-  const res = await grep(noteIdFor(file), undefined, {
-    escalate: true,
+  // remember() indexes the ISO timestamp in this header, not the filename's
+  // filesystem-safe timestamp. Notes from every scope share NOTES_DIR.
+  const handle = await fs.open(path.join(NOTES_DIR, file), "r");
+  let header;
+  try {
+    const buffer = Buffer.alloc(1024);
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+    header = /^<!-- remembered via Mnemosyne @ (\S+) scope=(\S+)/.exec(buffer.toString("utf8", 0, bytesRead));
+  } finally {
+    await handle.close();
+  }
+  const res = await grep(header ? header[1] : noteIdFor(file), header?.[2], {
+    escalate: !header,
     hits: 20,
     timeout: GREP_TIMEOUT_MS || undefined,
     signal,

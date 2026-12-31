@@ -63,6 +63,16 @@ test("reconcile helper", async (t) => {
     assert.match(res.stdout, /OK: all files synced/);
   });
 
+  await t.test("remembered notes use their ISO timestamp and own scope without escalation", async () => {
+    const filename = "2026-12-04T20-53-00-625Z-hermes-turn.md";
+    await writeFile(path.join(tempDir, filename), "<!-- remembered via Mnemosyne @ 2026-12-04T20:53:00.625Z scope=dostal-tech status=confirmed -->\nbody");
+    const mockJson = JSON.stringify([{ hits: [{ provenance: { source: filename } }] }]);
+    await writeFile(mockBinPath, `#!/bin/bash\nif [[ "$*" == "grep 2026-12-04T20:53:00.625Z --json --hits 20 --scope dostal-tech" ]]; then\n echo '${mockJson}'\nelse\n echo '[{"hits":[]}]'\nfi\n`);
+    const res = await runReconcile(["--json"]);
+    assert.strictEqual(res.code, 0, res.stderr);
+    assert.strictEqual(JSON.parse(res.stdout).drift_count, 0);
+  });
+
   await t.test("--json flag -> structured output", async () => {
     const filename = "2026-08-01T00-00-00-Z-note.md";
     await writeFile(path.join(tempDir, filename), "test");
