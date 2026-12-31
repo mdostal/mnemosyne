@@ -1,0 +1,38 @@
+[
+  {
+    "width": 390,
+    "buttons": [
+      {
+        "label": "GitHub",
+        "width": 72.09375,
+        "height": 44,
+        "receivesPointer": true
+      },
+      {
+        "label": "Theme: auto",
+        "width": 44,
+        "height": 44,
+        "receivesPointer": true
+      }
+    ],
+    "theme": "light"
+  },
+  {
+    "width": 1280,
+    "buttons": [
+      {
+        "label": "GitHub",
+        "width": 76.90625,
+        "height": 44,
+        "receivesPointer": true
+      },
+      {
+        "label": "Theme: auto",
+        "width": 130.6875,
+        "height": 44,
+        "receivesPointer": true
+      }
+    ],
+    "theme": "light"
+  }
+]

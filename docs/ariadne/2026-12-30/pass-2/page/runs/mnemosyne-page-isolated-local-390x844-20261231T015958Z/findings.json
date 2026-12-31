@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "mnemosyne-page-isolated-local-390x844-20261231T015958Z",
+  "target": "mnemosyne-page",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-db7b6a2f09a4",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 378,
+          "y": 48,
+          "width": 77,
+          "height": 44
+        },
+        {
+          "x": 119,
+          "y": 830,
+          "width": 60,
+          "height": 10
+        },
+        {
+          "x": 218,
+          "y": 839,
+          "width": 54,
+          "height": 10
+        },
+        {
+          "x": 225,
+          "y": 992,
+          "width": 49,
+          "height": 10
+        },
+        {
+          "x": 284,
+          "y": 6727,
+          "width": 65,
+          "height": 44
+        },
+        {
+          "x": 89,
+          "y": 7115,
+          "width": 149,
+          "height": 15
+        },
+        {
+          "x": 284,
+          "y": 7067,
+          "width": 65,
+          "height": 44
+        },
+        {
+          "x": 193,
+          "y": 7238,
+          "width": 101,
+          "height": 21
+        },
+        {
+          "x": 73,
+          "y": 7292,
+          "width": 125,
+          "height": 20
+        },
+        {
+          "x": 284,
+          "y": 7336,
+          "width": 65,
+          "height": 44
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0,
+        1,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 10 text elements (text over an image, a gradient or another element)"
+    },
+    {
+      "id": "q-d22dcc9dd993",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "overlap",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 219,
+          "y": 48,
+          "width": 95,
+          "height": 44
+        },
+        {
+          "x": 240,
+          "y": 48,
+          "width": 44,
+          "height": 4
+        }
+      ],
+      "tiles": [
+        0,
+        0
+      ],
+      "controls": [
+        "button|Colour theme: auto. Change theme|0",
+        "link|Quickstart|0"
+      ],
+      "evidence": "link \"Quickstart\" and button \"Colour theme: auto. Change theme\" overlap by 100% of the smaller visible box"
+    },
+    {
+      "id": "q-ce9f5e943a85",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "overlap",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 318,
+          "y": 48,
+          "width": 56,
+          "height": 44
+        },
+        {
+          "x": 302,
+          "y": 48,
+          "width": 72,
+          "height": 4
+        }
+      ],
+      "tiles": [
+        0,
+        0
+      ],
+      "controls": [
+        "link|Docs|0",
+        "link|GitHub|0"
+      ],
+      "evidence": "link \"Docs\" and link \"GitHub\" overlap by 78% of the smaller visible box"
+    },
+    {
+      "id": "q-5c1645e12ba5",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 73,
+          "y": 7292,
+          "width": 125,
+          "height": 20
+        }
+      ],
+      "tiles": [
+        8
+      ],
+      "controls": [
+        "link|127.0.0.1:8477/ui|0"
+      ],
+      "evidence": "inline link \"127.0.0.1:8477/ui\" 125x20 px, under the 24 px inline link minimum for touch"
+    },
+    {
+      "id": "q-27ad290d5efa",
+      "state": "c6c444eeb8a5988d",
+      "path": "/mnemosyne/docs",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 146,
+          "y": 619,
+          "width": 96,
+          "height": 17
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "link|Read install.sh|0"
+      ],
+      "evidence": "inline link \"Read install.sh\" 96x17 px, under the 24 px inline link minimum for touch"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": [
+    {
+      "state": "c6c444eeb8a5988d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "c6c444eeb8a5988d",
+      "check": "clipped-text",
+      "reason": "inner-scroller"
+    },
+    {
+      "state": "c6c444eeb8a5988d",
+      "check": "edge-overflow",
+      "reason": "no-visible-box"
+    }
+  ]
+}

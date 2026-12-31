@@ -1,0 +1,264 @@
+{
+  "measuresVersion": 1,
+  "snapshotId": "mnemosyne-page-isolated-local-390x844-20261231T020233Z",
+  "target": "mnemosyne-page",
+  "role": "isolated-local",
+  "viewport": "390x844",
+  "contrastThemes": [
+    "light",
+    "dark"
+  ],
+  "config": {
+    "weights": {
+      "controls": 3,
+      "controlsAboveFold": 1,
+      "words": 2,
+      "sections": 1,
+      "fields": 2,
+      "requiredFields": 1,
+      "depth": 1,
+      "modals": 1,
+      "linksOut": 0.5,
+      "contrastFailures": 2
+    },
+    "scales": {
+      "controls": 60,
+      "controlsAboveFold": 25,
+      "words": 600,
+      "sections": 8,
+      "fields": 6,
+      "requiredFields": 4,
+      "depth": 3,
+      "modals": 2,
+      "linksOut": 10,
+      "contrastFailures": 5
+    },
+    "thresholds": {
+      "screen": {
+        "score": 55,
+        "controls": 100,
+        "controlsAboveFold": 40,
+        "words": 1500,
+        "fields": 12,
+        "contrastFailures": 10
+      },
+      "flow": {
+        "steps": 10,
+        "clicks": 10,
+        "typingFields": 8,
+        "screens": 6,
+        "resultMs": 3000
+      }
+    },
+    "flows": [],
+    "laws": {
+      "primaryActionsTarget": 1,
+      "primaryMinRatio": 3,
+      "accentMinChroma": 0.06,
+      "accentMaxShare": 0.15,
+      "progressMinSteps": 3
+    }
+  },
+  "screens": [
+    {
+      "stateId": "c6c444eeb8a5988d",
+      "route": "/mnemosyne/docs",
+      "title": "Mnemosyne: memory over find, for AI agents",
+      "dialogs": [],
+      "controls": 30,
+      "controlsAboveFold": 13,
+      "controlsHidden": 4,
+      "words": 837,
+      "wordsEstimated": false,
+      "sections": 26,
+      "fields": 0,
+      "requiredFields": 0,
+      "optionalFields": 0,
+      "depth": 0,
+      "modals": 0,
+      "modalsOpen": 0,
+      "modalsReachable": 0,
+      "linksOut": 8,
+      "contrast": {
+        "light": 0,
+        "dark": 0
+      },
+      "contrastFailures": 0,
+      "score": 24.1,
+      "terms": [
+        {
+          "measure": "words",
+          "value": 837,
+          "weight": 2,
+          "scale": 600,
+          "normalized": 0.5824634655532359,
+          "points": 8.033978835217047
+        },
+        {
+          "measure": "controls",
+          "value": 30,
+          "weight": 3,
+          "scale": 60,
+          "normalized": 0.3333333333333333,
+          "points": 6.896551724137931
+        },
+        {
+          "measure": "sections",
+          "value": 26,
+          "weight": 1,
+          "scale": 8,
+          "normalized": 0.7647058823529411,
+          "points": 5.273833671399594
+        },
+        {
+          "measure": "controlsAboveFold",
+          "value": 13,
+          "weight": 1,
+          "scale": 25,
+          "normalized": 0.34210526315789475,
+          "points": 2.3593466424682394
+        },
+        {
+          "measure": "linksOut",
+          "value": 8,
+          "weight": 0.5,
+          "scale": 10,
+          "normalized": 0.4444444444444444,
+          "points": 1.5325670498084292
+        },
+        {
+          "measure": "fields",
+          "value": 0,
+          "weight": 2,
+          "scale": 6,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "requiredFields",
+          "value": 0,
+          "weight": 1,
+          "scale": 4,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "depth",
+          "value": 0,
+          "weight": 1,
+          "scale": 3,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "modals",
+          "value": 0,
+          "weight": 1,
+          "scale": 2,
+          "normalized": 0,
+          "points": 0
+        },
+        {
+          "measure": "contrastFailures",
+          "value": 0,
+          "weight": 2,
+          "scale": 5,
+          "normalized": 0,
+          "points": 0
+        }
+      ],
+      "heavy": false,
+      "heavyReasons": [],
+      "deadEnd": false,
+      "edgesNotRecorded": null,
+      "uiLaws": {
+        "primaryActions": {
+          "light": {
+            "count": 1,
+            "actions": [
+              {
+                "name": "Set it up in 2 minutes",
+                "fill": "#7a4a06",
+                "surround": "#f7f4ec",
+                "ratio": 6.8,
+                "apca": 79.1
+              }
+            ],
+            "standout": {
+              "ratio": 6.8,
+              "nextRatio": 1.08
+            }
+          },
+          "dark": {
+            "count": 1,
+            "actions": [
+              {
+                "name": "Set it up in 2 minutes",
+                "fill": "#e2b865",
+                "surround": "#0d1a1f",
+                "ratio": 9.52,
+                "apca": -66.3
+              }
+            ],
+            "standout": {
+              "ratio": 9.52,
+              "nextRatio": 1.12
+            }
+          }
+        },
+        "colourShare": {
+          "light": {
+            "top": [
+              {
+                "hex": "#f7f4ec",
+                "share": 0.8826,
+                "chroma": 0.011
+              },
+              {
+                "hex": "#7a4a06",
+                "share": 0.0335,
+                "chroma": 0.098
+              },
+              {
+                "hex": "#13252c",
+                "share": 0.017,
+                "chroma": 0.027
+              }
+            ],
+            "dominant": 0.8826,
+            "secondary": 0.0335,
+            "accent": 0,
+            "accentColours": []
+          },
+          "dark": {
+            "top": [
+              {
+                "hex": "#0d1a1f",
+                "share": 0.88,
+                "chroma": 0.021
+              },
+              {
+                "hex": "#e2b865",
+                "share": 0.0337,
+                "chroma": 0.113
+              },
+              {
+                "hex": "#ece6d8",
+                "share": 0.0196,
+                "chroma": 0.02
+              }
+            ],
+            "dominant": 0.88,
+            "secondary": 0.0337,
+            "accent": 0,
+            "accentColours": []
+          }
+        },
+        "flags": []
+      }
+    }
+  ],
+  "flows": [],
+  "deadEnds": [],
+  "edgesNotRecorded": []
+}

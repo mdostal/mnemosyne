@@ -1,0 +1,727 @@
+{
+  "contrastVersion": 2,
+  "snapshotId": "mnemosyne-app-isolated-local-1280x900-20261231T015940Z",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "rules": [
+    "color-contrast"
+  ],
+  "startedAt": "2026-12-31T01:59:45.150Z",
+  "finishedAt": "2026-12-31T01:59:49.719Z",
+  "skipped": {
+    "no-entry-url": 0,
+    "off-origin": 0,
+    "excluded-route": 0,
+    "robots": 0,
+    "blocked": 0
+  },
+  "blockedRequests": 0,
+  "states": {
+    "9fbb04a283bc722c": {
+      "light": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 7,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T01:59:45.151Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "colours": [
+            {
+              "hex": "#fffdf8",
+              "share": 0.9502,
+              "chroma": 0.007
+            },
+            {
+              "hex": "#dcd4c2",
+              "share": 0.0197,
+              "chroma": 0.026
+            },
+            {
+              "hex": "#596569",
+              "share": 0.0055,
+              "chroma": 0.016
+            },
+            {
+              "hex": "#7a4a06",
+              "share": 0.0052,
+              "chroma": 0.098
+            }
+          ],
+          "actions": [
+            {
+              "name": "Mnemosyne",
+              "tag": "a",
+              "box": {
+                "x": 24,
+                "y": 11,
+                "width": 153,
+                "height": 30
+              },
+              "fill": "#fffdf8",
+              "fillShare": 0.71,
+              "surround": "#fffdf8",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Refresh",
+              "tag": "button",
+              "box": {
+                "x": 1170,
+                "y": 8,
+                "width": 86,
+                "height": 40
+              },
+              "fill": "#fffdf8",
+              "fillShare": 0.88,
+              "surround": "#fffdf8",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Hide",
+              "tag": "button",
+              "box": {
+                "x": 1199,
+                "y": 69,
+                "width": 57,
+                "height": 36
+              },
+              "fill": "#fffdf8",
+              "fillShare": 0.87,
+              "surround": "#fffdf8",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Copy: curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash",
+              "tag": "button",
+              "box": {
+                "x": 1114,
+                "y": 147,
+                "width": 57,
+                "height": 32
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.86,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Copy: mnemosyne agent init",
+              "tag": "button",
+              "box": {
+                "x": 1114,
+                "y": 197,
+                "width": 57,
+                "height": 32
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.86,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Overview , loaded",
+              "tag": "a",
+              "box": {
+                "x": 24,
+                "y": 283,
+                "width": 103,
+                "height": 40
+              },
+              "fill": "#f3e6cc",
+              "fillShare": 0.85,
+              "surround": "#f7f4ec",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "Search",
+              "tag": "a",
+              "box": {
+                "x": 131,
+                "y": 283,
+                "width": 71,
+                "height": 40
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.87,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Graph , failed to load",
+              "tag": "a",
+              "box": {
+                "x": 206,
+                "y": 283,
+                "width": 81,
+                "height": 40
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.88,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Personas , loaded",
+              "tag": "a",
+              "box": {
+                "x": 291,
+                "y": 283,
+                "width": 102,
+                "height": 40
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.87,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Memory levels , loaded",
+              "tag": "a",
+              "box": {
+                "x": 398,
+                "y": 283,
+                "width": 138,
+                "height": 40
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.86,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Lanes , loaded",
+              "tag": "a",
+              "box": {
+                "x": 539,
+                "y": 283,
+                "width": 80,
+                "height": 40
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.89,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Operations",
+              "tag": "a",
+              "box": {
+                "x": 624,
+                "y": 283,
+                "width": 99,
+                "height": 40
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.86,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Settings , loaded",
+              "tag": "a",
+              "box": {
+                "x": 726,
+                "y": 283,
+                "width": 97,
+                "height": 40
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.86,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How to turn it on",
+              "tag": "a",
+              "box": {
+                "x": 665,
+                "y": 551,
+                "width": 108,
+                "height": 17
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.61,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Search",
+              "tag": "button",
+              "box": {
+                "x": 736,
+                "y": 638,
+                "width": 81,
+                "height": 44
+              },
+              "fill": "#7a4a06",
+              "fillShare": 0.9,
+              "surround": "#fffdf8",
+              "ratio": 7.35,
+              "apca": 84.5
+            },
+            {
+              "name": "1 Lanes",
+              "tag": "a",
+              "box": {
+                "x": 113,
+                "y": 706,
+                "width": 255,
+                "height": 94
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.98,
+              "surround": "#fffdf8",
+              "ratio": 1.08,
+              "apca": 0
+            },
+            {
+              "name": "0 Personas",
+              "tag": "a",
+              "box": {
+                "x": 380,
+                "y": 706,
+                "width": 255,
+                "height": 94
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.97,
+              "surround": "#fffdf8",
+              "ratio": 1.08,
+              "apca": 0
+            },
+            {
+              "name": "— Graph nodes",
+              "tag": "a",
+              "box": {
+                "x": 646,
+                "y": 706,
+                "width": 255,
+                "height": 94
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.97,
+              "surround": "#fffdf8",
+              "ratio": 1.08,
+              "apca": 0
+            },
+            {
+              "name": "4/5 Memory levels ready",
+              "tag": "a",
+              "box": {
+                "x": 913,
+                "y": 706,
+                "width": 255,
+                "height": 94
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.94,
+              "surround": "#fffdf8",
+              "ratio": 1.08,
+              "apca": 0
+            },
+            {
+              "name": "Engine self-test details",
+              "tag": "summary",
+              "box": {
+                "x": 113,
+                "y": 837,
+                "width": 156,
+                "height": 40
+              },
+              "fill": "#fffdf8",
+              "fillShare": 0.82,
+              "surround": "#fffdf8",
+              "ratio": 1,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 20
+        },
+        "uiLawsError": null
+      },
+      "dark": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 7,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T01:59:47.468Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "colours": [
+            {
+              "hex": "#13252c",
+              "share": 0.9518,
+              "chroma": 0.027
+            },
+            {
+              "hex": "#28414a",
+              "share": 0.02,
+              "chroma": 0.034
+            },
+            {
+              "hex": "#e2b865",
+              "share": 0.0053,
+              "chroma": 0.113
+            },
+            {
+              "hex": "#99a5a8",
+              "share": 0.005,
+              "chroma": 0.014
+            },
+            {
+              "hex": "#6b8189",
+              "share": 0.005,
+              "chroma": 0.028
+            }
+          ],
+          "actions": [
+            {
+              "name": "Mnemosyne",
+              "tag": "a",
+              "box": {
+                "x": 24,
+                "y": 11,
+                "width": 153,
+                "height": 30
+              },
+              "fill": "#13252c",
+              "fillShare": 0.7,
+              "surround": "#13252c",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Refresh",
+              "tag": "button",
+              "box": {
+                "x": 1170,
+                "y": 8,
+                "width": 86,
+                "height": 40
+              },
+              "fill": "#13252c",
+              "fillShare": 0.88,
+              "surround": "#13252c",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Hide",
+              "tag": "button",
+              "box": {
+                "x": 1199,
+                "y": 69,
+                "width": 57,
+                "height": 36
+              },
+              "fill": "#13252c",
+              "fillShare": 0.88,
+              "surround": "#13252c",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Copy: curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash",
+              "tag": "button",
+              "box": {
+                "x": 1114,
+                "y": 147,
+                "width": 57,
+                "height": 32
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.86,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Copy: mnemosyne agent init",
+              "tag": "button",
+              "box": {
+                "x": 1114,
+                "y": 197,
+                "width": 57,
+                "height": 32
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.86,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Overview , loaded",
+              "tag": "a",
+              "box": {
+                "x": 24,
+                "y": 283,
+                "width": 103,
+                "height": 40
+              },
+              "fill": "#2a3a33",
+              "fillShare": 0.85,
+              "surround": "#0d1a1f",
+              "ratio": 1.48,
+              "apca": 0
+            },
+            {
+              "name": "Search",
+              "tag": "a",
+              "box": {
+                "x": 131,
+                "y": 283,
+                "width": 71,
+                "height": 40
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.87,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Graph , failed to load",
+              "tag": "a",
+              "box": {
+                "x": 206,
+                "y": 283,
+                "width": 81,
+                "height": 40
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.88,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Personas , loaded",
+              "tag": "a",
+              "box": {
+                "x": 291,
+                "y": 283,
+                "width": 102,
+                "height": 40
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.87,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Memory levels , loaded",
+              "tag": "a",
+              "box": {
+                "x": 398,
+                "y": 283,
+                "width": 138,
+                "height": 40
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.86,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Lanes , loaded",
+              "tag": "a",
+              "box": {
+                "x": 539,
+                "y": 283,
+                "width": 80,
+                "height": 40
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.88,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Operations",
+              "tag": "a",
+              "box": {
+                "x": 624,
+                "y": 283,
+                "width": 99,
+                "height": 40
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.85,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Settings , loaded",
+              "tag": "a",
+              "box": {
+                "x": 726,
+                "y": 283,
+                "width": 97,
+                "height": 40
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.86,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How to turn it on",
+              "tag": "a",
+              "box": {
+                "x": 665,
+                "y": 551,
+                "width": 108,
+                "height": 17
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.6,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Search",
+              "tag": "button",
+              "box": {
+                "x": 736,
+                "y": 638,
+                "width": 81,
+                "height": 44
+              },
+              "fill": "#e2b865",
+              "fillShare": 0.9,
+              "surround": "#13252c",
+              "ratio": 8.49,
+              "apca": -64.9
+            },
+            {
+              "name": "1 Lanes",
+              "tag": "a",
+              "box": {
+                "x": 113,
+                "y": 706,
+                "width": 255,
+                "height": 94
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.98,
+              "surround": "#13252c",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "0 Personas",
+              "tag": "a",
+              "box": {
+                "x": 380,
+                "y": 706,
+                "width": 255,
+                "height": 94
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.97,
+              "surround": "#13252c",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "— Graph nodes",
+              "tag": "a",
+              "box": {
+                "x": 646,
+                "y": 706,
+                "width": 255,
+                "height": 94
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.97,
+              "surround": "#13252c",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "4/5 Memory levels ready",
+              "tag": "a",
+              "box": {
+                "x": 913,
+                "y": 706,
+                "width": 255,
+                "height": 94
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.94,
+              "surround": "#13252c",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "Engine self-test details",
+              "tag": "summary",
+              "box": {
+                "x": 113,
+                "y": 837,
+                "width": 156,
+                "height": 40
+              },
+              "fill": "#13252c",
+              "fillShare": 0.83,
+              "surround": "#13252c",
+              "ratio": 1,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 20
+        },
+        "uiLawsError": null
+      }
+    }
+  },
+  "coverage": {
+    "states": 1,
+    "themes": {
+      "light": {
+        "audited": 1,
+        "failures": 0
+      },
+      "dark": {
+        "audited": 1,
+        "failures": 0
+      }
+    }
+  }
+}

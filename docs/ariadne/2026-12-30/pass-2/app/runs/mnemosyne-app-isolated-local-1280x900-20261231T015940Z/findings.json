@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "mnemosyne-app-isolated-local-1280x900-20261231T015940Z",
+  "target": "mnemosyne-app",
+  "member": {
+    "name": "1280x900",
+    "width": 1280,
+    "height": 900
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-65fda6df7102",
+      "state": "9fbb04a283bc722c",
+      "path": "/ui",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 131,
+          "y": 283,
+          "width": 71,
+          "height": 40
+        },
+        {
+          "x": 206,
+          "y": 283,
+          "width": 81,
+          "height": 40
+        },
+        {
+          "x": 291,
+          "y": 283,
+          "width": 102,
+          "height": 40
+        },
+        {
+          "x": 398,
+          "y": 283,
+          "width": 138,
+          "height": 40
+        },
+        {
+          "x": 539,
+          "y": 283,
+          "width": 80,
+          "height": 40
+        },
+        {
+          "x": 624,
+          "y": 283,
+          "width": 99,
+          "height": 40
+        },
+        {
+          "x": 726,
+          "y": 283,
+          "width": 97,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 7 text elements (text over an image, a gradient or another element)"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": []
+}

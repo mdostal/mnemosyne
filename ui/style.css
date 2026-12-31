@@ -36,7 +36,7 @@ body {
 a { color: var(--accent); text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
 
-code, kbd, pre { font-family: var(--font-mono); font-size: 0.9em; }
+code, kbd, pre { font-family: var(--font-mono); font-size: max(0.75rem, 0.9em); }
 code {
   background: var(--sunk);
   border-radius: var(--radius-sm);
@@ -853,6 +853,8 @@ tbody tr:last-child td { border-bottom: 0; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 640px) {
+  .brand-link, .skip-link, button, .btn-quiet, .disclosure > summary { min-height: 44px; }
+  #connect-banner-body pre.has-copy .copy-btn { min-height: 44px; }
   #connect-banner-body pre.has-copy code { white-space: pre-wrap; overflow-wrap: anywhere; }
   .app-header { padding: var(--space-2) var(--space-4); }
   .subtitle { display: none; }

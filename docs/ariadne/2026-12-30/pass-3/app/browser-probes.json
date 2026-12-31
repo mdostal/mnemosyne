@@ -1,0 +1,390 @@
+[
+  {
+    "width": 390,
+    "colorScheme": "light",
+    "reducedMotion": "no-preference",
+    "before": [],
+    "background": "rgb(247, 244, 236)",
+    "scheme": "light dark",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "overflow": [
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Memory levels, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      },
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Lanes, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      },
+      {
+        "tag": "A",
+        "cls": "chip-nostatus",
+        "text": "Operations"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ""
+      },
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Settings, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      }
+    ],
+    "animations": [
+      {
+        "name": "background-color",
+        "state": "running",
+        "duration": 120,
+        "iterations": 1
+      },
+      {
+        "name": "box-shadow",
+        "state": "running",
+        "duration": 120,
+        "iterations": 1
+      }
+    ],
+    "focusVisible": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "colorScheme": "light",
+    "reducedMotion": "reduce",
+    "before": [],
+    "background": "rgb(247, 244, 236)",
+    "scheme": "light dark",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "overflow": [
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Memory levels, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      },
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Lanes, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      },
+      {
+        "tag": "A",
+        "cls": "chip-nostatus",
+        "text": "Operations"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ""
+      },
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Settings, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      }
+    ],
+    "animations": [],
+    "focusVisible": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "colorScheme": "dark",
+    "reducedMotion": "no-preference",
+    "before": [],
+    "background": "rgb(13, 26, 31)",
+    "scheme": "light dark",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "overflow": [
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Memory levels, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      },
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Lanes, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      },
+      {
+        "tag": "A",
+        "cls": "chip-nostatus",
+        "text": "Operations"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ""
+      },
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Settings, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      }
+    ],
+    "animations": [
+      {
+        "name": "background-color",
+        "state": "running",
+        "duration": 120,
+        "iterations": 1
+      },
+      {
+        "name": "box-shadow",
+        "state": "running",
+        "duration": 120,
+        "iterations": 1
+      }
+    ],
+    "focusVisible": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "colorScheme": "dark",
+    "reducedMotion": "reduce",
+    "before": [],
+    "background": "rgb(13, 26, 31)",
+    "scheme": "light dark",
+    "scrollWidth": 390,
+    "viewport": 390,
+    "overflow": [
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Memory levels, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      },
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Lanes, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      },
+      {
+        "tag": "A",
+        "cls": "chip-nostatus",
+        "text": "Operations"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ""
+      },
+      {
+        "tag": "A",
+        "cls": "chip-pass",
+        "text": "Settings, loaded"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "chip-dot",
+        "text": ""
+      },
+      {
+        "tag": "SPAN",
+        "cls": "sr-only",
+        "text": ", loaded"
+      }
+    ],
+    "animations": [],
+    "focusVisible": true,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "colorScheme": "light",
+    "reducedMotion": "no-preference",
+    "before": [],
+    "background": "rgb(247, 244, 236)",
+    "scheme": "light dark",
+    "scrollWidth": 1280,
+    "viewport": 1280,
+    "overflow": [],
+    "animations": [
+      {
+        "name": "background-color",
+        "state": "running",
+        "duration": 120,
+        "iterations": 1
+      },
+      {
+        "name": "box-shadow",
+        "state": "running",
+        "duration": 120,
+        "iterations": 1
+      }
+    ],
+    "focusVisible": true,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "colorScheme": "light",
+    "reducedMotion": "reduce",
+    "before": [],
+    "background": "rgb(247, 244, 236)",
+    "scheme": "light dark",
+    "scrollWidth": 1280,
+    "viewport": 1280,
+    "overflow": [],
+    "animations": [],
+    "focusVisible": true,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "colorScheme": "dark",
+    "reducedMotion": "no-preference",
+    "before": [],
+    "background": "rgb(13, 26, 31)",
+    "scheme": "light dark",
+    "scrollWidth": 1280,
+    "viewport": 1280,
+    "overflow": [],
+    "animations": [
+      {
+        "name": "background-color",
+        "state": "running",
+        "duration": 120,
+        "iterations": 1
+      },
+      {
+        "name": "box-shadow",
+        "state": "running",
+        "duration": 120,
+        "iterations": 1
+      }
+    ],
+    "focusVisible": true,
+    "errors": []
+  },
+  {
+    "width": 1280,
+    "colorScheme": "dark",
+    "reducedMotion": "reduce",
+    "before": [],
+    "background": "rgb(13, 26, 31)",
+    "scheme": "light dark",
+    "scrollWidth": 1280,
+    "viewport": 1280,
+    "overflow": [],
+    "animations": [],
+    "focusVisible": true,
+    "errors": []
+  }
+]

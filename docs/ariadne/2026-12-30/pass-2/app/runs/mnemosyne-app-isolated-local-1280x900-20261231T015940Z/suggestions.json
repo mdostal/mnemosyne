@@ -1,0 +1,32 @@
+{
+  "suggestionsVersion": 1,
+  "snapshotId": "mnemosyne-app-isolated-local-1280x900-20261231T015940Z",
+  "crawlSet": "mnemosyne-app-isolated-local-set-20261231T015935Z",
+  "suggestions": [
+    {
+      "id": "93d168b3e74affa5",
+      "routePrefix": "/ui",
+      "name": "Search",
+      "from": {
+        "route": "/ui"
+      },
+      "to": {
+        "control": {
+          "role": "button",
+          "name": "Search"
+        }
+      },
+      "evidence": [
+        {
+          "rule": "form-submit",
+          "stateId": "9fbb04a283bc722c",
+          "detail": "submit button \"Search\" in a form"
+        }
+      ],
+      "featureId": "/ui|overview , loaded",
+      "score": 3,
+      "firstSeenAt": "2026-12-31T01:59:42.529Z",
+      "snapshotId": "mnemosyne-app-isolated-local-1280x900-20261231T015940Z"
+    }
+  ]
+}

@@ -1,0 +1,482 @@
+{
+  "contrastVersion": 2,
+  "snapshotId": "mnemosyne-app-isolated-local-390x844-20261231T020402Z",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "rules": [
+    "color-contrast"
+  ],
+  "startedAt": "2026-12-31T02:04:26.425Z",
+  "finishedAt": "2026-12-31T02:04:30.523Z",
+  "skipped": {
+    "no-entry-url": 0,
+    "off-origin": 0,
+    "excluded-route": 0,
+    "robots": 0,
+    "blocked": 0
+  },
+  "blockedRequests": 0,
+  "states": {
+    "593eac220072c3e3": {
+      "light": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 7,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T02:04:26.426Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "colours": [
+            {
+              "hex": "#fffdf8",
+              "share": 0.8977,
+              "chroma": 0.007
+            },
+            {
+              "hex": "#dbd4c3",
+              "share": 0.036,
+              "chroma": 0.024
+            },
+            {
+              "hex": "#596569",
+              "share": 0.0142,
+              "chroma": 0.016
+            },
+            {
+              "hex": "#13252c",
+              "share": 0.0102,
+              "chroma": 0.027
+            },
+            {
+              "hex": "#b7bab8",
+              "share": 0.0094,
+              "chroma": 0.004
+            },
+            {
+              "hex": "#959b9a",
+              "share": 0.0088,
+              "chroma": 0.007
+            },
+            {
+              "hex": "#7a5300",
+              "share": 0.0062,
+              "chroma": 0.099
+            },
+            {
+              "hex": "#364549",
+              "share": 0.0054,
+              "chroma": 0.02
+            }
+          ],
+          "actions": [
+            {
+              "name": "Mnemosyne",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 8,
+                "width": 153,
+                "height": 44
+              },
+              "fill": "#fffdf8",
+              "fillShare": 0.82,
+              "surround": "#fffdf8",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Refresh",
+              "tag": "button",
+              "box": {
+                "x": 296,
+                "y": 8,
+                "width": 78,
+                "height": 44
+              },
+              "fill": "#fffdf8",
+              "fillShare": 0.88,
+              "surround": "#fffdf8",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Hide",
+              "tag": "button",
+              "box": {
+                "x": 317,
+                "y": 73,
+                "width": 57,
+                "height": 44
+              },
+              "fill": "#fffdf8",
+              "fillShare": 0.9,
+              "surround": "#fffdf8",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Copy: curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash",
+              "tag": "button",
+              "box": {
+                "x": 312,
+                "y": 193,
+                "width": 57,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.91,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Copy: mnemosyne agent init",
+              "tag": "button",
+              "box": {
+                "x": 312,
+                "y": 267,
+                "width": 57,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.91,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Overview , loaded",
+              "tag": "a",
+              "box": {
+                "x": 12,
+                "y": 423,
+                "width": 103,
+                "height": 44
+              },
+              "fill": "#f3e6cc",
+              "fillShare": 0.85,
+              "surround": "#f7f4ec",
+              "ratio": 1.12,
+              "apca": 0
+            },
+            {
+              "name": "Search",
+              "tag": "a",
+              "box": {
+                "x": 119,
+                "y": 423,
+                "width": 71,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.89,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Graph , failed to load",
+              "tag": "a",
+              "box": {
+                "x": 194,
+                "y": 423,
+                "width": 81,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.89,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Personas , loaded",
+              "tag": "a",
+              "box": {
+                "x": 279,
+                "y": 423,
+                "width": 102,
+                "height": 44
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.87,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How to turn it on",
+              "tag": "a",
+              "box": {
+                "x": 49,
+                "y": 773,
+                "width": 108,
+                "height": 17
+              },
+              "fill": "#f7f4ec",
+              "fillShare": 0.63,
+              "surround": "#f7f4ec",
+              "ratio": 1,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 11
+        },
+        "uiLawsError": null
+      },
+      "dark": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 7,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T02:04:28.480Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "colours": [
+            {
+              "hex": "#13252c",
+              "share": 0.8968,
+              "chroma": 0.027
+            },
+            {
+              "hex": "#293934",
+              "share": 0.0344,
+              "chroma": 0.023
+            },
+            {
+              "hex": "#ebe5d7",
+              "share": 0.0131,
+              "chroma": 0.02
+            },
+            {
+              "hex": "#99a5a8",
+              "share": 0.0123,
+              "chroma": 0.014
+            },
+            {
+              "hex": "#495557",
+              "share": 0.0108,
+              "chroma": 0.015
+            },
+            {
+              "hex": "#888b86",
+              "share": 0.0086,
+              "chroma": 0.008
+            },
+            {
+              "hex": "#c8c5ba",
+              "share": 0.0076,
+              "chroma": 0.015
+            },
+            {
+              "hex": "#e9c46f",
+              "share": 0.0059,
+              "chroma": 0.112
+            },
+            {
+              "hex": "#697577",
+              "share": 0.0052,
+              "chroma": 0.015
+            }
+          ],
+          "actions": [
+            {
+              "name": "Mnemosyne",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 8,
+                "width": 153,
+                "height": 44
+              },
+              "fill": "#13252c",
+              "fillShare": 0.81,
+              "surround": "#13252c",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Refresh",
+              "tag": "button",
+              "box": {
+                "x": 296,
+                "y": 8,
+                "width": 78,
+                "height": 44
+              },
+              "fill": "#13252c",
+              "fillShare": 0.88,
+              "surround": "#13252c",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Hide",
+              "tag": "button",
+              "box": {
+                "x": 317,
+                "y": 73,
+                "width": 57,
+                "height": 44
+              },
+              "fill": "#13252c",
+              "fillShare": 0.9,
+              "surround": "#13252c",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Copy: curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash",
+              "tag": "button",
+              "box": {
+                "x": 312,
+                "y": 193,
+                "width": 57,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.91,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Copy: mnemosyne agent init",
+              "tag": "button",
+              "box": {
+                "x": 312,
+                "y": 267,
+                "width": 57,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.91,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Overview , loaded",
+              "tag": "a",
+              "box": {
+                "x": 12,
+                "y": 423,
+                "width": 103,
+                "height": 44
+              },
+              "fill": "#2a3a33",
+              "fillShare": 0.85,
+              "surround": "#0d1a1f",
+              "ratio": 1.48,
+              "apca": 0
+            },
+            {
+              "name": "Search",
+              "tag": "a",
+              "box": {
+                "x": 119,
+                "y": 423,
+                "width": 71,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.88,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Graph , failed to load",
+              "tag": "a",
+              "box": {
+                "x": 194,
+                "y": 423,
+                "width": 81,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.89,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Personas , loaded",
+              "tag": "a",
+              "box": {
+                "x": 279,
+                "y": 423,
+                "width": 102,
+                "height": 44
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.88,
+              "surround": "#0d1a1f",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Memory levels , loaded",
+              "tag": "a",
+              "box": {
+                "x": 386,
+                "y": 423,
+                "width": 138,
+                "height": 44
+              },
+              "fill": "#0b161b",
+              "fillShare": 1,
+              "surround": "#0c191e",
+              "ratio": 1.02,
+              "apca": 0
+            },
+            {
+              "name": "How to turn it on",
+              "tag": "a",
+              "box": {
+                "x": 49,
+                "y": 773,
+                "width": 108,
+                "height": 17
+              },
+              "fill": "#0d1a1f",
+              "fillShare": 0.63,
+              "surround": "#0d191e",
+              "ratio": 1.01,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 11
+        },
+        "uiLawsError": null
+      }
+    }
+  },
+  "coverage": {
+    "states": 1,
+    "themes": {
+      "light": {
+        "audited": 1,
+        "failures": 0
+      },
+      "dark": {
+        "audited": 1,
+        "failures": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "featuresVersion": 1,
+  "snapshotId": "mnemosyne-page-isolated-local-390x844-20261231T020233Z",
+  "graphHash": "b368a7a973d5675ea9afd515d55d57dd0387bf9ba81c4ce8a10f8722ecf17f8d",
+  "derivedAt": "2026-12-31T02:02:36.479Z",
+  "features": [
+    {
+      "id": "/mnemosyne/docs|mnemosyne home",
+      "name": "Mnemosyne home",
+      "routePrefix": "/mnemosyne/docs",
+      "navLabel": "Mnemosyne home",
+      "states": [
+        "c6c444eeb8a5988d"
+      ],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 1,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/mnemosyne/docs/quickstart.html|quickstart",
+      "name": "Quickstart",
+      "routePrefix": "/mnemosyne/docs/quickstart.html",
+      "navLabel": "Quickstart",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/mnemosyne/docs/reference|docs",
+      "name": "Docs",
+      "routePrefix": "/mnemosyne/docs/reference",
+      "navLabel": "Docs",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    },
+    {
+      "id": "/mnemosyne/docs/process|process",
+      "name": "Process",
+      "routePrefix": "/mnemosyne/docs/process",
+      "navLabel": "Process",
+      "states": [],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 0,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    }
+  ],
+  "unassigned": []
+}
