@@ -452,6 +452,7 @@ export function createMnemosyneServer(overrides = {}) {
   // address is not trusted at all (container NAT, rootlessport and port
   // forwarders can make every caller look like 127.0.0.1).
   const bindHost = overrides.host !== undefined ? overrides.host : resolveHost();
+  const instanceId = overrides.instanceId || null;
   const isLocalPeer = overrides.isLocalPeer || localPeerCheck(bindHost);
   const apiGate = createApiGate({ apiToken, adminToken, isLocalPeer });
   const scopesFn = overrides.scopes || scopes;
@@ -769,7 +770,7 @@ export function createMnemosyneServer(overrides = {}) {
       // with `missing_scopes` when one doesn't — see scope-health.mjs.
       if (route === "GET /health") {
         const [h, sc] = await Promise.all([engineHealth(), checkScopes()]);
-        const body = { ...SERVICE, ...h, status: healthStatus(h.ok, sc), ...sc };
+        const body = { ...SERVICE, ...(instanceId ? { instance_id: instanceId } : {}), ...h, status: healthStatus(h.ok, sc), ...sc };
         if (layerFile) body.layers = await layersHealth();
         return send(res, h.ok ? 200 : 503, body);
       }
@@ -1406,6 +1407,7 @@ if (isDirectRun()) {
     resolveVectorBackend();
     prep = prepareHome(instance);
     instance.vectorBackend = prep.vectorBackend.backend;
+    instance.id = prep.instanceId || null;
     // ...and on an unknown MNEMOSYNE_EMBEDDING_PROVIDER, before any recall can hit it.
     // (Only resolved for the embedded backend or a local-only instance, as before mn-06.)
     const embedding =
@@ -1455,6 +1457,7 @@ if (isDirectRun()) {
   const server = createMnemosyneServer({
     pantheonClient,
     host: HOST,
+    instanceId: instance.id,
     layerFile,
     layerState,
     ...(startSpaces ? { spaces: startSpaces } : {}),
