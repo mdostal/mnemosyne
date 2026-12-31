@@ -195,3 +195,32 @@ export function resolveEmbeddingConfig(env = process.env, cfg = readConfig(env))
     null;
   return { provider, model, baseUrl, apiKey };
 }
+
+/**
+ * PANT-4799: per-instance default min_score (0..1), or null when unset so
+ * callers keep their existing defaults unchanged.
+ * Resolution order: MNEMOSYNE_MIN_SCORE env > config.toml top-level min_score
+ * > config.toml [embedding] min_score.
+ * @throws usage error when set to a value outside [0, 1].
+ */
+export function resolveMinScore(env = process.env, cfg = readConfig(env)) {
+  const table = (cfg && typeof cfg.embedding === "object" && cfg.embedding) || {};
+  let raw = null;
+  let source = null;
+  if (nonEmpty(env.MNEMOSYNE_MIN_SCORE)) {
+    raw = env.MNEMOSYNE_MIN_SCORE;
+    source = "MNEMOSYNE_MIN_SCORE";
+  } else if (cfg && nonEmpty(cfg.min_score)) {
+    raw = cfg.min_score;
+    source = "config.toml min_score";
+  } else if (nonEmpty(table.min_score)) {
+    raw = table.min_score;
+    source = "config.toml [embedding].min_score";
+  }
+  if (raw === null) return null;
+  const n = Number(String(raw).trim());
+  if (!Number.isFinite(n) || n < 0 || n > 1) {
+    throw Object.assign(new Error(`${source}: '${raw}' must be a number from 0 to 1`), { usage: true });
+  }
+  return n;
+}

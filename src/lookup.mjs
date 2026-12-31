@@ -24,6 +24,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { resolveMinScore } from "./embedded/config.mjs";
 import * as embedded from "./embedded/engine.mjs";
 
 const require = createRequire(import.meta.url);
@@ -115,7 +116,7 @@ export async function lookup({ layerFile, query, hits, minScore, scopes = {}, sp
   const q = String(query ?? "").trim();
   if (!q) throw httpError(400, "query is required");
   const k = Math.min(MAX_HITS, Math.max(1, Number(hits) || 5));
-  let min = DEFAULT_MIN_SCORE;
+  let min = resolveMinScore() ?? DEFAULT_MIN_SCORE;
   if (minScore != null && minScore !== "") {
     min = Number(minScore);
     if (!Number.isFinite(min) || min < 0 || min > 1) throw httpError(400, "min_score must be a number from 0 to 1");

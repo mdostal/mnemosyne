@@ -161,7 +161,7 @@ import {
   createCollectionAndScope as qdrantCreateCollectionAndScope,
   listCollections as qdrantListCollections,
 } from "./collection-exists.mjs";
-import { isEmbeddedBackend, readConfig, resolveEmbeddingConfig, resolveVectorBackend } from "./embedded/config.mjs";
+import { isEmbeddedBackend, readConfig, resolveEmbeddingConfig, resolveMinScore, resolveVectorBackend } from "./embedded/config.mjs";
 import { listCollections as embeddedListCollections } from "./embedded/engine.mjs";
 import { lookup as lookupLayers } from "./lookup.mjs";
 import { createScopeHealthCheck, healthStatus } from "./scope-health.mjs";
@@ -1415,6 +1415,8 @@ if (isDirectRun()) {
     // mn-06 (mnemosyne#101): an instance marked local-only never starts with
     // a hosted embedder, a hosted vector host or a non-loopback bind.
     const cfg = readConfig();
+    // PANT-4799: fail loud at startup on an invalid MNEMOSYNE_MIN_SCORE or config.toml min_score.
+    resolveMinScore(process.env, cfg);
     const localOnly = assertLocalOnly(instance, {
       embedding,
       vectorHosts: [cfg && cfg.qdrant_url, process.env.QDRANT_URL],
