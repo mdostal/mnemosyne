@@ -10,7 +10,7 @@
 // "semantic recall with no lexical overlap" a real, checkable property.
 //
 // Proves:
-//   - backend selection: fresh standalone home -> embedded; no home, a
+//   - backend selection: fresh standalone home or unconfigured shared install -> embedded; a
 //     qdrant_url in config.toml, or an explicit MNEMOSYNE_VECTOR_BACKEND=qdrant
 //     -> the unchanged swarm-memory path; a bad value fails startup loudly;
 //   - embedded indexing via POST /remember into <home>/vectors;
@@ -174,12 +174,15 @@ try {
     mkdirSync(home);
     const cfg = path.join(home, "config.toml");
     const env = { MNEMOSYNE_HOME: home, SWARM_MEMORY_CONFIG: cfg };
-    ok(resolveVectorBackend({}).backend === "swarm", "no MNEMOSYNE_HOME -> swarm (Pantheon default unchanged)");
+    ok(resolveVectorBackend({ SWARM_MEMORY_CONFIG: cfg, MNEMOSYNE_VECTORS_DIR: path.join(home, "vectors") }).backend === "embedded", "no home or external config -> embedded");
+    ok(resolveVectorBackend({ SWARM_MEMORY_BIN: NO_SWARM }).backend === "swarm", "explicit shared swarm binary -> swarm");
     writeFileSync(cfg, 'default_scope = "personal"\n[scopes]\npersonal = "x_personal"\n');
     ok(resolveVectorBackend(env).backend === "embedded", "fresh home without qdrant_url -> embedded");
     ok(resolveVectorBackend({ ...env, QDRANT_URL: "http://q:6333" }).backend === "swarm", "QDRANT_URL on a fresh home -> swarm");
+    ok(resolveVectorBackend({ SWARM_MEMORY_CONFIG: cfg, MNEMOSYNE_VECTORS_DIR: path.join(home, "vectors"), QDRANT_URL: "http://q:6333" }).backend === "swarm", "no home with QDRANT_URL -> swarm");
     writeFileSync(cfg, 'qdrant_url = "http://q:6333"\n[scopes]\npersonal = "x_personal"\n');
     ok(resolveVectorBackend(env).backend === "swarm", "qdrant_url in the home's config.toml -> swarm");
+    ok(resolveVectorBackend({ SWARM_MEMORY_CONFIG: cfg }).backend === "swarm", "no home with configured qdrant_url -> swarm");
     ok(resolveVectorBackend({ ...env, MNEMOSYNE_VECTOR_BACKEND: "embedded" }).backend === "embedded", "explicit embedded wins");
     ok(resolveVectorBackend({ MNEMOSYNE_VECTOR_BACKEND: "qdrant" }).backend === "swarm" &&
       resolveVectorBackend({ MNEMOSYNE_VECTOR_BACKEND: "swarm" }).backend === "swarm", "explicit qdrant/swarm -> swarm");

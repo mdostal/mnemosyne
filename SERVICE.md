@@ -376,7 +376,9 @@ Every `remember` write stamps the note header with a flight `status`
 (`{branch, commit_sha, pr_url}`). By default both are auto-detected from the
 git state of the body's `cwd` (or the service's own cwd): the default branch
 gives `confirmed`, any other branch `provisional`. When that cwd has no usable
-git state (no repo, detached HEAD) the write is refused with `422`.
+git state (such as detached HEAD) the write is refused with `422`. Outside
+a Git repository, omitted provenance defaults to `confirmed` with
+`source_ref: {branch: "none", commit_sha: null, pr_url: null}`.
 
 A caller with no checkout to point at (a client-level note, or one written
 before the repo is cloned) passes the provenance itself (PANT-977):
@@ -765,11 +767,11 @@ and no new native module.
 When unset, the first rule that matches wins, so existing installs keep
 their behaviour:
 
-1. no `MNEMOSYNE_HOME`: swarm (the shared Pantheon install)
+1. no `MNEMOSYNE_HOME`, but `SWARM_MEMORY_BIN` set: swarm (an explicitly configured shared install)
 2. `qdrant_url` in the instance's `config.toml`: swarm
 3. `<home>/vectors/` already exists: embedded
 4. `QDRANT_URL` in the environment: swarm
-5. otherwise (a fresh standalone home): embedded
+5. otherwise (including no home and no external configuration): embedded
 
 An unknown value makes the server exit with status 2. The chosen backend
 and the reason are printed in the startup line; the backend is reported by

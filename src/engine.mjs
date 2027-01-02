@@ -455,8 +455,9 @@ async function applyStatusFilter(result, opts) {
 // pr_url}), auto-detected from real cwd git state unless the caller passes
 // both explicitly. An explicit sourceRef may omit commit_sha (PANT-977: a
 // client-level note has no commit); the header then reads `commit=none`.
+// Outside a Git repository, notes are confirmed with branch=none and no commit.
 // Auto-detection failing on an ambiguous repo state
-// (detached HEAD, no repo, `git` missing) fails the whole write loudly —
+// (detached HEAD or broken Git) fails the whole write loudly —
 // same "never write with guessed data" contract as this function's existing
 // swarm-memory failure handling, and this story's explicit risk mitigation.
 // Recall-side filtering on `status` is la-05 — not implemented here.
@@ -518,6 +519,9 @@ async function resolveWriteContext(opts) {
       status = detected.status;
       sourceRef = detected.source_ref;
     } catch (e) {
+      if (e instanceof GitContextDetectionError && e.reason === "not_repository") {
+        return { status: "confirmed", sourceRef: { branch: "none", commit_sha: null, pr_url: null } };
+      }
       if (e instanceof GitContextDetectionError) {
         const err = new Error(
           `write-through rejected: flight-status auto-detection failed: ${e.message}. Pass opts.status and opts.sourceRef explicitly ` +
