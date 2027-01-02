@@ -87,9 +87,10 @@ export function assertValidStatusTransition(from, to) {
 // --- git-context auto-detection ---------------------------------------------
 
 export class GitContextDetectionError extends Error {
-  constructor(message) {
+  constructor(message, reason = null) {
     super(message);
     this.name = "GitContextDetectionError";
+    this.reason = reason;
   }
 }
 
@@ -107,11 +108,13 @@ export async function detectGitContext({ cwd = process.cwd(), gitBin = "git", ti
     const { stdout } = await execFileAsync(gitBin, ["rev-parse", "--abbrev-ref", "HEAD"], {
       cwd,
       timeout: timeoutMs,
+      env: { ...process.env, LC_ALL: "C" },
     });
     branch = stdout.trim();
   } catch (error) {
     throw new GitContextDetectionError(
-      `could not resolve the current branch from cwd git state (${cwd}): ${describeExecError(error)}`
+      `could not resolve the current branch from cwd git state (${cwd}): ${describeExecError(error)}`,
+      /^fatal: not a git repository \(or any/m.test(error.stderr || "") ? "not_repository" : null
     );
   }
 

@@ -7,14 +7,10 @@
 // through the `swarm-memory` CLI (src/engine.mjs). `embedded` is the
 // in-process SQLite store under <MNEMOSYNE_HOME>/vectors/ (src/embedded/).
 //
-// Unset, the backend is resolved so existing installs keep working unchanged:
-//
-//   1. no MNEMOSYNE_HOME                       -> swarm (the Pantheon default)
-//   2. qdrant_url in the instance's config.toml -> swarm (this home names a Qdrant)
-//   3. <home>/vectors/ already exists          -> embedded (sticky against an
-//                                                 inherited QDRANT_URL below)
-//   4. QDRANT_URL in the env                   -> swarm
-//   5. otherwise (a fresh standalone home)     -> embedded
+// Unset, explicit shared SWARM_MEMORY_BIN (without an instance home) or a
+// configured qdrant_url selects swarm. An existing embedded store stays
+// embedded despite an inherited QDRANT_URL; otherwise QDRANT_URL selects
+// swarm. With no external backend configured, use the built-in store.
 //
 // Embeddings (only used by the embedded backend):
 //
@@ -146,8 +142,8 @@ export function resolveVectorBackend(env = process.env) {
     }
     return { backend: raw === "embedded" ? "embedded" : "swarm", requested: raw, reason: "MNEMOSYNE_VECTOR_BACKEND" };
   }
-  if (!nonEmpty(env.MNEMOSYNE_HOME)) {
-    return { backend: "swarm", requested: null, reason: "no MNEMOSYNE_HOME: shared swarm-memory/Qdrant install" };
+  if (!nonEmpty(env.MNEMOSYNE_HOME) && nonEmpty(env.SWARM_MEMORY_BIN)) {
+    return { backend: "swarm", requested: null, reason: "SWARM_MEMORY_BIN is set for the shared install" };
   }
   const cfg = readConfig(env);
   if (cfg && nonEmpty(cfg.qdrant_url)) {
@@ -159,7 +155,7 @@ export function resolveVectorBackend(env = process.env) {
   if (nonEmpty(env.QDRANT_URL)) {
     return { backend: "swarm", requested: null, reason: "QDRANT_URL is set" };
   }
-  return { backend: "embedded", requested: null, reason: "standalone home with no Qdrant configured" };
+  return { backend: "embedded", requested: null, reason: "no external backend configured" };
 }
 
 export function isEmbeddedBackend(env = process.env) {

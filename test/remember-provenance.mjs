@@ -4,7 +4,7 @@
 //
 // Spawns the real src/server.mjs with its cwd in a NON-git temp dir and the
 // fake swarm-memory binary (no Qdrant), then proves:
-//   - without status/source_ref, auto-detection still runs and fails (422)
+//   - without status/source_ref, a non-Git cwd gets confirmed/non-Git provenance
 //   - with them, the write succeeds and the note header carries them
 //   - `sourceRef` is accepted as an alias; commit_sha is optional
 //   - bad / half-supplied values answer 400 and write nothing
@@ -86,13 +86,11 @@ child.stderr.on("data", (d) => (serverOutput += d.toString()));
 try {
   ok(await waitForServer(BASE + "/healthz"), "test server came up (cwd has no git state)");
 
-  // --- unchanged: no explicit fields -> auto-detect from cwd -----------------
+  // --- no explicit fields: non-Git defaults, Git auto-detection unchanged -----
   const auto = await post({ text: "auto-detect note", scope: "personal", tag: "pv-auto" });
-  ok(auto.status === 422, `no status/source_ref from a non-git cwd -> 422 (got ${auto.status})`);
-  ok(
-    /auto-detection failed/.test(auto.body.error || "") && /source_ref/.test(auto.body.error || ""),
-    `422 names the HTTP fields to pass -> ${JSON.stringify(auto.body.error)}`
-  );
+  ok(auto.status === 200, `no status/source_ref from a non-git cwd -> 200 (got ${auto.status})`);
+  ok(auto.body.status === "confirmed" && auto.body.source_ref?.branch === "none" &&
+    auto.body.source_ref?.commit_sha === null, "non-Git provenance does not invent a branch or commit");
 
   const autoGit = await post({ text: "git cwd note", scope: "personal", tag: "pv-git", cwd: repoDir });
   ok(autoGit.status === 200, `no explicit fields + git cwd -> 200 (got ${autoGit.status} ${JSON.stringify(autoGit.body)})`);
@@ -187,7 +185,9 @@ try {
     ok(/status=confirmed branch=main commit=55b2b0e/.test(mcpHeader), `MCP write's header carries the values -> ${mcpHeader}`);
 
     const mcpAuto = await client.callTool({ name: "remember", arguments: { text: "mcp no provenance", scope: "personal", tag: "pv-mcp-auto" } });
-    ok(mcpAuto.isError === true, "MCP remember without provenance from a non-git cwd still fails (auto-detect unchanged)");
+    const mcpAutoData = JSON.parse(mcpAuto.content.find(c => c.type === "text").text);
+    ok(!mcpAuto.isError && mcpAutoData.status === "confirmed" && mcpAutoData.source_ref?.branch === "none",
+      "MCP remember without provenance from a non-git cwd succeeds with non-Git provenance");
   } finally {
     await client.close().catch(() => {});
   }

@@ -65,6 +65,7 @@
 // stays exactly what it was.
 //
 // Usage: node test/install-script.mjs
+import { checkPublicDefault } from './fixtures/public-default.mjs';
 import { execFile } from "node:child_process";
 import { lstat, mkdtemp, readFile, readlink, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -223,6 +224,11 @@ async function main() {
     /mcp server 'mnemosyne': NOT registered/.test(status2.stdout),
     "agent status still reports NOT registered after the second install run too -- confirms idempotent re-run never auto-runs agent init either"
   );
+
+  // PANT-5036: the installed command must actually save and recall without
+  // --home, swarm-memory, or Git provenance supplied by the caller.
+  await checkPublicDefault(path.join(binDir, "mnemosyne"));
+  ok(true, "installed command: no-flag non-Git remember/recall survives restart");
 
   // --- AC-scripts-wrapper (part 2): scripts/install.sh works end to end too --
   const wrapperInstallDir = path.join(await makeTempDir("mnemosyne-install-script-wrapper-test-"), "clone");

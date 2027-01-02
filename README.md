@@ -190,7 +190,10 @@ A fresh home needs no Qdrant or swarm-memory: it stores vectors in
 with RRF. Point it at an embedder with `MNEMOSYNE_EMBEDDING_PROVIDER=openai|ollama`
 (plus `MNEMOSYNE_EMBEDDING_MODEL` / `MNEMOSYNE_EMBEDDING_BASE_URL`); without
 one it recalls by BM25 and says so. A home with `qdrant_url` in its config,
-or no home at all, keeps using swarm-memory/Qdrant; `MNEMOSYNE_VECTOR_BACKEND=embedded|qdrant|swarm`
+keeps using swarm-memory/Qdrant. Without `--home` or external backend configuration,
+the built-in store uses `~/.mnemosyne/vectors/` and notes use
+`~/.local/share/mnemosyne/notes/`. A shared install with `SWARM_MEMORY_BIN`
+set also keeps using swarm-memory; `MNEMOSYNE_VECTOR_BACKEND=embedded|qdrant|swarm`
 forces the choice (PANT-2175). Details: [SERVICE.md, "Vector backend"](./SERVICE.md#vector-backend-mnemosyne_vector_backend).
 
 See `npm run` in `package.json` for the other entrypoints, and [`hooks/README.md`](./hooks/README.md) to wire the pre-recall/post-remember hooks into an agent runner.
